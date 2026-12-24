@@ -15,7 +15,7 @@ cd build-enviroment
 git clone https://github.com/emanuel4you/meta-gemini5.git
 ```
 
-2. Set up your Ubuntu 22.04 build environment and Docker container (named `oea-builder` by default, configurable via `IMAGE_NAME=...`) according to the official OE-Alliance documentation.
+2. Make sure `docker` is installed and your Linux user has permission to run `docker` (`build-gp5.sh` automatically builds the Ubuntu 22.04 `oea-builder` image from `meta-gemini5/Dockerfile` on first run).
 
 ## Quick Start (`build-gp5.sh`)
 
