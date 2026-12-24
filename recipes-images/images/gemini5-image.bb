@@ -8,3 +8,4 @@ IMAGE_INSTALL += " \
 "
 
 IMAGE_BASENAME:pn-gemini5-image = "gemini5-${MACHINE}"
+IMAGE_NAME:pn-gemini5-image = "gemini5-${MACHINE}-${DATE}"

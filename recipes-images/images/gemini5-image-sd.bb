@@ -4,6 +4,7 @@ LICENSE = "GPL-2.0-only"
 require gemini5-image.bb
 
 IMAGE_BASENAME:pn-gemini5-image-sd = "gemini5-sd-${MACHINE}"
+IMAGE_NAME:pn-gemini5-image-sd = "gemini5-sd-${MACHINE}-${DATE}"
 
 IMAGE_INSTALL += "flash-scripts-ext resizerootfs-sd"
 
@@ -30,7 +31,7 @@ IMAGE_POSTPROCESS_COMMAND += "gemini5_build_sd_img; "
 gemini5_build_sd_img() {
     SD_WORK="${WORKDIR}/sd-build"
     SD_IMG="${DEPLOY_DIR_IMAGE}/${IMAGE_NAME}.sd.img"
-    SD_LINK="${DEPLOY_DIR_IMAGE}/${IMAGE_BASENAME}-${MACHINE}.img"
+    SD_LINK="${DEPLOY_DIR_IMAGE}/${IMAGE_BASENAME}.img"
     DTB_FILE="${DEPLOY_DIR_IMAGE}/dream${BOARD}.dtb"
     [ -f "$DTB_FILE" ] || DTB_FILE="${DEPLOY_DIR_IMAGE}/${MACHINE}.dtb"
 
