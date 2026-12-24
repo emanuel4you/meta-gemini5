@@ -159,7 +159,9 @@ run_build() {
         -v "$ENV_DIR:/home/$HOST_USER/oe-alliance/build-enviroment" \
         "$IMAGE_NAME" bash -c "
             set -e
+            export GIT_HTTP_VERSION=HTTP/1.1
             git config --global http.version HTTP/1.1
+            git config --global http.postBuffer 524288000
             BUILD_DIR=\"builds/$DISTRO/$DISTRO_TYPE/$machine\"
             if [ ! -f \"\$BUILD_DIR/env.source\" ]; then
                 echo \">>> Initializing build directory for \$machine...\"
@@ -288,7 +290,9 @@ show_menu() {
                 -e DISTRO="$DISTRO" \
                 -e DISTRO_TYPE="$DISTRO_TYPE" \
                 -v "$ENV_DIR:/home/$HOST_USER/oe-alliance/build-enviroment" \
-                "$IMAGE_NAME" bash -c "git config --global http.version HTTP/1.1 && exec bash"
+                "$IMAGE_NAME" bash -c "export GIT_HTTP_VERSION=HTTP/1.1
+            git config --global http.version HTTP/1.1
+            git config --global http.postBuffer 524288000 && exec bash"
             ;;
         *) [ "$UI_LANG" = "de" ] && echo "Ungueltige Auswahl." || echo "Invalid selection."; exit 1 ;;
     esac
@@ -352,7 +356,9 @@ case "$1" in
             -e DISTRO="$DISTRO" \
             -e DISTRO_TYPE="$DISTRO_TYPE" \
             -v "$ENV_DIR:/home/$HOST_USER/oe-alliance/build-enviroment" \
-            "$IMAGE_NAME" bash -c "git config --global http.version HTTP/1.1 && exec bash"
+            "$IMAGE_NAME" bash -c "export GIT_HTTP_VERSION=HTTP/1.1
+            git config --global http.version HTTP/1.1
+            git config --global http.postBuffer 524288000 && exec bash"
         ;;
     *)
         BOX="$1"
