@@ -49,6 +49,8 @@ Direkt-Aufrufe (CLI):
   ./build-gp5.sh <BOX>               Flash-Image (gemini5-image) fuer <BOX> bauen
   ./build-gp5.sh <BOX> sd            SD-Card-Image (.sd.img.gz, nur One/Two) bauen
   ./build-gp5.sh <BOX> all           Flash + SD-Image (nur One/Two) bauen
+  ./build-gp5.sh <BOX> openatv       Reines OpenATV-Flash-Image bauen
+  ./build-gp5.sh <BOX> openatv-sd    Reines OpenATV-SD-Card-Image (nur One/Two) bauen
   ./build-gp5.sh <BOX> <TARGET>      Beliebiges BitBake-Target bauen (z.B. packagegroup-gemini5)
   ./build-gp5.sh packages [BOX]      Nur den GP5-Kern (packagegroup-gemini5) bauen
   ./build-gp5.sh pkg <BOX> <PAKET>   Einzelnes Paket bauen (z.B. geminilocale)
@@ -86,6 +88,8 @@ Direct CLI commands:
   ./build-gp5.sh <BOX>               Build flash image (gemini5-image) for <BOX>
   ./build-gp5.sh <BOX> sd            Build bootable SD card image (.sd.img.gz, One/Two only)
   ./build-gp5.sh <BOX> all           Build both flash + SD card image (One/Two only)
+  ./build-gp5.sh <BOX> openatv       Build pure OpenATV flash image
+  ./build-gp5.sh <BOX> openatv-sd    Build pure OpenATV SD card image (One/Two only)
   ./build-gp5.sh <BOX> <TARGET>      Build any BitBake target (e.g. packagegroup-gemini5)
   ./build-gp5.sh packages [BOX]      Build GP5 core packages only (packagegroup-gemini5)
   ./build-gp5.sh pkg <BOX> <PKG>     Build a single recipe/package (e.g. geminilocale)
@@ -139,7 +143,7 @@ run_build() {
     local machine="$1"
     local target="$2"
 
-    if [ "$target" = "gemini5-image-sd" ] && ! is_meson64 "$machine"; then
+    if [[ "$target" == *-image-sd ]] && ! is_meson64 "$machine"; then
         if [ "$UI_LANG" = "de" ]; then
             echo "FEHLER: SD-Card-Images (gemini5-image-sd) werden nur fuer dreamone / dreamtwo (-aio) unterstuetzt!"
         else
@@ -173,8 +177,9 @@ run_build() {
             bitbake $target
         "
 
-    if [ "$target" = "gemini5-image-sd" ]; then
+    if [[ "$target" == *-image-sd ]]; then
         rm -f "$ENV_DIR/builds/$DISTRO/$DISTRO_TYPE/$machine/tmp/deploy/images/$machine/gemini5-sd-${machine}-"*_mmc.zip
+        rm -f "$ENV_DIR/builds/$DISTRO/$DISTRO_TYPE/$machine/tmp/deploy/images/$machine/openatv-sd-${machine}-"*_mmc.zip
     fi
 
     if [ "$UI_LANG" = "de" ]; then
@@ -374,6 +379,12 @@ case "$1" in
             all)
                 run_build "$BOX" "gemini5-image"
                 run_build "$BOX" "gemini5-image-sd"
+                ;;
+            openatv)
+                run_build "$BOX" "openatv-image"
+                ;;
+            openatv-sd)
+                run_build "$BOX" "openatv-image-sd"
                 ;;
             *)
                 run_build "$BOX" "$ARG2"
