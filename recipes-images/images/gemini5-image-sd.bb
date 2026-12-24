@@ -3,6 +3,8 @@ LICENSE = "GPL-2.0-only"
 
 require gemini5-image.bb
 
+IMAGE_BASENAME:pn-gemini5-image-sd = "gemini5-sd-${MACHINE}"
+
 IMAGE_INSTALL += "flash-scripts-ext resizerootfs-sd"
 
 DEPENDS += "u-boot-tools-native mtools-native dosfstools-native e2fsprogs-native parted-native mkbootimg-native"

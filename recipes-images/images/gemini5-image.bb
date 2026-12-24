@@ -7,4 +7,4 @@ IMAGE_INSTALL += " \
     packagegroup-gemini5 \
 "
 
-IMAGE_BASENAME = "gemini5-${MACHINE}"
+IMAGE_BASENAME:pn-gemini5-image = "gemini5-${MACHINE}"

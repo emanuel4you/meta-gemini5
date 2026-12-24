@@ -15,6 +15,7 @@ git clone -b 5.6 https://github.com/oe-alliance/build-enviroment.git
 cd build-enviroment
 git clone https://github.com/emanuel4you/meta-gemini5.git
 ```
+```
 
 ## Quick Start (`build-gp5.sh`)
 
@@ -29,12 +30,14 @@ git clone https://github.com/emanuel4you/meta-gemini5.git
 ./meta-gemini5/build-gp5.sh dreamtwo-aio
 ./meta-gemini5/build-gp5.sh dm920
 ```
+```
 
 ### Build Bootable SD Card Images (Dreambox ONE / TWO)
 
 ```bash
 ./meta-gemini5/build-gp5.sh dreamtwo sd
 ./meta-gemini5/build-gp5.sh dreamone-aio sd
+```
 ```
 
 > **Note:** SD card images include `flash-scripts-ext` (updates `kernel.bin` on the SD card FAT boot partition without touching internal eMMC flash) and `resizerootfs-sd` (automatically expands partition 2 to 100% on first boot via `/.resize_me`).
@@ -46,6 +49,11 @@ git clone https://github.com/emanuel4you/meta-gemini5.git
 ./meta-gemini5/build-gp5.sh pkg dreamtwo gemininetcast
 ./meta-gemini5/build-gp5.sh clean dreamtwo geminilocale
 ./meta-gemini5/build-gp5.sh rebuild dreamtwo geminilocale
+```
+
+Output files in `tmp/deploy/images/<BOX>/`:
+- Flash image: `gemini5-<BOX>-*_mmc.zip`
+- SD card image: `gemini5-sd-<BOX>-*.sd.img.gz`
 ```
 
 ## Included GP5 Core (`packagegroup-gemini5`)
