@@ -29,6 +29,7 @@ git clone https://github.com/emanuel4you/meta-gemini5.git
 ./meta-gemini5/build-gp5.sh dreamtwo
 ./meta-gemini5/build-gp5.sh dreamtwo-aio
 ./meta-gemini5/build-gp5.sh dm920
+./meta-gemini5/build-gp5.sh dreamtwo openatv
 ```
 
 ### Build Bootable SD Card Images (Dreambox ONE / TWO)
@@ -36,7 +37,6 @@ git clone https://github.com/emanuel4you/meta-gemini5.git
 ```bash
 ./meta-gemini5/build-gp5.sh dreamtwo sd
 ./meta-gemini5/build-gp5.sh dreamone-aio sd
-./meta-gemini5/build-gp5.sh dreamtwo openatv
 ./meta-gemini5/build-gp5.sh dreamtwo openatv-sd
 ```
 
