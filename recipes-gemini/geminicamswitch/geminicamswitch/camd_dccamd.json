@@ -1,0 +1,6 @@
+{
+	"name": "Dream Crypt Cam Daemon (dccamd)",
+	"binary": "dccamd",
+	"path": "/usr/bin/dccamd",
+	"systemdunit": "dccamd.socket"
+}

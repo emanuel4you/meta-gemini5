@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="150"
+   height="150"
+   viewBox="0 0 39.687499 39.687501"
+   version="1.1"
+   id="svg8"
+   inkscape:version="0.92.2 (5c3e80d, 2017-08-06)"
+   sodipodi:docname="dev_dvd_br.svg">
+  <defs
+     id="defs2">
+    <filter
+       filterUnits="objectBoundingBox"
+       y="0%"
+       x="0%"
+       height="100%"
+       width="100%"
+       id="alpha">
+      <feColorMatrix
+         id="feColorMatrix816"
+         values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"
+         type="matrix"
+         in="SourceGraphic" />
+    </filter>
+    <mask
+       id="mask0">
+      <g
+         id="g821"
+         filter="url(#alpha)">
+        <rect
+           id="rect819"
+           style="fill:rgb(0%,0%,0%);fill-opacity:0.301961"
+           y="0"
+           x="0"
+           height="384"
+           width="384" />
+      </g>
+    </mask>
+    <clipPath
+       id="clip1">
+      <rect
+         id="rect824"
+         y="0"
+         x="0"
+         height="384"
+         width="384" />
+    </clipPath>
+    <g
+       clip-path="url(#clip1)"
+       id="surface5">
+      <path
+         id="path827"
+         d="M 192 105.75 C 140.0625 105.75 98.25 147.5625 98.25 199.5 C 98.25 251.4375 140.0625 293.25 192 293.25 C 243.9375 293.25 285.75 251.4375 285.75 199.5 C 285.75 147.5625 243.9375 105.75 192 105.75 Z M 192 124.5 C 233.550781 124.5 267 157.949219 267 199.5 C 267 241.050781 233.550781 274.5 192 274.5 C 150.449219 274.5 117 241.050781 117 199.5 C 117 157.949219 150.449219 124.5 192 124.5 Z M 192 155.75 L 148.25 199.5 L 173.25 199.5 L 173.25 243.25 L 210.75 243.25 L 210.75 199.5 L 235.75 199.5 Z M 192 155.75"
+         style="fill:rgb(0%,0%,0%)" />
+    </g>
+    <filter
+       filterUnits="objectBoundingBox"
+       y="0%"
+       x="0%"
+       height="100%"
+       width="100%"
+       id="alpha-0">
+      <feColorMatrix
+         id="feColorMatrix827"
+         values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"
+         type="matrix"
+         in="SourceGraphic" />
+    </filter>
+    <mask
+       id="mask0-6">
+      <g
+         style="filter:url(#alpha-0)"
+         id="g832"
+         filter="url(#alpha)">
+        <rect
+           id="rect830"
+           style="fill:rgb(0%,0%,0%);fill-opacity:0.2"
+           y="0"
+           x="0"
+           height="384"
+           width="384" />
+      </g>
+    </mask>
+    <clipPath
+       id="clip1-1">
+      <rect
+         id="rect835"
+         y="0"
+         x="0"
+         height="384"
+         width="384" />
+    </clipPath>
+    <g
+       clip-path="url(#clip1-1)"
+       id="surface5-5">
+      <path
+         id="path838"
+         d="M 192 30 C 98.929688 30 24 104.929688 24 198 C 24 291.070312 98.929688 366 192 366 C 285.070312 366 360 291.070312 360 198 C 360 104.929688 285.070312 30 192 30 Z M 192 126 C 231.765625 126 264 158.234375 264 198 C 264 237.765625 231.765625 270 192 270 C 152.234375 270 120 237.765625 120 198 C 120 158.234375 152.234375 126 192 126 Z M 192 126"
+         style="fill:rgb(0%,0%,0%)" />
+    </g>
+    <mask
+       id="mask1">
+      <g
+         style="filter:url(#alpha-0)"
+         id="g843"
+         filter="url(#alpha)">
+        <rect
+           id="rect841"
+           style="fill:rgb(0%,0%,0%);fill-opacity:0.2"
+           y="0"
+           x="0"
+           height="384"
+           width="384" />
+      </g>
+    </mask>
+    <clipPath
+       id="clip2">
+      <rect
+         id="rect846"
+         y="0"
+         x="0"
+         height="384"
+         width="384" />
+    </clipPath>
+    <g
+       clip-path="url(#clip2)"
+       id="surface8">
+      <path
+         id="path849"
+         d="M 192 24 C 98.929688 24 24 98.929688 24 192 C 24 192.679688 24.066406 193.34375 24.105469 194.015625 C 26.214844 102.804688 100.265625 30 192 30 C 283.726562 30 357.785156 102.792969 359.90625 193.992188 C 359.945312 193.328125 360 192.671875 360 192 C 360 98.929688 285.070312 24 192 24 Z M 120.304688 197.976562 C 120.117188 199.980469 120.015625 201.988281 120 204 C 120.03125 205 120.082031 206 120.152344 207 C 120.183594 205.992188 120.234375 204.984375 120.304688 203.976562 C 123.410156 241.273438 154.574219 269.972656 192 270 C 229.410156 269.972656 260.566406 241.300781 263.695312 204.023438 C 263.78125 205.207031 263.839844 206.390625 263.871094 207.574219 C 263.945312 206.382812 263.988281 205.191406 264 204 C 263.980469 202.003906 263.878906 200.011719 263.695312 198.023438 C 260.566406 235.300781 229.410156 263.972656 192 264 C 154.574219 263.972656 123.410156 235.273438 120.304688 197.976562 Z M 120.304688 197.976562"
+         style="fill:rgb(100%,100%,100%)" />
+    </g>
+    <mask
+       id="mask2">
+      <g
+         style="filter:url(#alpha-0)"
+         id="g854"
+         filter="url(#alpha)">
+        <rect
+           id="rect852"
+           style="fill:rgb(0%,0%,0%);fill-opacity:0.2"
+           y="0"
+           x="0"
+           height="384"
+           width="384" />
+      </g>
+    </mask>
+    <clipPath
+       id="clip3">
+      <rect
+         id="rect857"
+         y="0"
+         x="0"
+         height="384"
+         width="384" />
+    </clipPath>
+    <g
+       clip-path="url(#clip3)"
+       id="surface11">
+      <path
+         id="path860"
+         d="M 383.746094 275.089844 C 381.046875 326.011719 338.996094 365.9375 288 366 C 237.664062 366 195.875 327.117188 192.253906 276.910156 C 192.121094 278.605469 192.039062 280.300781 192 282 C 192 335.019531 234.980469 378 288 378 C 341.019531 378 384 335.019531 384 282 C 383.996094 279.691406 383.910156 277.386719 383.742188 275.085938 Z M 383.746094 275.089844"
+         style="fill:rgb(0%,0%,0%)" />
+    </g>
+    <clipPath
+       id="clip1-5">
+      <path
+         id="path924"
+         d="M 23 23 L 361 23 L 361 361 L 23 361 Z M 23 23" />
+    </clipPath>
+    <clipPath
+       id="clip2-4">
+      <path
+         id="path927"
+         d="M 192 23.25 C 98.800781 23.25 23.25 98.800781 23.25 192 C 23.25 285.199219 98.800781 360.75 192 360.75 C 285.199219 360.75 360.75 285.199219 360.75 192 C 360.75 98.800781 285.199219 23.25 192 23.25 Z M 192 112.8125 C 235.734375 112.8125 271.1875 148.265625 271.1875 192 C 271.1875 235.734375 235.734375 271.1875 192 271.1875 C 148.265625 271.1875 112.8125 235.734375 112.8125 192 C 112.8125 148.265625 148.265625 112.8125 192 112.8125 Z M 192 112.8125" />
+    </clipPath>
+    <filter
+       filterUnits="objectBoundingBox"
+       y="0%"
+       x="0%"
+       height="100%"
+       width="100%"
+       id="alpha-05">
+      <feColorMatrix
+         id="feColorMatrix930"
+         values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"
+         type="matrix"
+         in="SourceGraphic" />
+    </filter>
+    <mask
+       id="mask0-9">
+      <g
+         style="filter:url(#alpha-05)"
+         id="g935"
+         filter="url(#alpha)">
+        <rect
+           id="rect933"
+           style="fill:rgb(0%,0%,0%);fill-opacity:0.101961"
+           y="0"
+           x="0"
+           height="384"
+           width="384" />
+      </g>
+    </mask>
+    <clipPath
+       id="clip3-4">
+      <rect
+         id="rect938"
+         y="0"
+         x="0"
+         height="384"
+         width="384" />
+    </clipPath>
+    <g
+       clip-path="url(#clip3-4)"
+       id="surface5-6">
+      <path
+         id="path941"
+         d="M 48.277344 103.335938 L 114.386719 206.988281 L 139.835938 173.496094 Z M 341.550781 113.714844 L 204.730469 113.792969 L 219.777344 152.945312 Z M 209.949219 235.839844 L 183.488281 360.554688 L 251.199219 244.59375 Z M 209.949219 235.839844"
+         style="fill:rgb(0%,0%,0%)" />
+    </g>
+  </defs>
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="4.0621994"
+     inkscape:cx="16.376217"
+     inkscape:cy="57.36242"
+     inkscape:document-units="px"
+     inkscape:current-layer="g922"
+     showgrid="false"
+     inkscape:window-width="1920"
+     inkscape:window-height="1025"
+     inkscape:window-x="0"
+     inkscape:window-y="27"
+     inkscape:window-maximized="1"
+     units="px" />
+  <metadata
+     id="metadata5">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Ebene 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(0,-257.31248)">
+    <g
+       id="g829"
+       transform="matrix(0.08957248,0,0,0.08957248,-80.58452,169.31962)">
+      <g
+         id="g840"
+         transform="matrix(3.9384617,0,0,3.9384617,-250.59406,-62.154184)">
+        <g
+           id="g879"
+           transform="matrix(0.27083333,0,0,0.27083333,492.13577,202.95303)">
+          <g
+             id="g922"
+             transform="matrix(1.0714286,0,0,1.0714286,-736.77824,228.6353)">
+            <use
+               height="100%"
+               width="100%"
+               y="0"
+               x="0"
+               mask="url(#mask0-6)"
+               xlink:href="#surface5-5"
+               id="use865" />
+            <path
+               inkscape:connector-curvature="0"
+               style="fill:#828282"
+               d="m 192,102 c -49.70703,0 -90,40.29297 -90,90 0,49.70703 40.29297,90 90,90 49.70703,0 90,-40.29297 90,-90 0,-49.70703 -40.29297,-90 -90,-90 z m 0,54 c 19.88281,0 36,16.11719 36,36 0,19.88281 -16.11719,36 -36,36 -19.88281,0 -36,-16.11719 -36,-36 0,-19.88281 16.11719,-36 36,-36 z m 0,0"
+               id="path867" />
+            <path
+               inkscape:connector-curvature="0"
+               style="fill:#cccccc"
+               d="M 192,24 C 98.929688,24 24,98.929688 24,192 24,285.07031 98.929688,360 192,360 285.07031,360 360,285.07031 360,192 360,98.929688 285.07031,24 192,24 Z m 0,96 c 39.76562,0 72,32.23437 72,72 0,39.76562 -32.23438,72 -72,72 -39.76563,0 -72,-32.23438 -72,-72 0,-39.76563 32.23437,-72 72,-72 z m 0,0"
+               id="path869" />
+            <use
+               height="100%"
+               width="100%"
+               y="0"
+               x="0"
+               mask="url(#mask1)"
+               xlink:href="#surface8"
+               id="use871" />
+            <g
+               id="g1091"
+               transform="translate(339.04595,86.687643)"
+               style="fill:#828282;fill-opacity:1">
+              <path
+                 style="fill:#828282;stroke-width:0.42033798;fill-opacity:1"
+                 inkscape:connector-curvature="0"
+                 d="m -191.94211,206.73712 c -0.11686,0 -0.11686,0.0593 -0.17528,0.11685 -5.07474,7.11632 -8.04947,11.84134 -11.19991,17.67437 l -0.34972,0.64144 -0.0588,0.23371 c -0.29129,0.58385 -0.23328,1.22486 0.17528,1.74986 1.86631,2.91631 12.30792,6.35804 35.58203,6.35804 17.38266,0 35.87375,-2.79988 35.87375,-8.04906 0,-4.95872 -18.19937,-7.93303 -35.87375,-7.93303 -5.89187,0 -11.66648,0.75829 -13.29991,1.05 1.57501,-2.45015 8.22475,-11.37561 8.22475,-11.43319 0.11644,-0.11644 0.11644,-0.11644 0.11644,-0.17486 v -0.11644 c -0.11644,-0.0584 -0.17486,-0.11685 -0.2913,-0.11685 z m 6.76618,18.72479 c 0,-1.05 6.59174,-2.56658 17.20779,-2.56658 10.61606,0 17.14979,1.51658 17.14979,2.56658 0,1.16602 -6.53331,2.62459 -17.14979,2.62459 -10.61647,4.2e-4 -17.20779,-1.45773 -17.20779,-2.62459 z"
+                 id="path1016" />
+              <path
+                 style="fill:#828282;stroke-width:0.42033798;fill-opacity:1"
+                 inkscape:connector-curvature="0"
+                 d="m -178.75947,251.65317 c 2.97473,0.0584 86.680833,2.97431 88.547974,-26.71626 1.515739,-24.55824 -60.082264,-22.22453 -60.082264,-22.22453 -0.11602,0 -0.52459,0 -0.52459,0.2913 0,0.35014 0.17486,0.40899 0.40857,0.40899 17.09052,0 44.85721,6.82418 43.98207,21.52424 -0.70029,11.89977 -22.39939,25.89871 -72.33134,25.89871 -0.23329,0 -0.46658,0.2337 -0.46658,0.40856 -4.2e-4,0.1757 0.17444,0.35057 0.46616,0.40899 z"
+                 id="path1018" />
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

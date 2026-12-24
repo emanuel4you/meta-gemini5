@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="150"
+   height="150"
+   viewBox="0 0 39.687499 39.687501"
+   version="1.1"
+   id="svg8"
+   inkscape:version="0.92.2 (5c3e80d, 2017-08-06)"
+   sodipodi:docname="dev_ir.svg">
+  <defs
+     id="defs2">
+    <filter
+       filterUnits="objectBoundingBox"
+       y="0%"
+       x="0%"
+       height="100%"
+       width="100%"
+       id="alpha">
+      <feColorMatrix
+         id="feColorMatrix816"
+         values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"
+         type="matrix"
+         in="SourceGraphic" />
+    </filter>
+    <mask
+       id="mask0">
+      <g
+         id="g821"
+         filter="url(#alpha)">
+        <rect
+           id="rect819"
+           style="fill:rgb(0%,0%,0%);fill-opacity:0.301961"
+           y="0"
+           x="0"
+           height="384"
+           width="384" />
+      </g>
+    </mask>
+    <clipPath
+       id="clip1">
+      <rect
+         id="rect824"
+         y="0"
+         x="0"
+         height="384"
+         width="384" />
+    </clipPath>
+    <g
+       clip-path="url(#clip1)"
+       id="surface5">
+      <path
+         id="path827"
+         d="M 192 105.75 C 140.0625 105.75 98.25 147.5625 98.25 199.5 C 98.25 251.4375 140.0625 293.25 192 293.25 C 243.9375 293.25 285.75 251.4375 285.75 199.5 C 285.75 147.5625 243.9375 105.75 192 105.75 Z M 192 124.5 C 233.550781 124.5 267 157.949219 267 199.5 C 267 241.050781 233.550781 274.5 192 274.5 C 150.449219 274.5 117 241.050781 117 199.5 C 117 157.949219 150.449219 124.5 192 124.5 Z M 192 155.75 L 148.25 199.5 L 173.25 199.5 L 173.25 243.25 L 210.75 243.25 L 210.75 199.5 L 235.75 199.5 Z M 192 155.75"
+         style="fill:rgb(0%,0%,0%)" />
+    </g>
+    <clipPath
+       id="clip1-2">
+      <path
+         id="path859"
+         d="M 23 23 L 361 23 L 361 361 L 23 361 Z M 23 23" />
+    </clipPath>
+    <clipPath
+       id="clip2">
+      <path
+         id="path862"
+         d="M 360.75 192 C 360.75 285.195312 285.199219 360.75 192.003906 360.75 C 98.804688 360.75 23.253906 285.203125 23.25 192.003906 C 23.246094 98.808594 98.796875 23.253906 191.992188 23.25 C 285.191406 23.246094 360.746094 98.792969 360.75 191.992188" />
+    </clipPath>
+  </defs>
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="4.4682253"
+     inkscape:cx="66.057314"
+     inkscape:cy="79.797235"
+     inkscape:document-units="px"
+     inkscape:current-layer="g835"
+     showgrid="false"
+     inkscape:window-width="1920"
+     inkscape:window-height="1025"
+     inkscape:window-x="0"
+     inkscape:window-y="27"
+     inkscape:window-maximized="1"
+     units="px"
+     inkscape:snap-global="false" />
+  <metadata
+     id="metadata5">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Ebene 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(0,-257.31248)">
+    <g
+       id="g829"
+       transform="matrix(0.08957248,0,0,0.08957248,-80.58452,169.31962)">
+      <g
+         id="g840"
+         transform="matrix(3.9384617,0,0,3.9384617,-250.59406,-62.154184)">
+        <g
+           id="g835"
+           transform="matrix(0.37868706,0,0,0.37868706,143.51438,198.1041)">
+          <g
+             transform="matrix(0.81649266,0,0,0.81649266,99.035276,49.539995)"
+             id="g937"
+             style="fill:none;fill-opacity:0;stroke:#b7b7b7;stroke-opacity:0.94117647">
+            <path
+               id="path933"
+               d="m 601.66572,275.52953 c -15.10547,-17.57812 -37.17577,-27.62109 -60.34765,-27.46093 -23.17578,0.15624 -45.10547,10.5 -59.96875,28.28124"
+               style="fill:none;fill-opacity:0;stroke:#b7b7b7;stroke-width:22.85234833;stroke-linecap:square;stroke-miterlimit:2.01260209;stroke-opacity:0.94117647"
+               inkscape:connector-curvature="0" />
+            <path
+               id="path935"
+               d="m 639.95479,242.05297 c -24.83595,-28.90234 -61.125,-45.41797 -99.23047,-45.15625 -38.10938,0.25781 -74.17188,17.26563 -98.60938,46.50391"
+               style="fill:none;fill-opacity:0;stroke:#b7b7b7;stroke-width:22.85234833;stroke-linecap:square;stroke-miterlimit:2;stroke-opacity:0.94117647"
+               inkscape:connector-curvature="0" />
+          </g>
+          <g
+             id="g857"
+             transform="matrix(0.81649266,0,0,0.81649266,99.035271,45.578941)">
+            <path
+               inkscape:connector-curvature="0"
+               style="fill:none;stroke:#d41919;stroke-width:22.85234833;stroke-linecap:square;stroke-miterlimit:2.01260209"
+               d="m 601.66572,275.52953 c -15.10547,-17.57812 -37.17577,-27.62109 -60.34765,-27.46093 -23.17578,0.15624 -45.10547,10.5 -59.96875,28.28124"
+               id="path831" />
+            <path
+               inkscape:connector-curvature="0"
+               style="fill:none;stroke:#d41919;stroke-width:22.85234833;stroke-linecap:square;stroke-miterlimit:2"
+               d="m 639.95479,242.05297 c -24.83595,-28.90234 -61.125,-45.41797 -99.23047,-45.15625 -38.10938,0.25781 -74.17188,17.26563 -98.60938,46.50391"
+               id="path833" />
+          </g>
+          <g
+             transform="translate(7.0512048,3.9610542)"
+             id="g931"
+             style="fill:#b8b8b8;fill-opacity:1">
+            <path
+               id="path927"
+               d="M 476.36337,294.21147 H 599.04371 V 454.48031 H 476.36337 Z m 0,0"
+               style="fill:#b8b8b8;fill-opacity:1;fill-rule:evenodd;stroke-width:0.96094507"
+               inkscape:connector-curvature="0" />
+            <path
+               style="opacity:1;fill:#b8b8b8;fill-opacity:1;stroke:none;stroke-width:3.46794844;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;paint-order:markers fill stroke"
+               d="m 537.70354,345.21036 a 46.562798,46.562798 0 0 0 -46.56191,46.56191 46.562798,46.562798 0 0 0 46.56191,46.5619 46.562798,46.562798 0 0 0 46.56191,-46.5619 46.562798,46.562798 0 0 0 -46.56191,-46.56191 z m 0,20.46064 a 26.10072,26.10072 0 0 1 26.10126,26.10127 26.10072,26.10072 0 0 1 -26.10126,26.10127 26.10072,26.10072 0 0 1 -26.10127,-26.10127 26.10072,26.10072 0 0 1 26.10127,-26.10127 z"
+               id="path929"
+               inkscape:connector-curvature="0" />
+          </g>
+          <g
+             id="g925"
+             transform="translate(3.0901506)">
+            <path
+               inkscape:connector-curvature="0"
+               style="fill:#19a187;fill-opacity:1;fill-rule:evenodd;stroke-width:0.96094507"
+               d="M 476.36337,294.21147 H 599.04371 V 454.48031 H 476.36337 Z m 0,0"
+               id="path827-0" />
+            <path
+               inkscape:connector-curvature="0"
+               id="path850"
+               d="m 537.70354,345.21036 a 46.562798,46.562798 0 0 0 -46.56191,46.56191 46.562798,46.562798 0 0 0 46.56191,46.5619 46.562798,46.562798 0 0 0 46.56191,-46.5619 46.562798,46.562798 0 0 0 -46.56191,-46.56191 z m 0,20.46064 a 26.10072,26.10072 0 0 1 26.10126,26.10127 26.10072,26.10072 0 0 1 -26.10126,26.10127 26.10072,26.10072 0 0 1 -26.10127,-26.10127 26.10072,26.10072 0 0 1 26.10127,-26.10127 z"
+               style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:3.46794844;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;paint-order:markers fill stroke" />
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,54 @@
+#!/bin/sh
+#
+# SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+# Copyright (C) 2021-2026 Gemini Team
+# Copyright (C) 2021-2026 Emanuel Strobel <emanuel@ihad.tv>
+#
+
+NAME=$(basename "$0")
+ROOTFS=$(mount | grep " on / type " | sed -e "s/ .*//")
+BOOTDEV=$(echo "$ROOTFS" | sed -e "s/[0-9].*//")
+MMC_ROOT=$(echo "$ROOTFS" | grep -c "/dev/mmcblk1")
+USB_ROOT=$(echo "$ROOTFS" | grep -c "/dev/sd")
+
+if [ "$MMC_ROOT" -eq 1 ]; then
+    echo "${NAME}: found external root: mmc"
+    BOOTFS="${BOOTDEV}1p1"
+elif [ "$USB_ROOT" -eq 1 ]; then
+    echo "${NAME}: found external root: usb"
+    BOOTFS="${BOOTDEV}1"
+else
+    echo "${NAME}: no external root found (${ROOTFS}), abort!"
+    exit 1
+fi
+
+MODEL=$(cat /proc/stb/info/model 2>/dev/null || echo "two")
+case "$MODEL" in
+    *one*) BOARD="one"; DTB="/boot/dreamone.dtb" ;;
+    *)     BOARD="two"; DTB="/boot/dreamtwo.dtb" ;;
+esac
+[ -f "$DTB" ] || DTB=$(ls /boot/dream*.dtb 2>/dev/null | head -n 1)
+
+KERNEL="/boot/Image.gz-4.9"
+[ -f "$KERNEL" ] || KERNEL="/boot/Image.gz"
+
+echo "${NAME}: found external root: ${ROOTFS}"
+echo "${NAME}: building kernel.bin (${BOARD}, ${KERNEL}, ${DTB}) and installing to ${BOOTFS} ..."
+
+mkbootimg \
+    --base 0 \
+    --kernel_offset 0x1080000 \
+    --second_offset 0x1000000 \
+    -o /boot/kernel.bin \
+    --kernel "$KERNEL" \
+    --second "$DTB" \
+    --board "$BOARD" \
+    --cmdline "logo=osd0,loaded,0x7f800000 vout=1080p50hz,enable hdmimode=1080p50hz fb_width=1280 fb_height=720 console=ttyS0,1000000 root=${ROOTFS} rootwait rootfstype=ext4 no_console_suspend"
+
+mkdir -p /tmp/boot
+mount "${BOOTFS}" /tmp/boot
+cp -f /boot/kernel.bin /tmp/boot/kernel.bin
+sync
+umount /tmp/boot
+rmdir /tmp/boot
+exit 0

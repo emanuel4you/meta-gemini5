@@ -1,0 +1,9 @@
+{
+	"entrys": [
+	{
+		"name":"EPG-Stirr",
+		"url":"https://i.mjh.nz/Stirr/all.xml.gz",
+		"id":"stirrepg"
+	}
+	]
+}

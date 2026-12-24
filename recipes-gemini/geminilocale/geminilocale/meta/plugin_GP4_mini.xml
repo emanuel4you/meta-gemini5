@@ -1,0 +1,15 @@
+<default>
+     <prerequisites>
+	  <tag type="GP4" />
+     </prerequisites>
+     <info>
+	  <author>GeminiTeam</author>
+	  <name>Gemini4-mini</name>
+	  <packagename>packagegroup-gemini-mini</packagename>
+	  <shortdescription>The 5 most important addons (Die 5 wichtigsten Addons)</shortdescription>
+	  <description>Included are AddonManager, BluePanel, Plugin-Assistance, Quickbutton, Widgets, Backup</description>
+     </info>
+	  <files type="package">
+	       <file type="package" name="packagegroup-gemini-mini" />
+	  </files>
+</default>

@@ -1,0 +1,15 @@
+<default>
+     <prerequisites>
+	  <tag type="GP4" />
+     </prerequisites>
+     <info>
+	  <author>GeminiTeam</author>
+	  <name>Gemini4-best</name>
+	  <packagename>packagegroup-gemini-best</packagename>
+	  <shortdescription>Most used addons (Meistgenutzte Addons)</shortdescription>
+	  <description>Included are AddonManager, Netcast, Filebrowser, Hardware-Manager, Receive, Calendar, RssReader, BluePanel, Plugin-Assistance, Quickbutton, Widgets, Backup</description>
+     </info>
+	  <files type="package">
+	       <file type="package" name="packagegroup-gemini-best" />
+	  </files>
+</default>

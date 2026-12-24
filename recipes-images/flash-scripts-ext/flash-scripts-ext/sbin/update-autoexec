@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "update-autoexec: external SD/USB boot detected, keeping existing autoexec.img"
+exit 0

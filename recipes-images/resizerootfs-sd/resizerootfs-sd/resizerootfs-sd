@@ -1,0 +1,20 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:           resizerootfs-sd
+# Required-Start:     $local_fs
+# Required-Stop:
+# Default-Start:      S
+# Default-Stop:
+# Short-Description:  Resize SD card partition 2 to 100% on first boot
+### END INIT INFO
+
+if [ -f "/.resize_me" ] && [ -b "/dev/mmcblk1p2" ]; then
+    echo "Resizing SD card rootfs (/dev/mmcblk1p2) to 100%, do not unplug power..."
+    parted -s /dev/mmcblk1 resizepart 2 100%
+    resize2fs /dev/mmcblk1p2
+    rm -f "/.resize_me"
+    sync
+    echo "SD card rootfs resize complete, rebooting..."
+    reboot -f
+fi
+exit 0

@@ -1,0 +1,9 @@
+{
+	"entrys": [
+	{
+		"name":"EPG-Blue",
+		"url":"https://iptv-org.github.io/epg/guides/ch/tv.blue.ch.epg.xml.gz",
+		"id":"blueepg"
+	}
+	]
+}

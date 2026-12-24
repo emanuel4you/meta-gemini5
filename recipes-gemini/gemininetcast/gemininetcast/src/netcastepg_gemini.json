@@ -1,0 +1,33 @@
+{
+	"entrys": [
+	{
+		"name":"EPG-Germany",
+		"url":"http://www.xmltvepg.nl/rytecDE_Common.xz",
+		"id":"germany",
+		"EPGrefreshHour": 96
+	},
+	{
+		"name":"EPG-Switzerland",
+		"url":"http://www.xmltvepg.nl/rytecCH_Basic.xz",
+		"id":"switzerland",
+		"EPGrefreshHour": 96
+	},
+	{
+		"name":"EPG-Austria",
+		"url":"http://www.xmltvepg.nl/rytecAT_Basic.xz",
+		"id":"austria",
+		"EPGrefreshHour": 96
+	},
+	{
+		"name":"SamsungTVPlus",
+		"url":"https://i.mjh.nz/SamsungTVPlus/de.xml.gz",
+		"id":"samsungtvplus",
+		"EPGrefreshHour": 4
+	},
+	{
+		"name":"PlutoTv",
+		"url":"https://i.mjh.nz/PlutoTV/de.xml.gz",
+		"id":"plutotv"
+	}
+	]
+}

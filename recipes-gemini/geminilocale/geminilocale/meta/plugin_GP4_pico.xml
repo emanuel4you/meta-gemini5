@@ -1,0 +1,15 @@
+<default>
+     <prerequisites>
+	  <tag type="GP4" />
+     </prerequisites>
+     <info>
+	  <author>GeminiTeam</author>
+	  <name>Gemini4-pico</name>
+	  <packagename>packagegroup-gemini-pico</packagename>
+	  <shortdescription>Gemini-Basics</shortdescription>
+	  <description>GeminiComm and AddonManager</description>
+     </info>
+	  <files type="package">
+	       <file type="package" name="packagegroup-gemini-pico" />
+	  </files>
+</default>

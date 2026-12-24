@@ -1,0 +1,10 @@
+SUMMARY = "Gemini 5 Feed Configuration"
+LICENSE = "CLOSED"
+
+do_install() {
+    install -d ${D}${sysconfdir}/opkg
+    echo "src/gz gemini5-all https://dein-feed-server.tld" > ${D}${sysconfdir}/opkg/gemini5-feed.conf
+    echo "src/gz gemini5-aarch64 https://dein-feed-server.tld" >> ${D}${sysconfdir}/opkg/gemini5-feed.conf
+}
+
+FILES:${PN} = "${sysconfdir}/opkg/gemini5-feed.conf"

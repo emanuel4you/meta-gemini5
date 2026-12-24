@@ -1,0 +1,22 @@
+{
+	"serverlist": [
+		{
+			"name":"My Tons Zugang",
+			"mainUrl":"http://tons.news:8080",
+			"Username":"MJG41",
+			"Password":"A58NTAXenR87",
+			"ApiType":0,
+			"mediatype":"api",
+			"id":"xstreamapi"
+		},
+		{
+			"name":"Toni Zugang",
+			"mainUrl":"http://gotop.me:8080",
+			"Username":"dmtest",
+			"Password":"passtest",
+			"ApiType":0,
+			"mediatype":"api",
+			"id":"xstreamapi"
+		}
+	]
+}
