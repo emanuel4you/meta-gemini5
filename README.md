@@ -36,6 +36,8 @@ git clone https://github.com/emanuel4you/meta-gemini5.git
 ```bash
 ./meta-gemini5/build-gp5.sh dreamtwo sd
 ./meta-gemini5/build-gp5.sh dreamone-aio sd
+./meta-gemini5/build-gp5.sh dreamtwo openatv
+./meta-gemini5/build-gp5.sh dreamtwo openatv-sd
 ```
 
 > **Note:** SD card images include `flash-scripts-ext` (updates `kernel.bin` on the SD card FAT boot partition without touching internal eMMC flash) and `resizerootfs-sd` (automatically expands partition 2 to 100% on first boot via `/.resize_me`).
@@ -53,6 +55,7 @@ Output files in `tmp/deploy/images/<BOX>/`:
 
 - Flash image: `gemini5-<BOX>-*_mmc.zip`
 - SD card image: `gemini5-sd-<BOX>-*.sd.img.gz`
+- Reference OpenATV images: `openatv-7.6.0-<BOX>-*_mmc.zip` / `openatv-sd-<BOX>-*.sd.img.gz`
 
 ## Included GP5 Core (`packagegroup-gemini5`)
 
