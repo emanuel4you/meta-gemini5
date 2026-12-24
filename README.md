@@ -6,8 +6,7 @@ License: **GPL-2.0-only**
 
 ## Prerequisites
 
-1. Set up your OE-Alliance build environment and Docker container (named `oea-builder` by default, configurable via `IMAGE_NAME=...`) according to the official OE-Alliance documentation.
-2. Clone OE-Alliance 5.6 and place `meta-gemini5` inside `build-enviroment`:
+1. Clone OE-Alliance 5.6 and place `meta-gemini5` inside `build-enviroment` (or set up your Ubuntu 22.04 Docker container named `oea-builder`, configurable via `IMAGE_NAME=...`):
 
 ```bash
 mkdir -p ~/oe-alliance && cd ~/oe-alliance
