@@ -1,3 +1,5 @@
+PACKAGE_ARCH = "${@d.getVar('MACHINEBUILD').replace('-', '_')}"
+
 do_install:prepend:dreamtwo-aio() {
     cp -f ${S}/BoxBranding/boxes/dreamtwo.png ${S}/BoxBranding/boxes/dreamtwo-aio.png
 }
