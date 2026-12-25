@@ -19,6 +19,7 @@ IMAGE_NAME="oea-builder"
 HOST_USER="$(id -un)"
 DISTRO="${DISTRO:-openatv}"
 DISTRO_TYPE="${DISTRO_TYPE:-release}"
+GP5_THREADS="${GP5_THREADS:-4}"
 
 # Language detection: German if system locale is de_*, English by default (override via GP5_LANG=en|de)
 if [ -n "${GP5_LANG:-}" ]; then
@@ -174,6 +175,8 @@ run_build() {
             cd \"\$BUILD_DIR\"
             source env.source
             grep -q \"meta-gemini5\" conf/bblayers.conf || bitbake-layers add-layer \"/home/$HOST_USER/oe-alliance/build-enviroment/meta-gemini5\"
+            grep -q \"^BB_NUMBER_THREADS\" conf/local.conf || echo \"BB_NUMBER_THREADS = \\\"$GP5_THREADS\\\"\" >> conf/local.conf
+            grep -q \"^PARALLEL_MAKE\" conf/local.conf || echo \"PARALLEL_MAKE = \\\"-j $GP5_THREADS\\\"\" >> conf/local.conf
             bitbake $target
         "
 
