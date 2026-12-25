@@ -1,3 +1,5 @@
+PACKAGE_ARCH = "${@d.getVar('MACHINEBUILD').replace('-', '_')}"
+
 do_configure:append:dreamtwo() {
     python3 - << PYEOF
 import os
