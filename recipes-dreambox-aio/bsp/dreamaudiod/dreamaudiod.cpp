@@ -296,10 +296,10 @@ public:
 			return;
 		}
 		m_masterElem = element("Master");
-		setControlInt(\"EQ master volume\", 1023);
-		setControlInt(\"EQ ch1 volume\", 255);
-		setControlInt(\"EQ ch2 volume\", 255);
-		setControlInt(\"Master\", 255);
+		setControlInt("EQ master volume", 1023);
+		setControlInt("EQ ch1 volume", 255);
+		setControlInt("EQ ch2 volume", 255);
+		setControlInt("Master", 255);
 		/* a mute left by an earlier run */
 		muteSpdif(false);
 	}
