@@ -296,6 +296,10 @@ public:
 			return;
 		}
 		m_masterElem = element("Master");
+		setControlInt(\"EQ master volume\", 1023);
+		setControlInt(\"EQ ch1 volume\", 255);
+		setControlInt(\"EQ ch2 volume\", 255);
+		setControlInt(\"Master\", 255);
 		/* a mute left by an earlier run */
 		muteSpdif(false);
 	}
@@ -511,17 +515,23 @@ public:
 	}
 
 	/* volume of the softvol Master control the player sets */
+	long m_lastVol = 100;
 	double gain()
 	{
-		/* the softvol of the Bluetooth device applies it */
 		if (m_device == "dreambt")
 			return 1.0;
-		if (!m_masterElem || snd_ctl_elem_read(m_ctl, m_masterElem) < 0)
-			return 1.0;
-		long v = snd_ctl_elem_value_get_integer(m_masterElem, 0);
-		if (v <= 0)
+		if (m_masterElem && snd_ctl_elem_read(m_ctl, m_masterElem) >= 0) {
+			long v = snd_ctl_elem_value_get_integer(m_masterElem, 0);
+			if (v != 255) {
+				m_lastVol = v;
+				setControlInt("Master", 255);
+			}
+		}
+		if (m_lastVol <= 0)
 			return 0.0;
-		return pow(10.0, (-51.0 + 0.2 * v) / 20.0);
+		if (m_lastVol >= 100)
+			return 1.0;
+		return pow(10.0, (-50.0 + 0.5 * m_lastVol) / 20.0);
 	}
 
 	void flush()
