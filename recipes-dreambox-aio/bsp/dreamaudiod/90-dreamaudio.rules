@@ -1,0 +1,1 @@
+KERNEL=="dreamaudio0", SUBSYSTEM=="misc", RUN+="/bin/sh -c 'mkdir -p /dev/dvb/adapter0 && ln -sf /dev/dvb/adapter0/dreamaudio0 /dev/dvb/adapter0/audio0'"

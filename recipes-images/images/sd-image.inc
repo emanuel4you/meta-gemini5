@@ -1,4 +1,4 @@
-IMAGE_INSTALL += "flash-scripts-ext resizerootfs-sd"
+IMAGE_INSTALL += "flash-scripts-ext"
 
 DEPENDS += "u-boot-tools-native mtools-native dosfstools-native e2fsprogs-native parted-native mkbootimg-native"
 

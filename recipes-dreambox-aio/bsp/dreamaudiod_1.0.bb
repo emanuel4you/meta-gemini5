@@ -5,13 +5,15 @@ require conf/license/license-gplv2.inc
 COMPATIBLE_MACHINE = "^(dreamone|dreamtwo)$"
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 
-PR = "r3"
+PR = "r4"
 
 DEPENDS = "alsa-lib faad2 ffmpeg virtual/kernel"
 
 SRC_URI = " \
     file://dreamaudiod.cpp \
     file://dreamaudiod.init \
+    file://asound.conf \
+    file://90-dreamaudio.rules \
 "
 
 S = "${UNPACKDIR}"
@@ -34,7 +36,11 @@ do_compile() {
 }
 
 do_install() {
-    install -d ${D}${bindir} ${D}${sysconfdir}/init.d
+    install -d ${D}${bindir} ${D}${sysconfdir}/init.d ${D}${sysconfdir}/udev/rules.d
     install -m 0755 ${S}/dreamaudiod ${D}${bindir}/dreamaudiod
     install -m 0755 ${S}/dreamaudiod.init ${D}${sysconfdir}/init.d/dreamaudiod
+    install -m 0644 ${S}/asound.conf ${D}${sysconfdir}/asound.conf
+    install -m 0644 ${S}/90-dreamaudio.rules ${D}${sysconfdir}/udev/rules.d/90-dreamaudio.rules
 }
+
+FILES:${PN} += "${sysconfdir}/asound.conf ${sysconfdir}/udev/rules.d/90-dreamaudio.rules"
