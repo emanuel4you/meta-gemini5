@@ -299,7 +299,7 @@ public:
 		setControlInt("EQ master volume", 1023);
 		setControlInt("EQ ch1 volume", 255);
 		setControlInt("EQ ch2 volume", 255);
-		setControlInt("Master", 255);
+		setControlInt("Master", 255); if (m_masterElem) { snd_ctl_elem_value_set_integer(m_masterElem, 0, 255); snd_ctl_elem_value_set_integer(m_masterElem, 1, 255); snd_ctl_write(m_ctl, m_masterElem); }
 		/* a mute left by an earlier run */
 		muteSpdif(false);
 	}
@@ -524,7 +524,7 @@ public:
 			long v = snd_ctl_elem_value_get_integer(m_masterElem, 0);
 			if (v != 255) {
 				m_lastVol = v;
-				setControlInt("Master", 255);
+				setControlInt("Master", 255); if (m_masterElem) { snd_ctl_elem_value_set_integer(m_masterElem, 0, 255); snd_ctl_elem_value_set_integer(m_masterElem, 1, 255); snd_ctl_write(m_ctl, m_masterElem); }
 			}
 		}
 		if (m_lastVol <= 0)
