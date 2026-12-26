@@ -41,6 +41,13 @@ static void drain_fd(int fd, int wait_ms) {
 }
 
 static size_t parse_packet(const uint8_t *buf, ssize_t n, char *out, size_t pos, size_t max_out) {
+    if (n >= 8 && buf[0] == 0x62 && is_dream_mac_le(&buf[2]) && pos + 64 < max_out) {
+        char mac[18];
+        format_mac_le(&buf[2], mac);
+        int conn = (n >= 9 && (buf[8] == 0x01 || buf[8] == 0x6d)) ? 1 : 0;
+        pos += snprintf(out + pos, max_out - pos, "DEV|%s|CONN=%d\n", mac, conn);
+        return pos;
+    }
     if (n >= 13 && is_dream_mac_le(&buf[6]) && pos + 64 < max_out) {
         char mac[18];
         format_mac_le(&buf[6], mac);
