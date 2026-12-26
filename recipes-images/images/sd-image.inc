@@ -75,7 +75,7 @@ AUTOCMD
     mcopy -i "$SD_WORK/boot.vfat" "$SD_WORK/boot/autoexec.img" ::autoexec.img
     if [ "${MACHINE}" = "dreamaio" ]; then
         mcopy -i "$SD_WORK/boot.vfat" "${DEPLOY_DIR_IMAGE}/Image.gz" ::Image.gz
-        mcopy -i "$SD_WORK/boot.vfat" "${DEPLOY_DIR_IMAGE}/dreamone.dtb" ::dreamone.dtb
+        [ ! -f "${DEPLOY_DIR_IMAGE}/dreamone.dtb" ] || mcopy -i "$SD_WORK/boot.vfat" "${DEPLOY_DIR_IMAGE}/dreamone.dtb" ::dreamone.dtb
         mcopy -i "$SD_WORK/boot.vfat" "${DEPLOY_DIR_IMAGE}/dreamtwo.dtb" ::dreamtwo.dtb
     else
         mcopy -i "$SD_WORK/boot.vfat" "$SD_WORK/boot/kernel.bin" ::kernel.bin
