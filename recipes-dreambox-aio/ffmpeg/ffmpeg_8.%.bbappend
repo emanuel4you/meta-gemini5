@@ -15,3 +15,6 @@ do_configure:prepend:dreamaio() {
 }
 
 EXTRA_OECONF:append:dreamaio = " --enable-decoder=h264_aml --enable-decoder=hevc_aml --enable-decoder=vp9_aml --enable-decoder=mpeg2_aml --enable-decoder=mpeg4_aml --enable-decoder=vc1_aml"
+
+PACKAGECONFIG[sdl2] = "--enable-sdl2,--disable-sdl2,libsdl2"
+PACKAGECONFIG:append:dreamaio = " sdl2"
