@@ -8,4 +8,4 @@ DVBMEDIASINK_CONFIG = "--with-pcm --with-eac3 --with-dts --with-aac-loas --with-
 MACHINE_EXTRA_RRECOMMENDS:remove = "gstreamer1.0-dreamsinks"
 MACHINE_EXTRA_RRECOMMENDS:append = " gstreamer1.0-plugin-dvbmediasink"
 MACHINE_ESSENTIAL_EXTRA_RDEPENDS:append = " dreamaudiod"
-MACHINE_ESSENTIAL_EXTRA_RRECOMMENDS:append = " dreammosaic"
+MACHINE_ESSENTIAL_EXTRA_RRECOMMENDS:append = " dreammosaic enigma2-plugin-systemplugins-dreamboxrcu nrf52-firmware-dreamone"
