@@ -1,0 +1,22 @@
+--- a/lib/gui/epixmap.cpp
++++ b/lib/gui/epixmap.cpp
+@@ -1,6 +1,7 @@
+ #include <lib/gui/epixmap.h>
+ #include <lib/gdi/epng.h>
+ #include <lib/base/eerror.h>
++#include <cstring>
+ 
+ ePixmap::ePixmap(eWidget *parent)
+ 	:eWidget(parent), m_alphatest(false), m_scale(false)
+@@ -76,7 +77,10 @@ void ePixmap::setPixmapFromFile(const char *filename, bool autoDetect)
+ {
+ 	//SWIG_VOID(int) loadImage(ePtr<gPixmap> &SWIG_OUTPUT, const char *filename, int accel = 0, int width = 0, int height = 0, int cached = -1, float scale = 0, int keepAspect = 0, int align = 0, bool autoDetect = false);
+ 
+-	loadImage(m_pixmap, filename, m_scale, m_scale ? size().width() : 0, m_scale ? size().height() : 0, -1, 0, 0, 0, autoDetect);
++	bool isSvg = filename && strlen(filename) > 4 && strcasecmp(filename + strlen(filename) - 4, ".svg") == 0;
++	int reqW = (m_scale || isSvg) ? size().width() : 0;
++	int reqH = (m_scale || isSvg) ? size().height() : 0;
++	loadImage(m_pixmap, filename, m_scale || isSvg, reqW, reqH, -1, 0, isSvg ? 1 : 0, 0, autoDetect);
+ 
+ 	if (!m_pixmap)
+ 	{

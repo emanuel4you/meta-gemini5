@@ -1,3 +1,2 @@
-DEPENDS:append:dreamaio = " librsvg"
-RDEPENDS:${PN}:append:dreamaio = " librsvg"
-EXTRA_OECONF:append:dreamaio = " --with-svg"
+FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
+SRC_URI:append:dreamaio = " file://0001-dreamos-svg-autoscale.patch"
