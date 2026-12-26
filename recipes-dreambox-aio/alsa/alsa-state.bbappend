@@ -1,1 +1,3 @@
-FILESEXTRAPATHS:prepend:dreamaio := "${THISDIR}/files:"
+do_install:append:dreamaio() {
+    rm -f ${D}${sysconfdir}/asound.conf
+}
