@@ -348,6 +348,7 @@ def menu(menuid, **kwargs):
     return []
 
 def Plugins(**kwargs):
+    autostart(0)
     return [
         PluginDescriptor(
             name=_("Input devices"),
@@ -362,3 +363,9 @@ def Plugins(**kwargs):
             fnc=main,
         ),
     ]
+
+def autostart(reason, **kwargs):
+    if reason == 0:
+        bridge = DreamBleBridge()
+        for mac in bridge.get_bound_macs():
+            bridge.connect(mac, True)
