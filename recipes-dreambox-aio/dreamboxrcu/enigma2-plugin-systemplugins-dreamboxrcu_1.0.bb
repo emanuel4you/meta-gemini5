@@ -17,7 +17,7 @@ S = "${UNPACKDIR}"
 PLUGIN_DIR = "${libdir}/enigma2/python/Plugins/SystemPlugins/DreamboxRcu"
 
 do_compile() {
-    ${CC} ${CFLAGS} ${LDFLAGS} -shared -fPIC -Wall -o libdreamble.so dreamble.c
+    ${CC} ${CFLAGS} ${LDFLAGS} -shared -fPIC -Wl,-soname,libdreamble.so -Wall -o libdreamble.so dreamble.c
 }
 
 do_install() {
@@ -28,3 +28,4 @@ do_install() {
 }
 
 FILES:${PN} = "${libdir}/libdreamble.so ${PLUGIN_DIR}"
+INSANE_SKIP:${PN} += "dev-so ldflags"
