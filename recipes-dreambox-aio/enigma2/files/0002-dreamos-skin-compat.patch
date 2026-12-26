@@ -1,43 +1,43 @@
 --- a/lib/python/skin.py
 +++ b/lib/python/skin.py
-@@ -1026,6 +1026,20 @@ def collectAttributes(skinAttributes, node, context, skinPath=None, ignore=(), f
- selectionZoom = newValue
- case "selectionZoomSize":
- selectionZoomSize = newValue
-+case "cornerDia":
-+parts = [x.strip() for x in newValue.split(",")]
-+if parts and parts[0].isdigit():
-+skinAttributes.append(("cornerRadius", str(max(1, int(parts[0]) // 2))))
-+if len(parts) > 1 and parts[1] in ("top", "bottom", "left", "right"):
-+skinAttributes.append(("cornerEdges", parts[1]))
-+case "selectionDia":
-+if newValue.strip().isdigit():
-+skinAttributes.append(("selectionRadius", str(max(1, int(newValue.strip()) // 2))))
-+case "backgroundColor":
-+if newValue == "gradient":
-+skinAttributes.append(("backgroundColor", "listbg"))
-+else:
-+skinAttributes.append((attrib, newValue))
- case _:
- skinAttributes.append((attrib, newValue))
- if selectionZoom is not None:  # The "selectionZoom" attribute must be after the item size attributes.
-@@ -1044,7 +1058,7 @@ class AttributeParser:
- self.scaleTuple = scale
+@@ -906,6 +906,20 @@
+ 					selectionZoom = newValue
+ 				case "selectionZoomSize":
+ 					selectionZoomSize = newValue
++				case "cornerDia":
++					parts = [x.strip() for x in newValue.split(",")]
++					if parts and parts[0].isdigit():
++						skinAttributes.append(("cornerRadius", str(max(1, int(parts[0]) // 2))))
++					if len(parts) > 1 and parts[1] in ("top", "bottom", "left", "right"):
++						skinAttributes.append(("cornerEdges", parts[1]))
++				case "selectionDia":
++					if newValue.strip().isdigit():
++						skinAttributes.append(("selectionRadius", str(max(1, int(newValue.strip()) // 2))))
++				case "backgroundColor":
++					if newValue == "gradient":
++						skinAttributes.append(("backgroundColor", "listbg"))
++					else:
++						skinAttributes.append((attrib, newValue))
+ 				case _:
+ 					skinAttributes.append((attrib, newValue))
+ 	if selectionZoom is not None:  # The "selectionZoom" attribute must be after the item size attributes.
+@@ -926,7 +940,7 @@
+ 		self.scaleTuple = scale
  
- def applyAll(self, attributes):
--# attributes.sort(key=lambda x: {"pixmap": 1}.get(x[0], 0))  # For SVG pixmap scale required the size, so sort pixmap last.
-+attributes.sort(key=lambda x: {"pixmap": 1}.get(x[0], 0))  # For SVG pixmap scale required the size, so sort pixmap last.
- for attribute, value in attributes:
- self.applyOne(attribute, value)
+ 	def applyAll(self, attributes):
+-		# attributes.sort(key=lambda x: {"pixmap": 1}.get(x[0], 0))  # For SVG pixmap scale required the size, so sort pixmap last.
++		attributes.sort(key=lambda x: {"pixmap": 1}.get(x[0], 0))  # For SVG pixmap scale required the size, so sort pixmap last.
+ 		for attribute, value in attributes:
+ 			self.applyOne(attribute, value)
  
-@@ -1650,6 +1664,10 @@ def loadSingleSkinData(desktop, screenID, domSkin, pathSkin, scope=SCOPE_GUISKIN
- name = layout.attrib.get("name")
- if name:
- layouts[name] = layout
-+for layout in domSkin.findall("layout"):
-+name = layout.attrib.get("name")
-+if name:
-+layouts[name] = layout
- for tag in domSkin.findall("variables"):
- for parameter in tag.findall("variable"):
- name = parameter.attrib.get("name")
+@@ -1499,6 +1513,10 @@
+ 			name = layout.attrib.get("name")
+ 			if name:
+ 				layouts[name] = layout
++	for layout in domSkin.findall("layout"):
++		name = layout.attrib.get("name")
++		if name:
++			layouts[name] = layout
+ 	for tag in domSkin.findall("variables"):
+ 		for parameter in tag.findall("variable"):
+ 			name = parameter.attrib.get("name")
