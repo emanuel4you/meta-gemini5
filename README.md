@@ -1,6 +1,6 @@
 # meta-gemini5
 
-Gemini Project 5 (GP5) Yocto / OpenEmbedded layer for OE-Alliance 5.6 (OpenATV 7.6 / Python 3.13) supporting Dreambox Amlogic (`dreamone`, `dreamtwo`, `dreamone-aio`, `dreamtwo-aio`), ARM (`dm900`, `dm920`), and MIPS (`dm500hd`, `dm500hdv2`, `dm520`, `dm800se`, `dm800sev2`, `dm820`, `dm7020hd`, `dm7020hdv2`, `dm7080`, `dm8000`) receivers.
+Gemini Project 5 (GP5) Yocto / OpenEmbedded layer for OE-Alliance 5.6 (OpenATV 7.6 / Python 3.13) supporting Dreambox Amlogic (`dreamone`, `dreamtwo`, `dreamaio`), ARM (`dm900`, `dm920`), and MIPS (`dm500hd`, `dm500hdv2`, `dm520`, `dm800se`, `dm800sev2`, `dm820`, `dm7020hd`, `dm7020hdv2`, `dm7080`, `dm8000`) receivers.
 
 License: **GPL-2.0-only**
 
@@ -27,7 +27,7 @@ git clone https://github.com/emanuel4you/meta-gemini5.git
 
 ```bash
 ./meta-gemini5/build-gp5.sh dreamtwo
-./meta-gemini5/build-gp5.sh dreamtwo-aio
+./meta-gemini5/build-gp5.sh dreamaio
 ./meta-gemini5/build-gp5.sh dm920
 ./meta-gemini5/build-gp5.sh dreamtwo openatv
 ```
@@ -36,7 +36,7 @@ git clone https://github.com/emanuel4you/meta-gemini5.git
 
 ```bash
 ./meta-gemini5/build-gp5.sh dreamtwo sd
-./meta-gemini5/build-gp5.sh dreamone-aio sd
+./meta-gemini5/build-gp5.sh dreamaio sd
 ./meta-gemini5/build-gp5.sh dreamtwo openatv-sd
 ```
 

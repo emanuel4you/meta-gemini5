@@ -1,5 +1,7 @@
-PREFERRED_VERSION_linux-meson64 = "4.9.269%"
+PREFERRED_VERSION_linux-${SOC_FAMILY} = "4.9.269%"
 PREFERRED_VERSION_dreambox-dvb-modules-meson64 = "4.9-20230404r0"
+
+SERIAL_CONSOLES = "1000000;ttyS0"
 
 DVBMEDIASINK_CONFIG = "--with-pcm --with-eac3 --with-dts --with-aac-loas --with-audio-device=/dev/dvb/adapter0/dreamaudio0 --with-h265 --with-wmv --with-vb9 --with-vb6=no --with-vb8=no --with-spark=no --with-h263=no"
 

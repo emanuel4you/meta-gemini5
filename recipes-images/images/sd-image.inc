@@ -4,7 +4,6 @@ DEPENDS += "u-boot-tools-native mtools-native dosfstools-native e2fsprogs-native
 
 gemini5_sd_fstab() {
     mkdir -p ${IMAGE_ROOTFS}/data
-    touch ${IMAGE_ROOTFS}/.resize_me
     cat << 'FSTAB' > ${IMAGE_ROOTFS}/etc/fstab
 /dev/mmcblk1p2       /                    ext4       defaults,noatime              1  1
 /dev/mmcblk1p1       /boot                vfat       defaults,noatime              0  2
@@ -30,21 +29,35 @@ gemini5_build_sd_img() {
     rm -rf "$SD_WORK"
     mkdir -p "$SD_WORK/boot"
 
-    mkbootimg \
-        --base 0 \
-        --kernel_offset 0x1080000 \
-        --second_offset 0x1000000 \
-        -o "$SD_WORK/boot/kernel.bin" \
-        --kernel "${DEPLOY_DIR_IMAGE}/Image.gz" \
-        --second "$DTB_FILE" \
-        --board "${BOARD}" \
-        --cmdline "logo=osd0,loaded,0x7f800000 vout=1080p50hz,enable hdmimode=1080p50hz fb_width=1280 fb_height=720 console=ttyS0,1000000 root=/dev/mmcblk1p2 rootwait rootfstype=ext4 no_console_suspend"
+    if [ "${MACHINE}" = "dreamaio" ]; then
+        cat << 'AUTOCMD' > "$SD_WORK/autoexec.cmd"
+if test "${fdtfile}" = "dreamone.dtb" -o "${board}" = "dreamone"; then
+    setenv bootargs "logo=osd0,loaded,0x7f800000 vout=1080p50hz,enable hdmimode=1080p50hz fb_width=1280 fb_height=720 console=ttyS0,1000000 root=/dev/mmcblk1p2 rootwait rootfstype=ext4 no_console_suspend"
+    fatload mmc 0:1 0x1000000 dreamone.dtb
+else
+    setenv bootargs "logo=osd0,loaded,0x7f800000 vout=1080p50hz,enable hdmimode=1080p50hz fb_width=1280 fb_height=720 panel_type=lcd_4 console=ttyS0,1000000 root=/dev/mmcblk1p2 rootwait rootfstype=ext4 no_console_suspend"
+    fatload mmc 0:1 0x1000000 dreamtwo.dtb
+fi
+fatload mmc 0:1 0x1080000 Image.gz
+booti 0x1080000 - 0x1000000
+AUTOCMD
+    else
+        mkbootimg \
+            --base 0 \
+            --kernel_offset 0x1080000 \
+            --second_offset 0x1000000 \
+            -o "$SD_WORK/boot/kernel.bin" \
+            --kernel "${DEPLOY_DIR_IMAGE}/Image.gz" \
+            --second "$DTB_FILE" \
+            --board "${BOARD}" \
+            --cmdline "logo=osd0,loaded,0x7f800000 vout=1080p50hz,enable hdmimode=1080p50hz fb_width=1280 fb_height=720 console=ttyS0,1000000 root=/dev/mmcblk1p2 rootwait rootfstype=ext4 no_console_suspend"
 
-    cat << 'AUTOCMD' > "$SD_WORK/autoexec.cmd"
+        cat << 'AUTOCMD' > "$SD_WORK/autoexec.cmd"
 setenv bootargs "logo=osd0,loaded,0x7f800000 vout=1080p50hz,enable hdmimode=1080p50hz fb_width=1280 fb_height=720 panel_type=lcd_4 console=ttyS0,1000000 root=/dev/mmcblk1p2 rootwait rootfstype=ext4 no_console_suspend"
 fatload mmc 0:1 0x1080000 kernel.bin
 bootm 0x1080000
 AUTOCMD
+    fi
     mkimage -A arm64 -O linux -T script -C none -a 0 -e 0 -n "autoexec" -d "$SD_WORK/autoexec.cmd" "$SD_WORK/boot/autoexec.img"
 
     ROOTFS_MB=$(du -sm "${IMAGE_ROOTFS}" | awk '{print $1 + 128}')
@@ -59,8 +72,14 @@ AUTOCMD
 
     dd if=/dev/zero of="$SD_WORK/boot.vfat" bs=1M count=$BOOT_MB
     mkfs.vfat -F 32 -n "DREAMBOOT" "$SD_WORK/boot.vfat"
-    mcopy -i "$SD_WORK/boot.vfat" "$SD_WORK/boot/kernel.bin" ::kernel.bin
     mcopy -i "$SD_WORK/boot.vfat" "$SD_WORK/boot/autoexec.img" ::autoexec.img
+    if [ "${MACHINE}" = "dreamaio" ]; then
+        mcopy -i "$SD_WORK/boot.vfat" "${DEPLOY_DIR_IMAGE}/Image.gz" ::Image.gz
+        mcopy -i "$SD_WORK/boot.vfat" "${DEPLOY_DIR_IMAGE}/dreamone.dtb" ::dreamone.dtb
+        mcopy -i "$SD_WORK/boot.vfat" "${DEPLOY_DIR_IMAGE}/dreamtwo.dtb" ::dreamtwo.dtb
+    else
+        mcopy -i "$SD_WORK/boot.vfat" "$SD_WORK/boot/kernel.bin" ::kernel.bin
+    fi
     dd if="$SD_WORK/boot.vfat" of="$SD_IMG" bs=1M seek=4 conv=notrunc
 
     dd if=/dev/zero of="$SD_WORK/rootfs.ext4" bs=1M count=$ROOTFS_MB

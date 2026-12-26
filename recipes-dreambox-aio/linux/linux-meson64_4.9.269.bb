@@ -46,3 +46,15 @@ do_install:prepend() {
 
 do_rm_work() {
 }
+
+do_deploy:append:dreamtwo-aio() {
+    if [ -f "${DEPLOYDIR}/dreamtwo.dtb" ] && [ ! -f "${DEPLOYDIR}/dreamtwo-aio.dtb" ]; then
+        cp -f "${DEPLOYDIR}/dreamtwo.dtb" "${DEPLOYDIR}/dreamtwo-aio.dtb"
+    fi
+}
+
+do_deploy:append:dreamone-aio() {
+    if [ -f "${DEPLOYDIR}/dreamone.dtb" ] && [ ! -f "${DEPLOYDIR}/dreamone-aio.dtb" ]; then
+        cp -f "${DEPLOYDIR}/dreamone.dtb" "${DEPLOYDIR}/dreamone-aio.dtb"
+    fi
+}

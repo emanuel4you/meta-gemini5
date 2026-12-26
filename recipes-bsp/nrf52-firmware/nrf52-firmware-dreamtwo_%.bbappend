@@ -1,1 +1,1 @@
-RPROVIDES:${PN}:append:dreamtwo-aio = " nrf52-firmware-dreamtwo-aio"
+RPROVIDES:${PN}:append:dreamaio = " nrf52-firmware-dreamaio"

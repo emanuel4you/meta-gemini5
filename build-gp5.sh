@@ -30,7 +30,7 @@ else
     UI_LANG="en"
 fi
 
-MESON64_MACHINES=("dreamtwo" "dreamtwo-aio" "dreamone" "dreamone-aio")
+MESON64_MACHINES=("dreamtwo" "dreamaio" "dreamone" "dreamaio")
 ARM_MACHINES=("dm920" "dm900")
 MIPS_MACHINES=("dm7080" "dm820" "dm520" "dm7020hd" "dm7020hdv2" "dm800se" "dm800sev2" "dm500hd" "dm500hdv2" "dm8000")
 ALL_MACHINES=("${MESON64_MACHINES[@]}" "${ARM_MACHINES[@]}" "${MIPS_MACHINES[@]}")
@@ -63,7 +63,7 @@ Direkt-Aufrufe (CLI):
   ./build-gp5.sh shell [BOX]         Interaktive Container-Shell im Build-Ordner oeffnen
 
 Unterstuetzte Dreambox-Modelle:
-  Amlogic (ARM64 + SD):  dreamtwo, dreamtwo-aio, dreamone, dreamone-aio
+  Amlogic (ARM64 + SD):  dreamtwo, dreamaio, dreamone, dreamaio
   ARM (armhf):           dm920, dm900
   MIPS (mips32el):       dm7080, dm820, dm520, dm7020hd, dm7020hdv2,
                          dm800se, dm800sev2, dm500hd, dm500hdv2, dm8000
@@ -102,7 +102,7 @@ Direct CLI commands:
   ./build-gp5.sh shell [BOX]         Open an interactive container shell in build dir
 
 Supported Dreambox models:
-  Amlogic (ARM64 + SD):  dreamtwo, dreamtwo-aio, dreamone, dreamone-aio
+  Amlogic (ARM64 + SD):  dreamtwo, dreamaio, dreamone, dreamaio
   ARM (armhf):           dm920, dm900
   MIPS (mips32el):       dm7080, dm820, dm520, dm7020hd, dm7020hdv2,
                          dm800se, dm800sev2, dm500hd, dm500hdv2, dm8000
@@ -281,12 +281,12 @@ show_menu() {
     case "$choice" in
         1)  ensure_docker; run_build "dreamtwo"     "gemini5-image" ;;
         2)  ensure_docker; run_build "dreamtwo"     "gemini5-image-sd" ;;
-        3)  ensure_docker; run_build "dreamtwo-aio" "gemini5-image" ;;
-        4)  ensure_docker; run_build "dreamtwo-aio" "gemini5-image-sd" ;;
+        3)  ensure_docker; run_build "dreamaio" "gemini5-image" ;;
+        4)  ensure_docker; run_build "dreamaio" "gemini5-image-sd" ;;
         5)  ensure_docker; run_build "dreamone"     "gemini5-image" ;;
         6)  ensure_docker; run_build "dreamone"     "gemini5-image-sd" ;;
-        7)  ensure_docker; run_build "dreamone-aio" "gemini5-image" ;;
-        8)  ensure_docker; run_build "dreamone-aio" "gemini5-image-sd" ;;
+        7)  ensure_docker; run_build "dreamaio" "gemini5-image" ;;
+        8)  ensure_docker; run_build "dreamaio" "gemini5-image-sd" ;;
         9)  ensure_docker; build_all_meson64 ;;
         10) select_legacy_box ;;
         11) ensure_docker; run_build "${MACHINE:-dreamtwo}" "packagegroup-gemini5" ;;
