@@ -1,6 +1,6 @@
 --- a/lib/python/skin.py
 +++ b/lib/python/skin.py
-@@ -906,6 +906,20 @@
+@@ -1026,6 +1026,20 @@
  					selectionZoom = newValue
  				case "selectionZoomSize":
  					selectionZoomSize = newValue
@@ -21,7 +21,7 @@
  				case _:
  					skinAttributes.append((attrib, newValue))
  	if selectionZoom is not None:  # The "selectionZoom" attribute must be after the item size attributes.
-@@ -926,7 +940,7 @@
+@@ -1046,7 +1060,7 @@
  		self.scaleTuple = scale
  
  	def applyAll(self, attributes):
@@ -30,7 +30,22 @@
  		for attribute, value in attributes:
  			self.applyOne(attribute, value)
  
-@@ -1499,6 +1513,10 @@
+@@ -1283,6 +1297,14 @@
+ 		self.guiObject.setPadding(eRect(self.applyHorizontalScale(leftPadding), self.applyVerticalScale(topPadding), self.applyHorizontalScale(rightPadding), self.applyVerticalScale(bottomPadding)))
+ 
+ 	def pixmap(self, value):
++		option = value.find("#")
++		path = value[:option] if option != -1 else value
++		if path.lower().endswith(".svg") and isfile(path):
++			sz = self.guiObject.size()
++			w, h = sz.width(), sz.height()
++			if w > 0 and h > 0:
++				self.guiObject.setPixmap(LoadPixmap(path, desktop=self.desktop, width=w, height=h))
++				return
+ 		self.guiObject.setPixmap(parsePixmap(value, self.desktop))
+ 
+ 	def pointer(self, value):
+@@ -1650,6 +1672,10 @@
  			name = layout.attrib.get("name")
  			if name:
  				layouts[name] = layout
@@ -41,3 +56,14 @@
  	for tag in domSkin.findall("variables"):
  		for parameter in tag.findall("variable"):
  			name = parameter.attrib.get("name")
+@@ -2408,7 +2434,9 @@
+ 				raise SkinError(f"Given constant-widget '{widgetName}' not found in skin")
+ 		if constantWidgetValues:
+ 			for value in constantWidgetValues:
+-				myScreen.append((value))
++				widgets.append(value)
++				if widgets is not myScreen:
++					myScreen.append(value)
+ 		try:
+ 			myScreen.remove(constant_widget)
+ 		except ValueError:
