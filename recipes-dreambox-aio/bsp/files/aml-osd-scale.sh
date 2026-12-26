@@ -1,5 +1,4 @@
 #!/bin/sh
-# Sync Amlogic OSD window_axis to active HDMI display mode so 1080p/2160p fills 100% of the screen
 sync_osd_axis() {
     [ -e /sys/class/display/mode ] && [ -e /sys/class/graphics/fb0/window_axis ] || return 0
     MODE=$(cat /sys/class/display/mode 2>/dev/null)
@@ -11,6 +10,7 @@ sync_osd_axis() {
         480*)  AXIS="0 0 719 479" ;;
         *)     AXIS="0 0 1919 1079" ;;
     esac
+    echo 0 > /sys/class/graphics/fb0/free_scale 2>/dev/null || true
     echo "$AXIS" > /sys/class/graphics/fb0/window_axis 2>/dev/null || true
     echo 0x10001 > /sys/class/graphics/fb0/free_scale 2>/dev/null || true
 }
