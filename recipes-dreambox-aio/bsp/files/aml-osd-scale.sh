@@ -16,26 +16,23 @@ sync_osd_axis() {
         *)     AXIS="0 0 1919 1079" ;;
     esac
 
-    echo "0 0 $((W-1)) $((H-1))" > /sys/class/graphics/fb0/free_scale_axis 2>/dev/null || true
-    echo "$AXIS" > /sys/class/graphics/fb0/window_axis 2>/dev/null || true
-    echo 0x10001 > /sys/class/graphics/fb0/free_scale 2>/dev/null || true
+    WANT_FREE="0 0 $((W-1)) $((H-1))"
+    CUR_FREE=$(cat /sys/class/graphics/fb0/free_scale_axis 2>/dev/null)
+    CUR_WIN=$(cat /sys/class/graphics/fb0/window_axis 2>/dev/null)
+    if [ "$CUR_FREE" != "$WANT_FREE" ] || [ "$CUR_WIN" != "$AXIS" ]; then
+        echo "$WANT_FREE" > /sys/class/graphics/fb0/free_scale_axis 2>/dev/null || true
+        echo "$AXIS" > /sys/class/graphics/fb0/window_axis 2>/dev/null || true
+        echo 0x10001 > /sys/class/graphics/fb0/free_scale 2>/dev/null || true
+    fi
 }
 
 case "$1" in
     start|restart|reload)
         sync_osd_axis
         (
-            LAST=""
             while true; do
-                W=$(fbset 2>/dev/null | awk '/geometry/ {print $2}')
-                H=$(fbset 2>/dev/null | awk '/geometry/ {print $3}')
-                MODE=$(cat /sys/class/amhdmitx/amhdmitx0/disp_mode 2>/dev/null)
-                CUR="${W}x${H}@${MODE}"
-                if [ -n "$CUR" ] && [ "$CUR" != "$LAST" ]; then
-                    LAST="$CUR"
-                    sync_osd_axis
-                fi
-                sleep 2
+                sync_osd_axis
+                sleep 1
             done
         ) >/dev/null 2>&1 &
         ;;
