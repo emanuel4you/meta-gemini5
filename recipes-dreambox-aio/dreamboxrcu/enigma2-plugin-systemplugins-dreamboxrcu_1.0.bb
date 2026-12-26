@@ -34,5 +34,6 @@ do_install() {
     install -m 0755 ${S}/dreamboxrcu-init.sh ${D}${sysconfdir}/init.d/dreamboxrcu
 }
 
+FILES_SOLIBSDEV = ""
 FILES:${PN} = "${libdir}/libdreamble.so ${PLUGIN_DIR} ${sysconfdir}/init.d/dreamboxrcu"
 INSANE_SKIP:${PN} += "dev-so ldflags"
