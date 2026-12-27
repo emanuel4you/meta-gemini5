@@ -20,12 +20,12 @@ EXTRA_OECMAKE = " \
     -DSDL_NAS=OFF -DSDL_ESD_SHARED=OFF -DSDL_PULSEAUDIO=OFF \
     -DSDL_DUMMYVIDEO=OFF -DSDL_RPI=OFF -DSDL_X11=OFF -DSDL_WAYLAND=OFF \
     -DSDL_OPENGL=OFF -DSDL_OPENGLES=ON -DSDL_MALI=ON \
-    -DSDL_ALSA=ON -DSDL_PTHREADS=ON -DSDL_RPATH=OFF -DSDL_SNDIO=OFF \
+    -DSDL_ALSA=ON -DSDL_PTHREADS=ON -DSDL_RPATH=OFF -DSDL_SNDIO=OFF -DSDL_STATIC=OFF \
     -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
 "
 
 LDFLAGS += "-lEGL -lGLESv2"
-CFLAGS += "-Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration"
+CFLAGS += "-fcommon -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration"
 
 do_configure:prepend() {
     sed -i '/#include <stropts.h>/d' ${S}/src/video/mali-fbdev/SDL_malivideo.h
