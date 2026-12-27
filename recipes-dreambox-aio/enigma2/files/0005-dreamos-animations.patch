@@ -1131,20 +1131,6 @@ diff -ruN a/lib/python/Screens/Screen.py b/lib/python/Screens/Screen.py
  	def show(self):
  		if not (self.shown and self.alreadyShown) and self.instance:
  			self.shown = True
-diff -ruN a/lib/python/Components/Renderer/TunerLabel.py b/lib/python/Components/Renderer/TunerLabel.py
---- a/lib/python/Components/Renderer/TunerLabel.py	2026-12-27 19:17:27.899836734 +0100
-+++ b/lib/python/Components/Renderer/TunerLabel.py	1970-01-01 01:00:00.000000000 +0100
-@@ -1,10 +0,0 @@
--from Components.Renderer.Label import Label
--class TunerLabel(Label):
--    def __init__(self, *args):
--        Label.__init__(self)
--        idx = int(args[0]) if args and str(args[0]).isdigit() else 0
--        self.label = f"{chr(65 + idx // 2)}{(idx % 2) + 1}"
--    def applySkin(self, desktop, parent):
--        res = Label.applySkin(self, desktop, parent)
--        self.text = self.label
--        return res
 diff -ruN a/lib/python/skin.py b/lib/python/skin.py
 --- a/lib/python/skin.py	2026-12-27 19:17:27.900489186 +0100
 +++ b/lib/python/skin.py	2026-12-27 19:17:27.935805861 +0100
