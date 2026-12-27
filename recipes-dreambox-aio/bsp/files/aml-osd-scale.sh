@@ -5,8 +5,8 @@ sync_osd_axis() {
     H=$(fbset 2>/dev/null | awk '/geometry/ {print $3}')
     [ -n "$W" ] && [ -n "$H" ] || { W=1920; H=1080; }
 
-    MODE=$(cat /sys/class/amhdmitx/amhdmitx0/disp_mode 2>/dev/null)
-    [ -n "$MODE" ] && [ "$MODE" != "null" ] || MODE=$(cat /sys/class/display/mode 2>/dev/null)
+    MODE=$(cat /sys/class/display/mode 2>/dev/null)
+    [ -n "$MODE" ] && [ "$MODE" != "null" ] || MODE=$(cat /sys/class/amhdmitx/amhdmitx0/disp_mode 2>/dev/null)
     case "$MODE" in
         2160*) AXIS="0 0 3839 2159" ;;
         1080*) AXIS="0 0 1919 1079" ;;
