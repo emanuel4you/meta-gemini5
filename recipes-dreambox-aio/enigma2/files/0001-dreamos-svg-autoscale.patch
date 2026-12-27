@@ -1,13 +1,13 @@
 diff -ruN a/lib/gui/epixmap.cpp b/lib/gui/epixmap.cpp
---- a/lib/gui/epixmap.cpp	2026-12-27 11:45:46.554998334 +0100
-+++ b/lib/gui/epixmap.cpp	2026-12-27 11:45:46.576330122 +0100
+--- a/lib/gui/epixmap.cpp	2026-12-27 19:41:03.911580631 +0100
++++ b/lib/gui/epixmap.cpp	2026-12-27 19:41:03.937050178 +0100
 @@ -76,7 +76,12 @@
  {
  	//SWIG_VOID(int) loadImage(ePtr<gPixmap> &SWIG_OUTPUT, const char *filename, int accel = 0, int width = 0, int height = 0, int cached = -1, float scale = 0, int keepAspect = 0, int align = 0, bool autoDetect = false);
  
 -	loadImage(m_pixmap, filename, m_scale, m_scale ? size().width() : 0, m_scale ? size().height() : 0, -1, 0, 0, 0, autoDetect);
 +	bool isSvg = filename && strlen(filename) > 4 && strcasecmp(filename + strlen(filename) - 4, ".svg") == 0;
-+	bool isDreamSkin = filename && strstr(filename, "DreamOS") != nullptr;
++	bool isDreamSkin = filename && (strstr(filename, "DreamOS") != nullptr || strstr(filename, "Shadow-") != nullptr);
 +	bool doScale = m_scale || isSvg || (isDreamSkin && size().width() > 0 && size().height() > 0);
 +	int reqW = doScale ? size().width() : 0;
 +	int reqH = doScale ? size().height() : 0;
@@ -15,3 +15,13 @@ diff -ruN a/lib/gui/epixmap.cpp b/lib/gui/epixmap.cpp
  
  	if (!m_pixmap)
  	{
+@@ -116,6 +121,9 @@
+ 		//	transparent anyway, so the background is already painted.
+ 		//		eWidget::event(event, data, data2);
+ 
++		if (m_have_background_gradient || (!m_pixmap && m_have_background_color))
++			eWidget::event(event, data, data2);
++
+ 		gPainter &painter = *(gPainter *)data2;
+ 		int cornerRadius = getCornerRadius();
+ 		if (m_pixmap)
