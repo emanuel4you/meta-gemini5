@@ -1,4 +1,6 @@
 #!/bin/sh
+LAST_STATE=""
+
 sync_osd_axis() {
     [ -e /sys/class/graphics/fb0/window_axis ] || return 0
     W=$(fbset 2>/dev/null | awk '/geometry/ {print $2}')
@@ -17,14 +19,14 @@ sync_osd_axis() {
     esac
 
     WANT_FREE="0 0 $((W-1)) $((H-1))"
-    CUR_FREE=$(cat /sys/class/graphics/fb0/free_scale_axis 2>/dev/null)
-    CUR_WIN=$(cat /sys/class/graphics/fb0/window_axis 2>/dev/null)
-    CUR_EN=$(cat /sys/class/graphics/fb0/free_scale 2>/dev/null)
-    if [ "$CUR_FREE" != "$WANT_FREE" ] || [ "$CUR_WIN" != "$AXIS" ] || ! echo "$CUR_EN" | grep -q "0x10001"; then
+    STATE="$WANT_FREE|$AXIS"
+    CUR_WIN=$(tr -d '\n' < /sys/class/graphics/fb0/window_axis 2>/dev/null)
+    if [ "$STATE" != "$LAST_STATE" ] || [ "$CUR_WIN" != "$AXIS" ]; then
         echo "$WANT_FREE" > /sys/class/graphics/fb0/free_scale_axis 2>/dev/null || true
         echo "$AXIS" > /sys/class/graphics/fb0/window_axis 2>/dev/null || true
         [ -e /sys/class/video/axis ] && echo "$AXIS" > /sys/class/video/axis 2>/dev/null || true
         echo 0x10001 > /sys/class/graphics/fb0/free_scale 2>/dev/null || true
+        LAST_STATE="$STATE"
     fi
 }
 
@@ -34,7 +36,7 @@ case "$1" in
         (
             while true; do
                 sync_osd_axis
-                sleep 1
+                sleep 2
             done
         ) >/dev/null 2>&1 &
         ;;
