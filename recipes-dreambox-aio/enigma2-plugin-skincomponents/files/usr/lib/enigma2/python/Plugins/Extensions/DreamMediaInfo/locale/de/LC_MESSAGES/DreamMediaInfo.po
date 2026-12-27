@@ -1,0 +1,540 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DreamMediaInfo Setup Plugin 2.0-r0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-12-22 17:44+0100\n"
+"PO-Revision-Date: 2025-12-22 18:49+0100\n"
+"Last-Translator: Gemini AI\n"
+"Language-Team: \n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.7\n"
+"X-Poedit-Basepath: ../../..\n"
+"X-Poedit-SearchPath-0: .\n"
+
+msgid "select images"
+msgstr "Bilder wählen"
+
+msgid "delete entry"
+msgstr "Eintrag löschen"
+
+msgid "Show seasons list"
+msgstr "Staffel-Liste anzeigen"
+
+msgid "Search (TMDB)"
+msgstr "Suche (TMDB)"
+
+msgid "Web-Image-Search"
+msgstr "Web-Bilder-Suche"
+
+msgid "show saved links for current entry"
+msgstr "Zeige für den Eintrag gesetzte Verknüpfungen"
+
+msgid "show all saved links"
+msgstr "Zeige alle gesetzten Verknüpfungen"
+
+msgid "remove entry from own ignored titles"
+msgstr "Eintrag aus Liste der ignorierten Titel entfernen"
+
+msgid "entry is in default ignored titles"
+msgstr "Eintrag in ignorierten Titel enthalten"
+
+msgid "add entry to own ignored titles"
+msgstr "Eintrag zur Liste der ignorierten Titel hinzufügen"
+
+msgid "edit db entry data"
+msgstr "DB-Eintrag bearbeiten"
+
+msgid "Menu DMI DataManager"
+msgstr "Menü DMI DataManager"
+
+msgid "Please select an option below."
+msgstr "Bitte eine Option auswählen."
+
+msgid "the entry '%s' was added to custom ignored list"
+msgstr "Der Eintrag '%s' wurde zur eigenen Liste der ignorierten Titel hinzugefügt."
+
+msgid "the entry '%s' was removed from custom ignored list"
+msgstr "Der Eintrag '%s' wurde aus der eigenen Liste der ignorierten Titel entfernt."
+
+msgid "the entry '%s' is in default ignored list.\nThe entry can't remove from default ignored list"
+msgstr "Der Eintrag '%s' ist in der Default-Liste der ignorierten Titel enthalten.\nDer Eintrag kann nicht aus der Default-Liste entfernt werden."
+
+msgid "Season %s"
+msgstr "Staffel %s"
+
+msgid " - %s episode"
+msgstr " - %s Folge"
+
+msgid " - %s episodes"
+msgstr " - %s Folgen"
+
+msgid "no episodes found for this season"
+msgstr "Keine Episoden für diese Staffel gefunden"
+
+msgid "Do you really want to delete then entry '%s' from the database?"
+msgstr "Möchtest du den Eintrag '%s' wirklich aus der Datenbank löschen?"
+
+msgid "The selected image was set as default image."
+msgstr "Das ausgewählte Bild wurde als Standard-Bild gesetzt."
+
+msgid "\n\nactors:\n"
+msgstr "\n\nDarsteller:\n"
+
+msgid "%s (voted: %s)"
+msgstr "%s (abgestimmt: %s)"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "DMI - edit db data - %s"
+msgstr "DMI - DB-Daten bearbeiten - %s"
+
+msgid "db data title"
+msgstr "DB Daten-Titel"
+
+msgid "db data key"
+msgstr "DB Daten-Key"
+
+msgid "db data type"
+msgstr "DB Daten-Typ"
+
+msgid " - all entries"
+msgstr " - alle Einträge"
+
+msgid " - Filter: Tmdb-id=%s, title=%s"
+msgstr " - Filter: Tmdb-id=%s, Titel=%s"
+
+msgid " - Filter: title=%s"
+msgstr " - Filter: Titel=%s"
+
+msgid "DMI - TMDB (Links)"
+msgstr "DMI - TMDB (Verknüpfungen)"
+
+msgid "reload json"
+msgstr "Reload json"
+
+msgid "edit entry"
+msgstr "Eintrag bearbeiten"
+
+msgid "no saved link"
+msgstr "keine gesetzte Verknüpfung"
+
+msgid " (%s) - own json-entries"
+msgstr " (%s) - eigene json-Einträge"
+
+msgid " (%s) - all entries"
+msgstr " (%s) - alle Einträge"
+
+msgid "DMI - TMDB-Links"
+msgstr "DMI - TMDB-Verknüpfungen"
+
+msgid "merge user-json with default-json"
+msgstr "User-json mit Default-json zusammenführen"
+
+msgid "show all links"
+msgstr "zeige alle Verknüpfungen"
+
+msgid "show own json-entries (not in default)"
+msgstr "zeige eigene json-Einträge (nicht in Default)"
+
+msgid "create db-link as json-link"
+msgstr "DB-Verknüpfung als json-Verknüpfung erstellen"
+
+msgid "The json-files was merged."
+msgstr "Die json-Files wurden zusammengeführt."
+
+msgid "Should really delete the link '%s' from database?"
+msgstr "Soll die Verknüpfung '%s' wirklich aus der Verknüpfungs-Tabelle gelöscht werden?"
+
+msgid "Should really delete the link '%s' from json-link-file?"
+msgstr "Soll die Verknüpfung '%s' wirklich aus der json-Verknüpfungs-Datei gelöscht werden?"
+
+msgid "The json-link-file was reloaded."
+msgstr "Die json-Verknüpfungs-Datei wurde neu eingelesen."
+
+msgid "normal link (complete)"
+msgstr "normale Verknüfung (complete)"
+
+msgid "text begin with ... (startswith)"
+msgstr "Text beginnt mit ... (startswith)"
+
+msgid "start-text replace with ... (startswithreplace)"
+msgstr "Start-Text ersetzen durch ... (startswithreplace)"
+
+msgid "check text with search pattern (regex)"
+msgstr "Text mit Such-Muster prüfen (regex)"
+
+msgid "DMI - edit json-link"
+msgstr "DMI - json-Link bearbeiten"
+
+msgid "DMI - create new json-link"
+msgstr "DMI - neuen json-Link erstellen"
+
+msgid "epg-title"
+msgstr "EPG-Titel"
+
+msgid "tmdb-title"
+msgstr "TMDB-Titel"
+
+msgid "link type"
+msgstr "Verknüpfungstyp"
+
+msgid "change search"
+msgstr "Suche anpassen"
+
+msgid "remove"
+msgstr "Entfernen"
+
+msgid "add"
+msgstr "Hinzufügen"
+
+msgid "set link for search text to current entry"
+msgstr "Such-Text mit dem aktuellen Eintrag verknüpfen"
+
+msgid "set link for full search text to current entry"
+msgstr "ursprünglichen Such-Text mit dem Eintrag verknüpfen"
+
+msgid "show links for current entry"
+msgstr "zeige Verknüpfungen für ausgewählten Eintrag"
+
+msgid "Menu DMI TMDB Search"
+msgstr "Menü DMI TMDB-Suche"
+
+msgid "The search text '%s' is already linked to current entry.\nAnother link is not needed."
+msgstr "Der Such-Text '%s' ist bereits mit dem ausgewählten Eintrag verknüpft.\nEine weitere Verknüpfung ist nicht erforderlich."
+
+msgid "Should the current search text '%s' linked to the entry '%s' ?"
+msgstr "Soll der aktuelle Such-Text '%s' mit dem Eintrag '%s' verknüpft werden ?"
+
+msgid "The search text is identical to the current entry.\nA link is not needed."
+msgstr "Der Such-Text ist identisch zum aktuellen Eintrag.\nEine Verknüpfung ist nicht erforderlich."
+
+msgid "The full search text '%s' is already linked to the current entry.\nAnother link is not needed."
+msgstr "Der ursprüngliche Such-Text '%s' ist bereits mit dem ausgewählten Eintrag verknüpft.\nEine weitere Verknüpfung ist nicht erforderlich."
+
+msgid "Should the full search text '%s' linked to the entry '%s' ?"
+msgstr "Soll der ursprüngliche Such-Text '%s' mit dem Eintrag '%s' verknüpft werden ?"
+
+msgid "no search results found"
+msgstr "keine Suchtreffer gefunden"
+
+msgid "The entry does not yet exist in the database.\nTo edit the standard images, the entry must first be saved in the database.\n\nShould the entry be saved to the database?"
+msgstr "Der Eintrag ist noch nicht in der Datenbank vorhanden.\nZum Bearbeiten der Standard-Bilder muss der Eintrag erst in der Datenbank gespeichert werden.\n\nSoll der Eintrag in die Datenbank gespeichert werden?"
+
+msgid "Should the entry '%s' be deleted from the database?"
+msgstr "Soll der Eintrag '%s' aus der Datenbank gelöscht werden?"
+
+msgid "Should '%s' be stored in the database?"
+msgstr "Soll '%s' in der Datenbank gespeichert werden?"
+
+msgid "Enter text to search for"
+msgstr "Geben Sie einen Suchbegriff ein."
+
+msgid "Search running ..."
+msgstr "Suche läuft ..."
+
+msgid "image info"
+msgstr "Bild-Info"
+
+msgid "Loading ..."
+msgstr "Laden ..."
+
+msgid "save image"
+msgstr "Bild speichern"
+
+msgid "as Backdrop-Image"
+msgstr "als Backdrop-Image"
+
+msgid "as Poster-Image"
+msgstr "als Poster-Image"
+
+msgid "as Logo-Image"
+msgstr "als Logo-Image"
+
+msgid "save image as ..."
+msgstr "Bild speichern als ..."
+
+msgid "search with Google"
+msgstr "mit Google suchen"
+
+msgid "add '%s' to search"
+msgstr "Suche um '%s' erweitern"
+
+msgid "search for wide images"
+msgstr "Suche nach breiten Bildern"
+
+msgid "search for narrow images"
+msgstr "Suche nach schmalen Bildern"
+
+msgid "search for all images"
+msgstr "Suche nach allen Bildern"
+
+msgid "more search results"
+msgstr "mehr Suchergebnisse"
+
+msgid "Menu Web-Image-Search"
+msgstr "Menü Web-Bilder-Suche"
+
+msgid "Info for selected entry\n\n"
+msgstr "Info zum ausgewählten Eintrag\n\n"
+
+msgid "Delete Entire Cache (Recreate)"
+msgstr "Gesamten Cache löschen (Neu erstellen)"
+
+msgid "Delete Only Expired Entries (after TTL)"
+msgstr "Nur abgelaufene Einträge löschen (nach TTL)"
+
+msgid "Delete Only Error Entries (no TMDB data)"
+msgstr "Nur fehlerhafte Einträge löschen (keine TMDB-Daten)"
+
+msgid "Delete Only Image Cache"
+msgstr "Nur den Bilder Speicher löschen"
+
+msgid "Select Cache Mode:"
+msgstr "Cache-Modus auswählen:"
+
+msgid "Warning: 'Delete Entire Cache' is a final action."
+msgstr "Warnung: 'Gesamten Cache löschen' ist eine endgültige Aktion."
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Start Cleanup"
+msgstr "Bereinigung starten"
+
+msgid "DreamMediaInfo - Cache Cleanup"
+msgstr "DreamMediaInfo - Cache-Bereinigung"
+
+msgid "Should the cache be cleaned up in mode '%s'?"
+msgstr "Soll der Cache im Modus '%s' bereinigt werden?"
+
+msgid "Error deleting the old database file!"
+msgstr "Fehler beim Löschen der alten Datenbankdatei!"
+
+msgid "Database and image cache recreated."
+msgstr "Datenbank und Bilder Cache neu erstellt."
+
+msgid "\n%d images were also deleted."
+msgstr "\n%d Bilder wurden ebenfalls gelöscht."
+
+msgid "Error creating the database structure!"
+msgstr "Fehler beim Erstellen der Datenbankstruktur!"
+
+msgid "Do you want to delete the entire database and recreate it? This will also delete ALL cached images."
+msgstr "Möchten Sie die gesamte Datenbank löschen und neu erstellen? Dadurch werden auch ALLE zwischengespeicherten Bilder gelöscht."
+
+msgid "Image Cache Cleanup completed."
+msgstr "Bilderspeicher-Bereinigung abgeschlossen."
+
+msgid "\n%d images were deleted."
+msgstr "\n%d Bilder wurden gelöscht."
+
+msgid "\nNo images found to delete."
+msgstr "\nKeine zu löschenden Bilder gefunden."
+
+msgid "\n\nNote: The database entries for the images are preserved."
+msgstr "\n\nHinweis: Die Datenbankeinträge für die Bilder bleiben erhalten."
+
+msgid "Error during image cleanup!"
+msgstr "Fehler bei der Bildbereinigung!"
+
+msgid "Do you want to delete ONLY the cached images? The database entries will NOT be deleted."
+msgstr "Möchten Sie NUR die zwischengespeicherten Bilder löschen? Die Datenbankeinträge werden NICHT gelöscht."
+
+msgid "Cleanup completed. %d entries deleted."
+msgstr "Bereinigung abgeschlossen. %d Einträge gelöscht."
+
+msgid "Error during cleanup!"
+msgstr "Fehler während der Bereinigung!"
+
+msgid "Log file not found: %s"
+msgstr "Logdatei nicht gefunden: %s"
+
+msgid "Error reading log file."
+msgstr "Fehler beim Lesen der Logdatei."
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "DreamMediaInfo - Debug Log"
+msgstr "DreamMediaInfo - Debug-Log"
+
+msgid "Cache Options"
+msgstr "Cache-Optionen"
+
+msgid "Maintenance"
+msgstr "Wartung"
+
+msgid "DB Size: %s | Image Cache: %s | Total Entries: %s"
+msgstr "DB-Größe: %s | Bilder Speicher: %s | Gesamte Einträge: %s"
+
+msgid "TMDB Api-accesses: %s"
+msgstr "TMDB API-Zugriffe: %s"
+
+msgid "TMDB Configuration"
+msgstr "TMDB-Konfiguration"
+
+msgid "Activate TMDB Search"
+msgstr "TMDB-Suche aktivieren"
+
+msgid "If enabled, online search for media information will be performed."
+msgstr "Wenn aktiviert, wird die Online-Suche nach Medieninformationen durchgeführt."
+
+msgid "Activate TMDB Image Cache (Poster/Backdrop/Logo)"
+msgstr "TMDB Bilder Speicher aktivieren (Poster/Backdrop/Logo)"
+
+msgid "If set to 'No', DreamMediaInfo will only load text metadata and ignore all image paths. This saves local storage."
+msgstr "Wenn auf 'Nein' gesetzt, lädt DreamMediaInfo nur Text-Metadaten und ignoriert alle Bildpfade. Dies spart lokalen Speicherplatz."
+
+msgid "API Languages (CSV, e.g. de,en)"
+msgstr "API-Sprachen (CSV, z.B. de,en)"
+
+msgid "Cache & System"
+msgstr "Cache & System"
+
+msgid "Cache TTL (Hours)"
+msgstr "Cache-TTL (Stunden)"
+
+msgid "DB Path"
+msgstr "DB-Pfad"
+
+msgid "Activate Debug Log"
+msgstr "Debug-Log aktivieren"
+
+msgid "If enabled, the actual logging must be implemented in the main plugin."
+msgstr "Wenn aktiviert, muss das eigentliche Logging im Haupt-Plugin implementiert werden."
+
+msgid "DreamMediaInfo - Settings"
+msgstr "DreamMediaInfo - Einstellungen"
+
+msgid "Settings saved.\nNew values will be applied automatically."
+msgstr "Einstellungen gespeichert.\nNeue Werte werden automatisch übernommen."
+
+msgid "Database not found:\n%s"
+msgstr "Datenbank nicht gefunden:\n%s"
+
+msgid "This Plugin uses TMDB and the TMDB API but is not endorsed, certified, or otherwise approved by TMDB."
+msgstr "Dieses Plugin verwendet TMDB und eine TMDB API, es wird jedoch von TMDB weder befürwortet, zertifiziert noch anderweitig genehmigt."
+
+msgid "Information"
+msgstr "Informationen"
+
+msgid "Show Database Statistics"
+msgstr "Datenbankstatistiken anzeigen"
+
+msgid "Show Debug Log File"
+msgstr "Debug-Log-Datei anzeigen"
+
+msgid "Manual DB Maintenance"
+msgstr "Manuelle DB-Wartung"
+
+msgid "Backup Database"
+msgstr "Datenbank sichern"
+
+msgid "Restore Database (Info)"
+msgstr "Datenbank wiederherstellen (Info)"
+
+msgid "Compress Database"
+msgstr "Datenbank komprimieren"
+
+msgid "Maintenance Menu"
+msgstr "Wartungsmenü"
+
+msgid "Source file not found: %s"
+msgstr "Quelldatei nicht gefunden: %s"
+
+msgid "Database successfully backed up to:\n%s"
+msgstr "Datenbank erfolgreich gesichert nach:\n%s"
+
+msgid "Error backing up the database:\n%s"
+msgstr "Fehler beim Sichern der Datenbank:\n%s"
+
+msgid "Should the database be backed up now?\nDestination: %s"
+msgstr "Soll die Datenbank jetzt gesichert werden?\nZiel: %s"
+
+msgid "Restore Information:\n\nTo manually restore the database, copy the backup file (e.g., dreammediainfo_backup_*.db) to:\n\n%s\n\nand rename it to 'dreammediainfo.db' (or the value under 'DB Path').\n\nNote: The destination folder must exist."
+msgstr "Wiederherstellungsinformationen:\n\nUm die Datenbank manuell wiederherzustellen, kopieren Sie die Sicherungsdatei (z.B. dreammediainfo_backup_*.db) nach:\n\n%s\n\nund benennen Sie diese in 'dreammediainfo.db' um (oder den Wert unter 'DB-Pfad').\n\nHinweis: Der Zielordner muss existieren."
+
+msgid "Database was compressed\n(before: %s, after: %s)"
+msgstr "Datenbank wurde komprimiert\n(vorher: %s, nachher: %s)"
+
+msgid "Database Statistics (%s):\n\n"
+msgstr "Datenbankstatistiken (%s):\n\n"
+
+msgid "Total DB Size: %s\n"
+msgstr "Gesamte DB-Größe: %s\n"
+
+msgid "Movie/Series Details (media_cache): %s entries\n"
+msgstr "Film-/Seriendetails (media_cache): %s Einträge\n"
+
+msgid "Season JSON Data (episode_cache): %s entries\n"
+msgstr "Staffel-JSON-Daten (episode_cache): %s Einträge\n"
+
+msgid "EPG Episode Matches (match_cache): %s entries\n"
+msgstr "EPG-Episoden-Matches (match_cache): %s Einträge\n"
+
+msgid "\nImage Folder Size: %s\n"
+msgstr "\nBilder-Ordnergröße: %s\n"
+
+msgid "Poster Files: %s\n"
+msgstr "Poster-Dateien: %s\n"
+
+msgid "Backdrop Files: %s\n"
+msgstr "Backdrop-Dateien: %s\n"
+
+msgid "Logo Files: %s\n"
+msgstr "Logo-Dateien: %s\n"
+
+msgid "\n\nTMDB API-accesses (today): %s\n"
+msgstr "\n\nTMDB API-Zugriffe (heute): %s\n"
+
+msgid "TMDB API-accesses (today): error on retrieving.\n"
+msgstr "TMDB API-Zugriffe (heute): Fehler beim Abrufen.\n"
+
+msgid "The database is empty or damaged."
+msgstr "Die Datenbank ist leer oder beschädigt."
+
+msgid "Error displaying statistics:\n%s"
+msgstr "Fehler beim Anzeigen der Statistiken:\n%s"
+
+msgid "The Debug Log option is currently DISABLED in the settings."
+msgstr "Die Debug-Log-Option ist in den Einstellungen momentan DEAKTIVIERT."
+
+msgid "\n\nNote: The actual logging logic must be implemented in the main DreamMediaInfo Converter file."
+msgstr "\n\nHinweis: Die eigentliche Logging-Logik muss in der Hauptdatei des DreamMediaInfo Konverters implementiert werden."
+
+msgid "Settings for DreamMediaInfo Converter"
+msgstr "Einstellungen für den DreamMediaInfo Konverter"
+
+msgid "Poster_Count"
+msgstr "Poster-Anzahl"
+
+msgid "Backdrop_Count"
+msgstr "Backdrop-Anzahl"
+
+msgid "Logo_Count"
+msgstr "Logo-Anzahl"
+
+msgid "Image_Folder_Size"
+msgstr "Größe des Bildordners"
+
+msgid "Size"
+msgstr "Größe"
+
+msgid "TMDB_Counter"
+msgstr "TMDB-Zähler"
+
+msgid "create new link for current entry"
+msgstr "neue Verknüpfung für Eintrag erstellen"
+
+msgid "don't use search text optimization"
+msgstr "Suchtext-Optimierung deaktivieren"
+
+msgid "use search text optimization"
+msgstr "Suchtext-Optimierung aktivieren"
+
+msgid "DMI reset current epg-entry-data"
+msgstr "DMI Daten EPG-Eintrag zurücksetzen"

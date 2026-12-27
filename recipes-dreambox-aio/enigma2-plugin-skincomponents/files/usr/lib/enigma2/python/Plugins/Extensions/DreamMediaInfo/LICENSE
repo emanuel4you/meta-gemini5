@@ -1,0 +1,19 @@
+END-USER LICENSE AGREEMENT (EULA)
+
+1. OWNERSHIP AND SCOPE
+This Software ("Plugin") is the intellectual property of the Author zombi. This license governs the use of the Plugin specifically for environments running DreamOS on original Dreambox hardware.
+
+2. USAGE RESTRICTIONS
+Hardware Lock: This Plugin is licensed for use exclusively on genuine Dreambox hardware. Use on any other hardware, emulators, or competitive set-top boxes is strictly prohibited.
+
+Operating System: This Plugin is designed and licensed solely for DreamOS.
+
+Environment: The Plugin is written for Python 2.7. Porting, converting, or adapting the code for Python 3 (py3) or any other programming language/version is expressly forbidden.
+
+3. PROHIBITION ON MODIFICATION
+You may not disassemble, reverse engineer, or modify the source code of this Plugin. The integrity of the original code, including all comments and headers, must remain intact.
+
+4. DISTRIBUTION AND REDISTRIBUTION
+Exclusive Hosting: This Plugin may not be hosted, mirrored, or offered for download on any website, forum, or file-sharing service other than the locations expressly authorized by the Author.
+
+No Redistribution: You may not redistribute the Plugin as part of a "Backup Image," "Softcam-Panel," or any other software collection without prior written consent from the Author.

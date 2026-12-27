@@ -1,0 +1,34 @@
+Description: EPGShowHide Converter
+
+# EPGShowHide
+# Blendet beliebige Widgets aus, wenn kein (verwertbares) EPG vorhanden ist.
+# Funktioniert mit jeder Source (Clock, ServiceName, CurrentService, ServiceEvent, EventInfo, ...) in jedem Screen.
+#
+# Welcher Event geprueft wird (in dieser Reihenfolge):
+#   1. Hat die Source des Widgets selbst einen Event (z.B. source="Event"), wird dieser verwendet.
+#   2. Sonst: hat der Screen, in dem das Widget steht, eine Event-Source (z.B. "Event", "ServiceEvent"
+#      in EPGSelection/EventView), wird der dort gerade ausgewaehlte Event verwendet.
+#   3. Sonst: EPG des gerade laufenden Senders (z.B. InfoBar).
+#
+# Argumente (kommagetrennt, alle optional):
+#   Name    = EPG gilt als vorhanden, wenn der Event einen Titel hat (Standard)
+#   Desc    = EPG gilt als vorhanden, wenn Kurz- oder Langbeschreibung vorhanden ist
+#   Time    = EPG gilt als vorhanden, wenn Event Startzeit und Dauer hat
+#   Next    = den "Next"-Event pruefen statt des aktuellen
+#   Invert  = Logik umdrehen (nur anzeigen wenn KEIN EPG da ist)
+#   Blink   = blinken wenn sichtbar
+#
+# Skin-Beispiele (ueberall einsetzbar, die Source bleibt eine globale):
+#   <widget source="global.CurrentTime" render="Label" position="..." size="...">
+#       <convert type="ClockToText">Default</convert>
+#       <convert type="EPGShowHide">Name</convert>
+#   </widget>
+#
+#   <widget source="session.CurrentService" render="Label" position="..." size="...">
+#       <convert type="ServiceName">Name</convert>
+#       <convert type="EPGShowHide">Name</convert>
+#   </widget>
+#
+#   <widget source="global.CurrentTime" render="Pixmap" gradient="gradient,transparent,horizontal" position="0,0" size="2500,1440" zPosition="-3">
+#       <convert type="EPGShowHide">Name</convert>
+#   </widget>

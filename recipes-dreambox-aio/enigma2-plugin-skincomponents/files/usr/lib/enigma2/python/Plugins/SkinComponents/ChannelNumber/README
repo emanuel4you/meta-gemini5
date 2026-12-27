@@ -1,0 +1,18 @@
+Description: Renderer for Channelnumber on Infobar
+
+Code: changelog
+
+- add type-attribute to show chNumber with chName
+- add format-attribute to show chNumber and/or chName with own string
+
+allowed type-values: 
+"chNumber" (show only chNumber - default-value)
+"chNumberWithDot" (show only chNumber with dot)
+"chNumberName" (show chNumber and chName with space)
+"chNumberNameWithDot" (show chNumber and chName with dot and space)
+
+example for type-value:
+type="chNumberWithDot" (show chNumber with dot)
+
+example for format-value:
+format="$number. $name" (show chNumber and chName with dot and space)

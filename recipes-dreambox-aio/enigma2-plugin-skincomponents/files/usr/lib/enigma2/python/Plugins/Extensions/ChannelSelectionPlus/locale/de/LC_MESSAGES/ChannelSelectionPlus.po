@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Enigma2 ChannelSelectionPlus\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2019-03-13 16:43+0100\n"
+"PO-Revision-Date: 2022-09-30 09:18+0200\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Generator: Poedit 2.4.3\n"
+"X-Poedit-Basepath: ../../..\n"
+"X-Poedit-SearchPath-0: .\n"
+
+msgid "only number"
+msgstr "nur Nummer"
+
+msgid "number with dot"
+msgstr "Nummer mit Punkt"
+
+msgid "Elapsed / remain / duration"
+msgstr "Verstrichen / Verbleibend / Dauer"
+
+msgid "Show eventname below servicename"
+msgstr "Sendungsname unter Kanalname anzeigen"
+
+msgid "service number position"
+msgstr "Kanalnummer Position"
+
+msgid "service number format"
+msgstr "Kanalnummer Format"
+
+msgid "Servicename column width in %"
+msgstr "Kanalnamenbreite in %"
+
+msgid "together with servicename"
+msgstr "zusammen mit dem Kanalnamen"
+
+msgid "behavior of the ok button"
+msgstr "Verhalten der OK-Taste"
+
+msgid "behavior of the info button (tv mode)"
+msgstr "Verhalten der Info-Taste (TV-Modus)"
+
+msgid "normal (zap+close)"
+msgstr "normal (Umschalten+Schliessen)"
+
+msgid "1. zap, 2. close"
+msgstr "1. Umschalten, 2. Schliessen"
+
+msgid "select last history-service on bouquet-change"
+msgstr "Auswählen des letzten History-Kanals beim Bouquetwechsel"
+
+msgid "servicelist style (Preview = Info)"
+msgstr "Kanallisten-Darstellung (Vorschau = Info)"
+
+msgid "template"
+msgstr "Template"
+
+msgid "close with exit"
+msgstr "Beenden mit Exit"
+
+msgid "style"
+msgstr "Darstellung"
+
+msgid "no event data"
+msgstr "keine Sendungsinfo"
+
+msgid "Primetime next day"
+msgstr "Primetime morgen"
+
+msgid "no primetime events"
+msgstr "keine Primetime Sendungen"
+
+msgid "no more next events"
+msgstr "keine weiteren Sendungen"
+
+msgid "Show DVB-icons"
+msgstr "Zeige DVB-Icons"

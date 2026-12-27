@@ -1,0 +1,6 @@
+<keymap>
+	<map context="DMI_Search_Actions">
+		<key id="KEY_BLUE" mapto="blue_short" flags="b" />
+		<key id="KEY_BLUE" mapto="blue_long" flags="l" />
+	</map>
+</keymap>

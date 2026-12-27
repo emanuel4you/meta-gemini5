@@ -1134,10 +1134,83 @@ diff -ruN a/lib/python/Screens/Screen.py b/lib/python/Screens/Screen.py
 diff -ruN a/lib/python/skin.py b/lib/python/skin.py
 --- a/lib/python/skin.py	2026-12-27 19:22:13.891179290 +0100
 +++ b/lib/python/skin.py	2026-12-27 19:22:13.911972534 +0100
-@@ -158,6 +158,27 @@
+@@ -158,6 +158,100 @@
  
  # Method to load a skin XML file into the skin data structures.
  #
++class ComponentSizes:
++	CONFIG_LIST = "ConfigList"
++	CHOICELIST = "ChoiceList"
++	FILE_LIST = "FileList"
++	MULTI_FILE_SELECT_LIST = "MultiFileSelectList"
++	HELP_MENU_LIST = "HelpMenuList"
++	PARENTAL_CONTROL_LIST = "ParentalControlList"
++	SELECTION_LIST = "SelectionList"
++	SERVICE_LIST = "ServiceList"
++	SERVICE_INFO_LIST = "ServiceInfoList"
++	TIMER_LIST = "TimerList"
++	MOVIE_LIST = "MovieList"
++	NIM_SETUP = "NimSetup"
++	TIMELINE_TEXT = "TimelineText"
++	MENU_PIXMAP = "MenuPixmap"
++	ITEM_HEIGHT = "itemHeight"
++	ITEM_WIDTH = "itemWidth"
++	TEMPLATE = "template"
++	TEXT_X = "textX"
++	TEXT_Y = "textY"
++	TEXT_WIDTH = "textWidth"
++	TEXT_HEIGHT = "textHeight"
++	PIXMAP_X = "pixmapX"
++	PIXMAP_Y = "pixmapY"
++	PIXMAP_WIDTH = "pixmapWidth"
++	PIXMAP_HEIGHT = "pixmapHeight"
++	def __init__(self, style_id=0):
++		self.components = {}
++	def __getitem__(self, component_id):
++		return self.components.get(component_id, {})
++	def itemHeight(self, component_id, default=30):
++		return self.components.get(component_id, {}).get(self.ITEM_HEIGHT, default) or 30
++	def itemWidth(self, component_id, default=30):
++		return self.components.get(component_id, {}).get(self.ITEM_WIDTH, default) or 30
++	def template(self, component_id):
++		return self.components.get(component_id, {}).get(self.TEMPLATE, None)
++
++componentSizes = ComponentSizes()
++
++class TemplatedColors:
++	def __init__(self, style_id=0):
++		self.colors = {}
++		try:
++			x = eWindowStyleManager.getInstance()
++			style = x.getStyle(style_id)
++			for color_name in ("Background", "LabelForeground", "ListboxForeground", "ListboxSelectedForeground", "ListboxBackground", "ListboxSelectedBackground", "ListboxMarkedForeground", "ListboxMarkedAndSelectedForeground", "ListboxMarkedBackground", "ListboxMarkedAndSelectedBackground", "WindowTitleForeground", "WindowTitleBackground"):
++				color = gRGB(0)
++				style.getColor(eWindowStyleSkinned.__dict__["col" + color_name], color)
++				self.colors[color_name] = color
++		except Exception:
++			pass
++	def __getitem__(self, color_name):
++		return self.colors.get(color_name, gRGB(0))
++
++class TemplatedListFonts:
++	KEYBOARD = "Keyboard"
++	BIGGER = "Bigger"
++	BIG = "Big"
++	MEDIUM = "Medium"
++	SMALL = "Small"
++	SMALLER = "Smaller"
++	def __init__(self, style_id=0):
++		self.sizes = {"Keyboard": 36, "Bigger": 34, "Big": 30, "Medium": 28, "Small": 24, "Smaller": 20}
++		self.faces = {k: "Regular" for k in self.sizes}
++		try:
++			x = eWindowStyleManager.getInstance()
++			style = x.getStyle(style_id)
++			for font_id in (self.KEYBOARD, self.BIGGER, self.BIG, self.MEDIUM, self.SMALL, self.SMALLER):
++				self.sizes[font_id] = int(style.getListFontSize(eWindowStyleSkinned.__dict__["listFont" + font_id]))
++				self.faces[font_id] = style.getListFontFace(eWindowStyleSkinned.__dict__["listFont" + font_id])
++		except Exception:
++			pass
++
 +def loadDreamOSStylesXML(desktop, screenID, stylesFilename, skinFilename, scope=SCOPE_SKINS):
 +	domStyles = fileReadXML(stylesFilename, source=MODULE_NAME)
 +	if domStyles is None:

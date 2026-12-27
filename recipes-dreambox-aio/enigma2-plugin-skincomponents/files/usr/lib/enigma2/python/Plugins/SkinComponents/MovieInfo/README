@@ -1,0 +1,14 @@
+Description: Converter for MovieInfo (cut off Extension) and display Service Picon
+
+- add different values for use in MoviePlayer-Infobar (also with source="session.CurrentService")
+* ShortDescription
+* ExtendedDescription
+* NameShortDescription
+* ShortExtendedDescription
+* MetaDescription
+* RecordServiceName
+* FileSize
+
+old existing values:
+* Name
+* Picon

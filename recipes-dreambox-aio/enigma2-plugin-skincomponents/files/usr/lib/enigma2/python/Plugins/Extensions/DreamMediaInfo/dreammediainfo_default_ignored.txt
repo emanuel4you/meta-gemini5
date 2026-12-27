@@ -1,0 +1,62 @@
+# Diese Datei enthält die Standardtitel, die immer ignoriert werden sollen und somit bei TMDB nicht angefragt (eine Zeile pro Titel).
+
+..
+sat.1
+ard-morgenmagazin
+zdf-morgenmagazin
+zdf-mittagsmagazin
+ard-mittagsmagazin
+exclusiv
+exclusiv - weekend
+jukebox
+top 25
+nfl live
+galileo
+fussball
+fußball
+riesenrad
+uefa europa league
+3 auf zwei
+2. bl
+live 2. bl
+live bl
+3. liga
+live pl
+live tennis
+tagesschau
+sportschau
+tagesthemen
+heute
+heute-show
+heute journal
+sendeschluss
+infomercial
+teleshopping
+punkt 6
+punkt 7
+punkt 8
+rtl aktuell
+notruf
+autofs
+bin
+boot
+data
+dev
+home
+lib
+lost+found
+media
+misc
+mnt
+net
+proc
+root
+run
+sys
+tmp
+usr
+var
+etc
+docker
+.cache
+.local

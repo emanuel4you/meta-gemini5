@@ -1,0 +1,250 @@
+# Signed-off-by: Dario Croci <spaeleus@croci.org>
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Enigma2 ChannelSelectionPlus\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-12-29 17:38+0100\n"
+"PO-Revision-Date: 2021-12-29 18:04+0100\n"
+"Last-Translator: Dario Croci <spaeleus@croci.org>\n"
+"Language-Team: Italian Dario Croci <spaeleus@croci.org>\n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Generator: Poedit 3.0.1\n"
+"X-Poedit-Basepath: ../../..\n"
+"X-Poedit-SearchPath-0: .\n"
+
+#: plugin.py:49
+msgid "ahead"
+msgstr "Davanti"
+
+#: plugin.py:49
+msgid "together with servicename"
+msgstr "Insieme al nome canale"
+
+#: plugin.py:50
+msgid "only number"
+msgstr "Solo numero"
+
+#: plugin.py:50
+msgid "number with dot"
+msgstr "Numero con punto"
+
+#: plugin.py:53
+msgid "normal (zap+close)"
+msgstr "Normale (zap+chiudere)"
+
+#: plugin.py:53
+msgid "1. zap, 2. close"
+msgstr "1. Zap, 2. Chiudere"
+
+#: plugin.py:107 plugin.py:168
+msgid "Search EPG with Message"
+msgstr "Ricercare EPG con messaggio"
+
+#: plugin.py:134
+msgid "Change to next Template"
+msgstr "Passare al modello successivo"
+
+#: plugin.py:135
+msgid "Change to previous Template"
+msgstr "Tornare al modello precedente"
+
+#: plugin.py:204 plugin.py:209 plugin.py:428 plugin.py:1889
+msgid "default"
+msgstr "Predefinito"
+
+#: plugin.py:204
+msgid "style"
+msgstr "stile"
+
+#: plugin.py:209 plugin.py:212 plugin.py:428 plugin.py:1889
+msgid "template"
+msgstr "modello"
+
+#: plugin.py:307
+msgid "ChannelSelection Display Settings"
+msgstr "Impostazioni di visualizzazione ChannelSelection"
+
+#: plugin.py:321
+msgid "Cancel"
+msgstr "Annullare"
+
+#: plugin.py:322
+msgid "Save"
+msgstr "Salvare"
+
+#: plugin.py:402 plugin.py:441 plugin.py:1902
+msgid "Channel Selection"
+msgstr "Channel Selection"
+
+#: plugin.py:402 plugin.py:428 plugin.py:441 plugin.py:1889 plugin.py:1902
+msgid "Preview"
+msgstr "Anteprima"
+
+#: plugin.py:441 plugin.py:1902
+msgid "close with exit"
+msgstr "Chiudere con [Exit]"
+
+#: plugin.py:453
+msgid "nothing"
+msgstr "Nulla"
+
+#: plugin.py:453
+msgid "Percent"
+msgstr "Percentuale"
+
+#: plugin.py:453
+msgid "Remain"
+msgstr "Rimanente"
+
+#: plugin.py:453
+msgid "Remain / duration"
+msgstr "Rimanente / Durata"
+
+#: plugin.py:453
+msgid "Elapsed"
+msgstr "Trascorso"
+
+#: plugin.py:453
+msgid "Elapsed / duration"
+msgstr "Trascorso / Durata"
+
+#: plugin.py:453
+msgid "Elapsed / remain / duration"
+msgstr "Trascorso / Rimanente / Durata"
+
+#: plugin.py:453
+msgid "Time"
+msgstr "Ora"
+
+#: plugin.py:470
+msgid "Column style"
+msgstr "Stile colonna"
+
+#: plugin.py:473
+msgid "Show recordings"
+msgstr "Mostrare le registrazioni"
+
+#: plugin.py:475
+msgid "Show service name"
+msgstr "Mostrare il nome canale"
+
+#: plugin.py:477 plugin.py:482
+msgid "Show eventname below servicename"
+msgstr "Mostrare il titolo evento sotto il nome canale"
+
+#: plugin.py:485
+msgid "Show DVB-icons"
+msgstr "Mostrare icone DVB"
+
+#: plugin.py:486
+msgid "Show service numbers"
+msgstr "Mostrare il numero canale"
+
+#: plugin.py:489
+msgid "service number position"
+msgstr "Posizione numero canale"
+
+#: plugin.py:490 plugin.py:528
+msgid "service number format"
+msgstr "Formato numero canale"
+
+#: plugin.py:492
+msgid "Service number alignment"
+msgstr "Allineamento numero canale"
+
+#: plugin.py:493
+msgid "Show Picons"
+msgstr "Mostrare Picon"
+
+#: plugin.py:496
+msgid "Picons path"
+msgstr "Percorso Picon"
+
+#: plugin.py:502
+msgid "2nd line info"
+msgstr "Informazioni 2ª riga"
+
+#: plugin.py:506
+msgid "Servicename column width in %"
+msgstr "Larghezza colonna nome canale in %"
+
+#: plugin.py:507
+msgid "Show event-progress"
+msgstr "Mostrare il progresso dell'evento"
+
+#: plugin.py:510 plugin.py:512
+msgid "After service number"
+msgstr "Dopo il numero canale"
+
+#: plugin.py:510
+msgid "After service name"
+msgstr "Dopo il nome canale"
+
+#: plugin.py:510 plugin.py:512
+msgid "After event description"
+msgstr "Dopo la descrizione evento"
+
+#: plugin.py:514
+msgid "Event-progessbar position"
+msgstr "Posizione barra di progressione evento"
+
+#: plugin.py:515
+msgid "Additional event-time info"
+msgstr "Informazioni addizionali tempo evento"
+
+#: plugin.py:518
+msgid "Additional event-time position"
+msgstr "Posizione informazioni addizionali tempo evento"
+
+#: plugin.py:520
+msgid "Tag bouquet services"
+msgstr "Etichettare i canali del bouquet"
+
+#: plugin.py:522
+msgid "servicelist style (Preview = Info)"
+msgstr "Stile elenco canali ([Info] = Anteprima)"
+
+#: plugin.py:530
+msgid "select last history-service on bouquet-change"
+msgstr "Selezionare l'ultimo canale nella cronologia su cambio bouquet"
+
+#: plugin.py:531
+msgid "behavior of the ok button"
+msgstr "Funzione del tasto [OK]"
+
+#: plugin.py:1103
+msgid "unknown"
+msgstr "Sconosciuto"
+
+#: plugin.py:1253 plugin.py:1255 plugin.py:1585
+msgid "upcoming event"
+msgstr "Prossimo evento"
+
+#: plugin.py:1257
+msgid "no more next events"
+msgstr "Nessun altro programma"
+
+#: plugin.py:1262
+msgid "Primetime"
+msgstr "Primetime"
+
+#: plugin.py:1265
+msgid "Primetime next day"
+msgstr "Primetime domani"
+
+#: plugin.py:1282
+msgid "primetime event"
+msgstr "Evento primetime"
+
+#: plugin.py:1284
+msgid "no primetime events"
+msgstr "Nessun programma in primetime"
+
+#: plugin.py:1325 plugin.py:1327 plugin.py:1329
+msgid "no event data"
+msgstr "Nessun dato sull'evento"

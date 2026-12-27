@@ -6,6 +6,7 @@ SRC_URI:append:dreamaio = " \
     file://0003-dreamos-full-ui-and-amlogic-hdmi.patch \
     file://0004-dreamos-mali-gles3-and-skinner-gpu.patch \
     file://0005-dreamos-animations.patch \
+    file://0006-dreamos-skincomponent-helpers.patch \
 "
 
 do_install:append:dreamaio() {

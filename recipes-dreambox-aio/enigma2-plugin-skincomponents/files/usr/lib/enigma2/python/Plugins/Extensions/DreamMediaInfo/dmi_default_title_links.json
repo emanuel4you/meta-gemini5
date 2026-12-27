@@ -1,0 +1,62 @@
+[
+    {
+        "epg_title": "Nico",
+        "compare_type": "complete",
+        "content_title": "Nico (Above the Law)"
+    },
+    {
+        "epg_title": "Leon",
+        "compare_type": "complete",
+        "content_title": "Lionheart"
+    },
+    {
+        "epg_title": "Ring",
+        "compare_type": "complete",
+        "content_title": "The Ring"
+    },
+    {
+        "epg_title": "Metro",
+        "compare_type": "complete",
+        "content_title": "Metro - Verhandeln ist reine Nervensache"
+    },
+    {
+        "epg_title": "Go, Trabi, Go - 2",
+        "compare_type": "complete",
+        "content_title": "Go Trabi Go 2 - Das war der wilde Osten"
+    },
+    {
+        "epg_title": "Robin Hood -",
+        "compare_type": "complete",
+        "content_title": "Robin Hood"
+    },
+    {
+        "epg_title": "Volcano",
+        "compare_type": "complete",
+        "content_title": "Volcano - Heisser als die Hölle"
+    },
+    {
+        "epg_title": "Blade 2",
+        "compare_type": "complete",
+        "content_title": "Blade II"
+    },
+    {
+        "epg_title": "French Connection",
+        "compare_type": "complete",
+        "content_title": "French Connection - Brennpunkt Brooklyn"
+    },
+    {
+        "epg_title": "Terminal",
+        "compare_type": "complete",
+        "content_title": "The Terminal"
+    },
+    {
+        "epg_title": "CSI - Vegas",
+        "compare_type": "complete",
+        "content_title": "CSI - Den Tätern auf der Spur"
+    },
+    {
+        "epg_title": "Plattfuß - Ein Cop in Neapel",
+        "compare_type": "startswith",
+        "content_title": "Plattfuss - Ein Cop in Neapel"
+    }
+]

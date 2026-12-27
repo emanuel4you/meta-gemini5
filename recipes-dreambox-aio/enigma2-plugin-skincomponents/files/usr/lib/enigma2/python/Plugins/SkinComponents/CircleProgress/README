@@ -1,0 +1,12 @@
+Description: Renderer for skinable Circle-Progress
+
+#usable skin attributes
+#circleType = "showValue" or "showRest", "showLast", "showLastRest"
+#textType = "showValue" or "showPercent"
+#circleStartPosition = "bottom" or "right", "left", "top"
+#circleFillDirection = "right" or "left"
+#circlebackgroundColor = "#666666"
+#circlevalueColor = "#0385b5"
+#circlepointerColor="#ffffff"
+#pointerRadius= "25"
+#borderthickness = "25"
