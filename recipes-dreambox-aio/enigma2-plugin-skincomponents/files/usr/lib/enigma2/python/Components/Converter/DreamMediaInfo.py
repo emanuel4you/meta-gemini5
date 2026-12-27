@@ -360,6 +360,14 @@ class DreamMediaInfo(Converter):
 				pass
 
 	def doSuspend(self, suspended):
+		if getattr(self, "_in_suspend", False):
+			return
+		self._in_suspend = True
+		try:
+			Converter.doSuspend(self, suspended)
+		except Exception:
+			pass
+		self._in_suspend = False
 		self.suspended = suspended
 		if suspended:
 			self._shared_timer.stop()
