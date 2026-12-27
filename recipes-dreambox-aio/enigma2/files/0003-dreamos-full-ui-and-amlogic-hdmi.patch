@@ -1,0 +1,500 @@
+diff -ruN a/lib/python/Components/AVSwitch.py b/lib/python/Components/AVSwitch.py
+--- a/lib/python/Components/AVSwitch.py	2026-12-27 01:13:08.553093386 +0100
++++ b/lib/python/Components/AVSwitch.py	2026-12-27 01:11:56.066954212 +0100
+@@ -1018,8 +1018,21 @@
+ 		self.createConfig()
+ 
+ 	def readAvailableModes(self):
+-		modes = eAVControl.getInstance().getAvailableModes()
+-		return modes.split()
++		modes = eAVControl.getInstance().getAvailableModes().split()
++		if not modes:
++			import re
++			try:
++				for line in open("/sys/class/amhdmitx/amhdmitx0/disp_cap"):
++					s = line.strip().rstrip("*")
++					m = re.match(r"^(\d+[ip])(\d+)hz$", s)
++					if m:
++						base, hz = m.group(1), m.group(2)
++						val = base if hz == "60" else f"{base}{hz}"
++						if val not in modes:
++							modes.append(val)
++			except Exception:
++				pass
++		return modes
+ 
+ 	def is24hzAvailable(self):
+ 		BoxInfo.setItem("have24hz", eAVControl.getInstance().has24hz())
+@@ -1037,6 +1050,7 @@
+ 		if len(modes) < 2:
+ 			self.modes_preferred = self.readAvailableModes()
+ 			print(f"[AVSwitch] Used default modes: {self.modes_preferred}.")
++		self.modes_preferred = [m[:-4] if m.endswith("60hz") else (m[:-2] if m.endswith("hz") else m) for m in self.modes_preferred]
+ 		if len(self.modes_preferred) <= 2:
+ 			print(f"[AVSwitch] Preferend modes not okay, possible driver failer, length={len(self.modes_preferred)}.")
+ 			self.modes_preferred = self.readAvailableModes()
+@@ -1159,6 +1173,10 @@
+ 			rates = [rate for rate in self.rates[mode] if self.isModeAvailable(port, mode, rate, availableModes)]  # List all rates which are completely valid.
+ 			if len(rates):  # If at least one rate is OK then add this mode.
+ 				results.append((mode, rates))
++		if not results and port == "HDMI":
++			for m in ("720p", "1080i", "1080p", "2160p"):
++				if m in self.rates:
++					results.append((m, [r for r in ("50Hz", "60Hz", "multi") if r in self.rates[m]]))
+ 		return results
+ 
+ 	def getPortList(self):
+diff -ruN a/lib/python/Components/Converter/FrontendInfo.py b/lib/python/Components/Converter/FrontendInfo.py
+--- a/lib/python/Components/Converter/FrontendInfo.py	2026-12-27 01:13:08.611094298 +0100
++++ b/lib/python/Components/Converter/FrontendInfo.py	2026-12-27 01:11:56.416959715 +0100
+@@ -1,11 +1,14 @@
+-from Components.config import config
+-from Components.Element import cached
+-from Components.NimManager import nimmanager
++from __future__ import division
++from __future__ import print_function
+ from Components.Converter.Converter import Converter
+-import NavigationInstance
++from Components.Element import cached
++from enigma import iDVBFrontend
+ 
++feSatellite = iDVBFrontend.feSatellite
++feCable = iDVBFrontend.feCable
++feTerrestrial = iDVBFrontend.feTerrestrial
+ 
+-class FrontendInfo(Converter):
++class FrontendInfo(Converter, object):
+ 	BER = 0
+ 	SNR = 1
+ 	AGC = 2
+@@ -13,87 +16,75 @@
+ 	SNRdB = 4
+ 	SLOT_NUMBER = 5
+ 	TUNER_TYPE = 6
+-	STRING = 7
+-	REC_TUNER = 8
++	INPUT_NUMBER = 7
+ 
+ 	def __init__(self, type):
+ 		Converter.__init__(self, type)
+-
+-		if type.startswith("STRING"):
+-			self.type = self.STRING
+-			type = type.split(",")
+-			self.space_for_tuners = len(type) > 1 and int(type[1]) or 10
+-			self.space_for_tuners_with_spaces = len(type) > 2 and int(type[2]) or 6
+-		elif type.split("_")[0] == "REC":
+-			self.type = self.REC_TUNER
+-			self.tunernum = int(type.split("_")[1])
++		self.isAnimated = False
++		if type == "BER":
++			self.type = self.BER
++		elif type == "SNR":
++			self.type = self.SNR
++		elif type == "SNRdB":
++			self.type = self.SNRdB
++		elif type == "AGC":
++			self.type = self.AGC
++		elif type == "NUMBER":
++			self.type = self.SLOT_NUMBER
++		elif type == "INPUT":
++			self.type = self.INPUT_NUMBER
++		elif type == "TYPE":
++			self.type = self.TUNER_TYPE
+ 		else:
+-			self.type = {
+-				"BER": self.BER,
+-				"SNR": self.SNR,
+-				"SNRdB": self.SNRdB,
+-				"AGC": self.AGC,
+-				"NUMBER": self.SLOT_NUMBER,
+-				"TYPE": self.TUNER_TYPE
+-			}.get(type, self.LOCK)
++			self.type = self.LOCK
+ 
+ 	@cached
+ 	def getText(self):
+-		assert self.type not in (self.LOCK, self.SLOT_NUMBER), "the text output of FrontendInfo cannot be used for lock info"
++		assert self.type not in (self.LOCK, self.SLOT_NUMBER, self.INPUT_NUMBER), "the text output of FrontendInfo cannot be used for lock info"
+ 		percent = None
+-		swapsnr = config.usage.swap_snr_on_osd.value
+-		if self.type == self.BER:  # as count
++		if self.type == self.BER: # as count
+ 			count = self.source.ber
+-			return str(count) if count is not None else "N/A"
++			if count is not None:
++				return str(count)
++			else:
++				return "N/A"
+ 		elif self.type == self.AGC:
+ 			percent = self.source.agc
+-		elif (self.type == self.SNR and not swapsnr) or (self.type == self.SNRdB and swapsnr):
++		elif self.type == self.SNR:
+ 			percent = self.source.snr
+-		elif self.type == self.SNR or self.type == self.SNRdB:
++		elif self.type == self.SNRdB:
+ 			if self.source.snr_db is not None:
+-				return "%3.01f dB" % (self.source.snr_db / 100.0)
+-			elif self.source.snr is not None:  # fallback to normal SNR...
++				return "%3.02f dB" % (self.source.snr_db / 100.0)
++			elif self.source.snr is not None: #fallback to normal SNR...
+ 				percent = self.source.snr
+ 		elif self.type == self.TUNER_TYPE:
+-			return self.source.frontend_type or _("Unknown")
+-		elif self.type == self.STRING:
+-			string = ""
+-			for n in nimmanager.nim_slots:
+-				if n.type:
+-					if n.slot == self.source.slot_number:
+-						color = r"\c0000ff00"
+-					elif self.source.tuner_mask & 1 << n.slot:
+-						color = r"\c00ffffff"
+-					elif len(nimmanager.nim_slots) <= self.space_for_tuners:
+-						color = r"\c007f7f7f"
+-					else:
+-						continue
+-					if string and len(nimmanager.nim_slots) <= self.space_for_tuners_with_spaces:
+-						string += " "
+-					string += color + chr(ord("A") + n.slot)
+-			return string
++			frontend_type = self.source.frontend_type
++			if frontend_type is None:
++				return "Unknown"
++			elif frontend_type == feSatellite:
++				return 'DVB-S'
++			elif frontend_type == feCable:
++				return 'DVB-C'
++			elif frontend_type == feTerrestrial:
++				return 'DVB-T'
++			return "Unknown"
+ 		if percent is None:
+ 			return "N/A"
+-		return f"{int(percent * 100 / 65536)} %"
++		return "%d %%" % (percent * 100 // 65536)
+ 
+ 	@cached
+ 	def getBool(self):
+-		assert self.type in (self.LOCK, self.BER, self.REC_TUNER), "the boolean output of FrontendInfo can only be used for lock or BER info or Tuner-Rec"
++		assert self.type in (self.LOCK, self.BER), "the boolean output of FrontendInfo can only be used for lock or BER info"
+ 		if self.type == self.LOCK:
+-			return self.source.lock or False
+-		elif self.type == self.REC_TUNER:
+-			for timer in NavigationInstance.instance.RecordTimer.timer_list:
+-				if timer.isRunning() and not timer.justplay:
+-					service = timer.record_service
+-					feinfo = service and service.frontendInfo()
+-					data = feinfo and feinfo.getFrontendData()
+-					if data:
+-						tuner = data.get('tuner_number', -1)
+-						if tuner is not None and tuner > -1 and tuner == self.tunernum:
+-							return True
+-			return False
++			lock = self.source.lock
++			if lock is None:
++				lock = False
++			return lock
+ 		else:
+-			return (self.source.ber or 0) > 0
++			ber = self.source.ber
++			if ber is None:
++				ber = 0
++			return ber > 0
+ 
+ 	text = property(getText)
+ 
+@@ -107,18 +98,27 @@
+ 		elif self.type == self.SNR:
+ 			return self.source.snr or 0
+ 		elif self.type == self.BER:
+-			ber = self.source.ber or 0
+-			return self.range if ber > self.range else ber
++			if self.BER < self.range:
++				return self.BER or 0
++			else:
++				return self.range
+ 		elif self.type == self.TUNER_TYPE:
+-			return {
+-				"DVB-S": 0,
+-				"DVB-C": 1,
+-				"DVB-T": 2,
+-				"ATSC": 3
+-			}.get(self.source.frontend_type, -1)
++			# convert for skin compatibility reasons
++			frontend_type = self.source.frontend_type
++			if frontend_type == feSatellite:
++				return 0
++			elif frontend_type == feCable:
++				return 1
++			elif frontend_type == feTerrestrial:
++				return 2
++			print("FIXMEE unknown frontend type in FrontendInfo getValue Converter return 0 (SAT)", frontend_type)
++			return 0
+ 		elif self.type == self.SLOT_NUMBER:
+ 			num = self.source.slot_number
+ 			return num is None and -1 or num
++		elif self.type == self.INPUT_NUMBER:
++			num = self.source.input_number
++			return num is None and -1 or num
+ 
+ 	range = 65536
+ 	value = property(getValue)
+diff -ruN a/lib/python/Components/Converter/ServiceInfo.py b/lib/python/Components/Converter/ServiceInfo.py
+--- a/lib/python/Components/Converter/ServiceInfo.py	2026-12-27 01:13:08.582093842 +0100
++++ b/lib/python/Components/Converter/ServiceInfo.py	2026-12-27 01:11:56.240956948 +0100
+@@ -300,6 +300,12 @@
+ 	text = property(getText)
+ 
+ 	@cached
++	def _aml_width(self):
++		try:
++			return int(open("/sys/class/video/frame_width").read().strip())
++		except Exception:
++			return 0
++
+ 	def getValue(self):
+ 		result = -1
+ 		service = self.source.service
+diff -ruN a/lib/python/Components/Converter/TunerInfo.py b/lib/python/Components/Converter/TunerInfo.py
+--- a/lib/python/Components/Converter/TunerInfo.py	2026-12-27 01:13:08.642094785 +0100
++++ b/lib/python/Components/Converter/TunerInfo.py	2026-12-27 01:11:56.597962561 +0100
+@@ -2,39 +2,42 @@
+ from Components.Converter.Converter import Converter
+ from Components.Element import cached
+ 
+-
+-class TunerInfo(Converter):
+-
+-    def __init__(self, type):
+-        Converter.__init__(self, type)
+-        self.type = {'TunerUseMask': TunerInfoSource.FE_USE_MASK,
+-         'TunerAvailable': TunerInfoSource.TUNER_AVAILABLE}[type]
+-
+-    @cached
+-    def getBoolean(self):
+-        if self.type == TunerInfoSource.FE_USE_MASK:
+-            return self.source.getTunerUseMask() and True or False
+-
+-    boolean = property(getBoolean)
+-
+-    @cached
+-    def getText(self):
+-        if self.type == TunerInfoSource.FE_USE_MASK:
+-            return str(self.source.getTunerUseMask())
+-        return ''
+-
+-    text = property(getText)
+-
+-    @cached
+-    def getValue(self):
+-        if self.type == TunerInfoSource.FE_USE_MASK:
+-            return self.source.getTunerUseMask()
+-        if self.type == TunerInfoSource.TUNER_AVAILABLE:
+-            return self.source.getTunerAmount()
+-        return -1
+-
+-    value = property(getValue)
+-
+-    def changed(self, what):
+-        if what[0] != self.CHANGED_SPECIFIC or what[1] == self.type:
+-            Converter.changed(self, what)
++class TunerInfo(Converter, object):
++	def __init__(self, type):
++		Converter.__init__(self, type)
++		self.type = {
++				"TunerUseMask": TunerInfoSource.FE_USE_MASK,
++				"TunerInputUseMask": TunerInfoSource.INPUT_USE_MASK
++			}[type]
++
++	@cached
++	def getBoolean(self):
++		if self.type == TunerInfoSource.FE_USE_MASK:
++			return self.source.getTunerUseMask() and True or False
++		elif self.type == TunerInfoSource.INPUT_USE_MASK:
++			return self.source.getInputUseMask() and True or False
++	boolean = property(getBoolean)
++
++	@cached
++	def getText(self):
++		if self.type == TunerInfoSource.FE_USE_MASK:
++			return str(self.source.getTunerUseMask())
++		elif self.type == TunerInfoSource.INPUT_USE_MASK:
++			return str(self.source.getInputUseMask())
++		return ""
++	text = property(getText)
++
++	@cached
++	def getValue(self):
++		if self.type == TunerInfoSource.FE_USE_MASK:
++			val = self.source.getTunerUseMask()
++			return val
++		elif self.type == TunerInfoSource.INPUT_USE_MASK:
++			val = self.source.getInputUseMask()
++			return val;
++		return -1
++	value = property(getValue)
++
++	def changed(self, what):
++		if what[0] != self.CHANGED_SPECIFIC or what[1] == self.type:
++			Converter.changed(self, what)
+diff -ruN a/lib/python/Components/Renderer/TunerLabel.py b/lib/python/Components/Renderer/TunerLabel.py
+--- a/lib/python/Components/Renderer/TunerLabel.py	1970-01-01 01:00:00.000000000 +0100
++++ b/lib/python/Components/Renderer/TunerLabel.py	2026-12-27 01:11:57.114970690 +0100
+@@ -0,0 +1,10 @@
++from Components.Renderer.Label import Label
++class TunerLabel(Label):
++    def __init__(self, *args):
++        Label.__init__(self)
++        idx = int(args[0]) if args and str(args[0]).isdigit() else 0
++        self.label = f"{chr(65 + idx // 2)}{(idx % 2) + 1}"
++    def applySkin(self, desktop, parent):
++        res = Label.applySkin(self, desktop, parent)
++        self.text = self.label
++        return res
+diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
+--- a/lib/python/Screens/Menu.py	2026-12-27 01:13:08.541093198 +0100
++++ b/lib/python/Screens/Menu.py	2026-12-27 01:11:55.891951461 +0100
+@@ -180,6 +180,7 @@
+ 		self["menu"] = List(self.menuList)
+ 		self["menu"].onSelectionChanged.append(self.selectionChanged)
+ 		self["menuimage"] = Pixmap()
++		self["pixmap"] = Pixmap()
+ 		self["description"] = StaticText()
+ 		self["key_menu"] = StaticText(_("MENU"))
+ 		self["key_red"] = StaticText(_("Exit"))
+@@ -439,7 +440,19 @@
+ 	def selectionChanged(self):
+ 		current = self["menu"].getCurrent()
+ 		if current:
+-			self["menuimage"].instance.setPixmap(current[WIDGET_IMAGE])
++			if self["menuimage"].instance:
++				self["menuimage"].instance.setPixmap(current[WIDGET_IMAGE])
++			if isinstance(self["pixmap"], Pixmap) and self["pixmap"].instance:
++				from os.path import isfile
++				from enigma import getDesktop
++				alias = {"info": "info_screen", "information": "info_screen", "timer": "timer_edit", "plugins": "plugin_selection", "setup": "setup_selection", "shutdown": "standby_restart_list", "system": "system_selection", "video": "av_setup", "audio": "audio_setup", "usage": "usage_setup", "epg": "usage_setup", "scan": "service_searching_selection", "parental": "parental_setup", "input_devices": "input_device_setup", "software_update": "software_manager", "network": "network_setup"}
++				key = alias.get(current[WIDGET_KEY], current[WIDGET_KEY])
++				full = f"/usr/share/enigma2/DreamOS-HD/skin_default/menu/{key}.svg"
++				if isfile(full):
++					self["pixmap"].instance.setScale(1)
++					self["pixmap"].instance.setAlphatest(2)
++					self["pixmap"].instance.setPixmap(LoadPixmap(full, desktop=getDesktop(0), width=192, height=192))
++					self["pixmap"].show()
+ 			self["description"].setText(current[WIDGET_DESCRIPTION])
+ 			if self.sortMode:
+ 				self["key_yellow"].setText(_("Show") if self.subMenuSort.getConfigValue(current[WIDGET_KEY], "hidden") else _("Hide"))
+diff -ruN a/lib/python/skin.py b/lib/python/skin.py
+--- a/lib/python/skin.py	2026-12-27 01:13:08.519092852 +0100
++++ b/lib/python/skin.py	2026-12-27 01:11:55.724948835 +0100
+@@ -975,6 +975,14 @@
+ 	def animationPaused(self, value):
+ 		pass
+ 
++	def gradient(self, value):
++		parts = [x.strip() for x in value.split(",")]
++		col = parts[1] if len(parts) > 1 and parts[0] == "transparent" else parts[0]
++		self.backgroundColor(col)
++
++	def shadowBlur(self, value):
++		pass
++
+ 	def backgroundColor(self, value):
+ 		if "," in value:
+ 			self.guiObject.setBackgroundGradient(*parseGradient(value))
+@@ -1165,13 +1173,21 @@
+ 	def pixmap(self, value):
+ 		option = value.find("#")
+ 		path = value[:option] if option != -1 else value
++		if path.lower().endswith(".svg"):
++			path = path.replace("/usr/share/enigma2/Default-WQHD/Default-WQHD/", "/usr/share/enigma2/Default-WQHD/")
++			if not isfile(path):
++				path = resolveFilename(SCOPE_SKINS, path)
+ 		if path.lower().endswith(".svg") and isfile(path):
+ 			sz = self.guiObject.size()
+ 			w, h = sz.width(), sz.height()
+ 			if w > 0 and h > 0:
+-				self.guiObject.setPixmap(LoadPixmap(path, desktop=self.desktop, width=w, height=h))
++				self.guiObject.setScale(1); self.guiObject.setAlphatest(2); self.guiObject.setPixmap(LoadPixmap(path, desktop=self.desktop, width=w, height=h))
+ 				return
++		if hasattr(self.guiObject, "setAlphatest"):
++			self.guiObject.setAlphatest(2)
+ 		self.guiObject.setPixmap(parsePixmap(value, self.desktop))
++		if value.endswith("menu.png"):
++			self.guiObject.setZPosition(-1)
+ 
+ 	def pointer(self, value):
+ 		(name, pos) = (x.strip() for x in value.split(":", 1))
+@@ -2285,6 +2301,12 @@
+ 			# print(f"[Skin] DEBUG: Widget name='{widgetName}'.")
+ 			usedComponents.add(widgetName)
+ 			try:  # Get corresponding "gui" object.
++				_obj = screen[widgetName]
++				if hasattr(_obj, "connect") and not hasattr(_obj, "GUI_WIDGET"):
++					from Components.Label import Label
++					_lbl = Label(str(_obj.getText() or ""))
++					_obj.connect(_lbl)
++					screen[widgetName] = _lbl
+ 				attributes = screen[widgetName].skinAttributes = []
+ 			except Exception:
+ 				raise SkinError(f"Component with name '{widgetName}' was not found in skin of screen '{myName}'")
+@@ -2303,7 +2325,9 @@
+ 					if scr is None:
+ 						raise SkinError(f"Specified related screen '{widgetSource}' was not found in screen '{myName}'")
+ 					path = path[1:]
+-				source = scr.get(path[0])  # Resolve the source.
++				source = scr.get(path[0]) if hasattr(scr, "get") else getattr(scr, path[0], None)
++				if source is None:
++					return
+ 				if isinstance(source, ObsoleteSource):
+ 					# If we found an "obsolete source", issue warning, and resolve the real source.
+ 					print(f"[Skin] WARNING: SKIN '{myName}' USES OBSOLETE SOURCE '{widgetSource}', USE '{source.newSource}' INSTEAD!")
+@@ -2314,7 +2338,7 @@
+ 				else:
+ 					break  # Otherwise, use the source.
+ 			if source is None:
+-				raise SkinError(f"The source '{widgetSource}' was not found in screen '{myName}'")
++				print(f"[Skin] Warning: Skipping missing DreamOS source '{widgetSource}' in '{myName}'"); return
+ 			widgetRenderer = widget.attrib.get("render")
+ 			if not widgetRenderer:
+ 				if widgetSource:
+@@ -2338,7 +2362,10 @@
+ 						"itemWidth": int(widget.attrib.get("itemWidth", 0))
+ 					}
+ 					connection = converterClass(args)
+-					connection.connect(source)
++					try:
++						connection.connect(source)
++					except Exception as err:
++						print(f"[Skin] Warning: Ignoring source in {myName}: {err}")
+ 				source = connection
+ 				break  # There can be only one XmlMultiContent converter.
+ 			for converter in widget.findall("convert"):
+@@ -2360,13 +2387,17 @@
+ 						connection = element
+ 				if connection is None:
+ 					connection = converterClass(parms)
+-					connection.connect(source)
++					try:
++						connection.connect(source)
++					except Exception as err:
++						print(f"[Skin] Warning: Ignoring source in {myName}: {err}")
+ 				source = connection
+ 			try:
+-				rendererClass = my_import(".".join(("Components", "Renderer", widgetRenderer))).__dict__.get(widgetRenderer)
++				rParts = widgetRenderer.split(",")
++				rendererClass = my_import(".".join(("Components", "Renderer", rParts[0]))).__dict__.get(rParts[0])
+ 			except ImportError:
+ 				raise SkinError(f"Renderer '{widgetRenderer}' not found")
+-			renderer = rendererClass()  # Instantiate renderer.
++			renderer = rendererClass(*rParts[1:]) if len(rParts) > 1 else rendererClass()  # Instantiate renderer.
+ 			if source:
+ 				renderer.connect(source)  # Connect to source.
+ 			attributes = renderer.skinAttributes = []
+@@ -2457,7 +2488,7 @@
+ 			processor = processors.get(widget.tag, processNone)
+ 			try:
+ 				processor(widget, context, stack)
+-			except SkinError as err:
++			except Exception as err:
+ 				print(f"[Skin] Error: Screen '{myName}' widget '{widget.tag}' {str(err)}!")
+ 				print_exc()
+ 

@@ -5,3 +5,4 @@ __pycache__/
 *.rej
 *~
 .DS_Store
+recipes-local/
