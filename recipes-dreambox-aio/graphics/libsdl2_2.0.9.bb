@@ -11,7 +11,6 @@ BRANCH = "dreambox-2.0.9"
 SRC_URI = "git://github.com/opendreambox/SDL-mirror.git;protocol=https;branch=${BRANCH}"
 SRCREV = "d30bd48659316277b42b58e728d5ea574923047c"
 
-S = "${UNPACKDIR}/git"
 
 inherit autotools binconfig-disabled pkgconfig
 
