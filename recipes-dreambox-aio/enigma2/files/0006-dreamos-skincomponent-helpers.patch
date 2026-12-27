@@ -38,3 +38,22 @@ diff -ruN a/lib/python/Components/ServiceList.py b/lib/python/Components/Service
 +
 +	def finish(self):
 +		self.nameCache.clear()
+diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
+--- a/lib/python/Screens/Menu.py	2026-12-27 23:04:33.721606961 +0100
++++ b/lib/python/Screens/Menu.py	2026-12-27 23:05:46.904770495 +0100
+@@ -182,6 +182,15 @@
+ 			"Key": WIDGET_KEY,
+ 			"Weight": WIDGET_WEIGHT
+ 		}
++		for idx, witem in enumerate(self.list):
++			if len(witem) > 5 and isinstance(witem[5], str):
++				mkey = witem[5]
++				pix = None
++				for cand in (resolveFilename(SCOPE_GUISKIN, f"menu/{mkey}.svg"), f"/usr/share/enigma2/DreamOS-HD/skin_default/menu/{mkey}.svg"):
++					if cand and isfile(cand):
++						pix = LoadPixmap(cand, width=60, height=60)
++						break
++				self.list[idx] = witem[:5] + (pix,) + witem[6:] + (mkey,)
+ 		self["menu"] = List(self.menuList, indexNames=indexNames)
+ 		self["menu"].onSelectionChanged.append(self.selectionChanged)
+ 		self["menuimage"] = Label() if menus and all(len(v) == 1 for v in menus.values()) else Pixmap()

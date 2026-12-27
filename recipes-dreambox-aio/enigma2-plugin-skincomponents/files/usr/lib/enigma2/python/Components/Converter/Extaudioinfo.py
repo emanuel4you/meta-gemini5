@@ -83,16 +83,16 @@ class Extaudioinfo(Poll, Converter, object):
 		description_str = _("<unknown>")
 		if self.getAudio():
 			if hasattr(self.audio_info, "getType"):
-					type = AUDIO_FORMATS[self.audio_info.getType()][1]
-				else:
-					desc = (self.audio_info.getDescription() or "").upper()
-					if "AC3+" in desc or "EAC3" in desc or "DD+" in desc: type = "DD+"
-					elif "AC3" in desc or "DOLBY" in desc: type = "AC3"
-					elif "DTS-HD" in desc: type = "DTS-HD"
-					elif "DTS" in desc: type = "DTS"
-					elif "AAC" in desc: type = "AAC"
-					elif "PCM" in desc: type = "LPCM"
-					else: type = "MPEG"
+				type = AUDIO_FORMATS[self.audio_info.getType()][1]
+			else:
+				desc = (self.audio_info.getDescription() or "").upper()
+				if "AC3+" in desc or "EAC3" in desc or "DD+" in desc: type = "DD+"
+				elif "AC3" in desc or "DOLBY" in desc: type = "AC3"
+				elif "DTS-HD" in desc: type = "DTS-HD"
+				elif "DTS" in desc: type = "DTS"
+				elif "AAC" in desc: type = "AAC"
+				elif "PCM" in desc: type = "LPCM"
+				else: type = "MPEG"
 			if type == _("<unknown>"):
 				description = self.audio_info.getDescription();
 				if "MPEG-4 AAC" in description:
@@ -126,7 +126,7 @@ class Extaudioinfo(Poll, Converter, object):
 		return description_str
 
 	def get_short(self, audioName):
-		for return_codec, codecs in sorted(self.codecs.items()):
+		for return_codec, codecs in sorted(self.codecs.iteritems()):
 			for codec in codecs:
 				if codec in audioName:
 					codec = return_codec.split('_')[1]
