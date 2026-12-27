@@ -8,7 +8,7 @@ PROVIDES = "virtual/libsdl2"
 DEPENDS = "virtual/egl virtual/libgles2 alsa-lib libusb1"
 
 BRANCH = "dreambox-2.0.9"
-SRC_URI = "git://github.com{BRANCH}"
+SRC_URI = "git://github.com/opendreambox/SDL-mirror.git;protocol=https;branch=${BRANCH}"
 SRCREV = "d30bd48659316277b42b58e728d5ea574923047c"
 
 S = "${UNPACKDIR}/git"
