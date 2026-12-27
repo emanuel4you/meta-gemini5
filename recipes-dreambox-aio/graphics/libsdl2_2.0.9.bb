@@ -19,11 +19,26 @@ EXTRA_OECMAKE = " \
     -DSDL_OSS=OFF -DSDL_ESD=OFF -DSDL_ARTS=OFF -DSDL_DISKAUDIO=OFF \
     -DSDL_NAS=OFF -DSDL_ESD_SHARED=OFF -DSDL_PULSEAUDIO=OFF \
     -DSDL_DUMMYVIDEO=OFF -DSDL_RPI=OFF -DSDL_X11=OFF -DSDL_WAYLAND=OFF \
-    -DSDL_OPENGL=OFF -DSDL_OPENGLES=ON -DSDL_DREAMBOX=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DSDL_OPENGL=OFF -DSDL_OPENGLES=ON -DSDL_MALI=ON \
     -DSDL_ALSA=ON -DSDL_PTHREADS=ON -DSDL_RPATH=OFF -DSDL_SNDIO=OFF \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
 "
 
 LDFLAGS += "-lEGL -lGLESv2"
-CFLAGS += "-Wno-error=incompatible-pointer-types"
+CFLAGS += "-Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration"
+
+do_configure:prepend() {
+    sed -i '/#include <stropts.h>/d' ${S}/src/video/mali-fbdev/SDL_malivideo.h
+    if ! grep -q "SDL_VIDEO_DRIVER_DREAMBOX" ${S}/CMakeLists.txt; then
+        python3 -c '
+p = "${S}/CMakeLists.txt"
+txt = open(p).read()
+anchor = "file(GLOB MALI_SOURCES ${SDL2_SOURCE_DIR}/src/video/mali-fbdev/*.c)"
+add = anchor + "\n    file(GLOB DREAMBOX_SOURCES ${SDL2_SOURCE_DIR}/src/video/dreambox/*.c)\n    set(SOURCE_FILES ${SOURCE_FILES} ${DREAMBOX_SOURCES})\n    set(SDL_VIDEO_DRIVER_DREAMBOX 1)"
+assert anchor in txt
+open(p, "w").write(txt.replace(anchor, add, 1))
+'
+    fi
+}
 
 COMPATIBLE_MACHINE = "^(dreamone|dreamtwo|dreamaio)$"
