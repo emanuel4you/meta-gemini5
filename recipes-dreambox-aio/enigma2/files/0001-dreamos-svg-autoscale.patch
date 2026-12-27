@@ -20,7 +20,7 @@ diff -ruN a/lib/gui/epixmap.cpp b/lib/gui/epixmap.cpp
  	/* when we have no pixmap, or a pixmap of different size, we need
  	   to enable transparency in any case. */
 -	if (m_pixmap && m_pixmap->size() == size() && !m_alphatest)
-+	if ((m_pixmap && m_pixmap->size() == size() && !m_alphatest) || m_gradient_set)
++	if ((m_pixmap && m_pixmap->size() == size() && !m_alphatest) || (!m_pixmap && !isTransparent()))
  		setTransparent(0);
  	else
  		setTransparent(1);
