@@ -17,19 +17,13 @@ sync_osd_axis() {
     esac
 
     WANT_FREE="0 0 $((W-1)) $((H-1))"
+    CUR_FREE=$(cat /sys/class/graphics/fb0/free_scale_axis 2>/dev/null)
     CUR_WIN=$(cat /sys/class/graphics/fb0/window_axis 2>/dev/null)
-    if [ "$WANT_FREE" = "$AXIS" ]; then
-        if [ "$CUR_WIN" != "$AXIS" ]; then
-            echo 0 > /sys/class/graphics/fb0/free_scale 2>/dev/null || true
-            echo "$AXIS" > /sys/class/graphics/fb0/window_axis 2>/dev/null || true
-        fi
-    else
-        CUR_FREE=$(cat /sys/class/graphics/fb0/free_scale_axis 2>/dev/null)
-        if [ "$CUR_FREE" != "$WANT_FREE" ] || [ "$CUR_WIN" != "$AXIS" ]; then
-            echo "$WANT_FREE" > /sys/class/graphics/fb0/free_scale_axis 2>/dev/null || true
-            echo "$AXIS" > /sys/class/graphics/fb0/window_axis 2>/dev/null || true
-            echo 0x10001 > /sys/class/graphics/fb0/free_scale 2>/dev/null || true
-        fi
+    CUR_EN=$(cat /sys/class/graphics/fb0/free_scale 2>/dev/null)
+    if [ "$CUR_FREE" != "$WANT_FREE" ] || [ "$CUR_WIN" != "$AXIS" ] || ! echo "$CUR_EN" | grep -q "0x10001"; then
+        echo "$WANT_FREE" > /sys/class/graphics/fb0/free_scale_axis 2>/dev/null || true
+        echo "$AXIS" > /sys/class/graphics/fb0/window_axis 2>/dev/null || true
+        echo 0x10001 > /sys/class/graphics/fb0/free_scale 2>/dev/null || true
     fi
 }
 
