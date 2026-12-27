@@ -361,7 +361,7 @@ diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
  		self["description"] = StaticText()
  		self["key_menu"] = StaticText(_("MENU"))
  		self["key_red"] = StaticText(_("Exit"))
-@@ -439,7 +440,19 @@
+@@ -439,7 +440,22 @@
  	def selectionChanged(self):
  		current = self["menu"].getCurrent()
  		if current:
@@ -373,7 +373,10 @@ diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
 +				from enigma import getDesktop
 +				alias = {"info": "info_screen", "information": "info_screen", "timer": "timer_edit", "timermenu": "timer_edit", "plugins": "plugin_selection", "setup": "setup_selection", "shutdown": "standby_restart_list", "system": "system_selection", "video": "av_setup", "audio": "audio_setup", "usage": "usage_setup", "epg": "usage_setup", "scan": "service_searching_selection", "parental": "parental_setup", "input_devices": "input_device_setup", "software_update": "software_manager", "network": "network_setup"}
 +				key = alias.get(current[WIDGET_KEY], current[WIDGET_KEY])
-+				full = f"/usr/share/enigma2/DreamOS-HD/skin_default/menu/{key}.svg"
++				from Tools.Directories import resolveFilename, SCOPE_GUISKIN
++				full = resolveFilename(SCOPE_GUISKIN, f"menu/{key}.svg")
++				if not isfile(full):
++					full = f"/usr/share/enigma2/DreamOS-HD/skin_default/menu/{key}.svg"
 +				if isfile(full):
 +					self["pixmap"].instance.setScale(1)
 +					self["pixmap"].instance.setAlphatest(2)
