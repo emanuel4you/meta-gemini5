@@ -30,14 +30,7 @@ CFLAGS += "-Wno-error=incompatible-pointer-types -Wno-error=implicit-function-de
 do_configure:prepend() {
     sed -i '/#include <stropts.h>/d' ${S}/src/video/mali-fbdev/SDL_malivideo.h
     if ! grep -q "SDL_VIDEO_DRIVER_DREAMBOX" ${S}/CMakeLists.txt; then
-        python3 -c '
-p = "${S}/CMakeLists.txt"
-txt = open(p).read()
-anchor = "file(GLOB MALI_SOURCES ${SDL2_SOURCE_DIR}/src/video/mali-fbdev/*.c)"
-add = anchor + "\n    file(GLOB DREAMBOX_SOURCES ${SDL2_SOURCE_DIR}/src/video/dreambox/*.c)\n    set(SOURCE_FILES ${SOURCE_FILES} ${DREAMBOX_SOURCES})\n    set(SDL_VIDEO_DRIVER_DREAMBOX 1)"
-assert anchor in txt
-open(p, "w").write(txt.replace(anchor, add, 1))
-'
+        printf "\nfile(GLOB DREAMBOX_SOURCES \${SDL2_SOURCE_DIR}/src/video/dreambox/*.c)\ntarget_sources(SDL2 PRIVATE \${DREAMBOX_SOURCES})\ntarget_compile_definitions(SDL2 PRIVATE SDL_VIDEO_DRIVER_DREAMBOX=1)\n" >> ${S}/CMakeLists.txt
     fi
 }
 
