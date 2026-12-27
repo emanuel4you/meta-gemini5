@@ -408,7 +408,7 @@ diff -ruN a/lib/python/skin.py b/lib/python/skin.py
 +			path = path.replace("/usr/share/enigma2/Default-WQHD/Default-WQHD/", "/usr/share/enigma2/Default-WQHD/")
 +			if not isfile(path):
 +				path = resolveFilename(SCOPE_SKINS, path)
- 		if path.lower().endswith(".svg") and isfile(path):
+ 		if (path.lower().endswith(".svg") or "DreamOS" in path) and isfile(path):
  			sz = self.guiObject.size()
  			w, h = sz.width(), sz.height()
  			if w > 0 and h > 0:
