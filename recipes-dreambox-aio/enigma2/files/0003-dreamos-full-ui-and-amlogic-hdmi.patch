@@ -371,7 +371,7 @@ diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
 +			if isinstance(self["pixmap"], Pixmap) and self["pixmap"].instance:
 +				from os.path import isfile
 +				from enigma import getDesktop
-+				alias = {"info": "info_screen", "information": "info_screen", "timer": "timer_edit", "plugins": "plugin_selection", "setup": "setup_selection", "shutdown": "standby_restart_list", "system": "system_selection", "video": "av_setup", "audio": "audio_setup", "usage": "usage_setup", "epg": "usage_setup", "scan": "service_searching_selection", "parental": "parental_setup", "input_devices": "input_device_setup", "software_update": "software_manager", "network": "network_setup"}
++				alias = {"info": "info_screen", "information": "info_screen", "timer": "timer_edit", "timermenu": "timer_edit", "plugins": "plugin_selection", "setup": "setup_selection", "shutdown": "standby_restart_list", "system": "system_selection", "video": "av_setup", "audio": "audio_setup", "usage": "usage_setup", "epg": "usage_setup", "scan": "service_searching_selection", "parental": "parental_setup", "input_devices": "input_device_setup", "software_update": "software_manager", "network": "network_setup"}
 +				key = alias.get(current[WIDGET_KEY], current[WIDGET_KEY])
 +				full = f"/usr/share/enigma2/DreamOS-HD/skin_default/menu/{key}.svg"
 +				if isfile(full):

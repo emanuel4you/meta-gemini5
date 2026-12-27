@@ -36,7 +36,7 @@
  	def pixmap(self, value):
 +		option = value.find("#")
 +		path = value[:option] if option != -1 else value
-+		if path.lower().endswith(".svg") and isfile(path):
++		if (path.lower().endswith(".svg") or "DreamOS" in path) and isfile(path):
 +			sz = self.guiObject.size()
 +			w, h = sz.width(), sz.height()
 +			if w > 0 and h > 0:
