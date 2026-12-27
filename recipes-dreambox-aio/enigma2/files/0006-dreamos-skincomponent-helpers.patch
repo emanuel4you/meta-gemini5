@@ -1,6 +1,6 @@
 diff -ruN a/lib/python/Components/ServiceList.py b/lib/python/Components/ServiceList.py
---- a/lib/python/Components/ServiceList.py	2026-12-28 00:32:31.235365349 +0100
-+++ b/lib/python/Components/ServiceList.py	2026-12-28 00:32:31.276070941 +0100
+--- a/lib/python/Components/ServiceList.py	2026-12-28 00:37:06.550618991 +0100
++++ b/lib/python/Components/ServiceList.py	2026-12-28 00:37:06.586864924 +0100
 @@ -1530,3 +1530,22 @@
  			traceback.print_exc()
  
@@ -25,8 +25,8 @@ diff -ruN a/lib/python/Components/ServiceList.py b/lib/python/Components/Service
 +	def finish(self):
 +		self.nameCache.clear()
 diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
---- a/lib/python/Screens/Menu.py	2026-12-28 00:32:31.239365411 +0100
-+++ b/lib/python/Screens/Menu.py	2026-12-28 00:32:31.276365982 +0100
+--- a/lib/python/Screens/Menu.py	2026-12-28 00:37:06.553619037 +0100
++++ b/lib/python/Screens/Menu.py	2026-12-28 00:37:06.587351861 +0100
 @@ -182,6 +182,15 @@
  			"Key": WIDGET_KEY,
  			"Weight": WIDGET_WEIGHT
@@ -44,8 +44,8 @@ diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
  		self["menu"].onSelectionChanged.append(self.selectionChanged)
  		self["menuimage"] = Label() if menus and all(len(v) == 1 for v in menus.values()) else Pixmap()
 diff -ruN a/lib/python/skin.py b/lib/python/skin.py
---- a/lib/python/skin.py	2026-12-28 00:32:31.245365504 +0100
-+++ b/lib/python/skin.py	2026-12-28 00:32:31.277155779 +0100
+--- a/lib/python/skin.py	2026-12-28 00:37:06.558619115 +0100
++++ b/lib/python/skin.py	2026-12-28 00:37:06.587780784 +0100
 @@ -1437,6 +1437,14 @@
  	def shadowOffset(self, value):
  		self.guiObject.setShadowOffset(parsePosition(value, self.scaleTuple))
