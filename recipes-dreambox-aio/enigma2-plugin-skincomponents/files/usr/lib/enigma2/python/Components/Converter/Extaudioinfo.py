@@ -1,4 +1,8 @@
-from enigma import iPlayableService, iAudioType_ENUMS as iAt
+from enigma import iPlayableService
+try:
+	from enigma import iAudioType_ENUMS as iAt
+except ImportError:
+	iAt = {0: "MPEG", 1: "AC3", 2: "DTS", 3: "AAC", 4: "AACHE", 5: "LPCM", 6: "DTSHD", 7: "DDP", 8: "DRA", 9: "AC4"}
 from Components.Converter.Converter import Converter
 from Components.Element import cached
 from Components.Converter.Poll import Poll

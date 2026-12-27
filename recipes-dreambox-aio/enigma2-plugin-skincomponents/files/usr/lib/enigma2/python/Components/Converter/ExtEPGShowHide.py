@@ -43,7 +43,7 @@ class ExtEPGShowHide(Converter, object):
 		self.screenref = self.findScreen()
 		self.curpoll = self.POLLTIME
 		self.timer = eTimer()
-		self.timer_conn = self.timer.timeout.connect(self.pollFunc)
+		self.timer.callback.append(self.pollFunc)
 		self.timer.start(self.curpoll)
 		self.hookNavigation()
 		self.hookEventSources()
@@ -367,7 +367,7 @@ class ExtEPGShowHide(Converter, object):
 			self.timer.stop()
 		if self.blinktimer:
 			self.blinktimer.stop()
-		self.timer_conn = None
+		self.timer.callback.clear()
 		self.blinktimer_conn = None
 		self.screenref = None
 		Converter.destroy(self)

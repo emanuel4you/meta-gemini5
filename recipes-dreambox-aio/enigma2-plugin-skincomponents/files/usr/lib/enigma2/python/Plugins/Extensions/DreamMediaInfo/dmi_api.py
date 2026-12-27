@@ -4,7 +4,7 @@
 # Licensed exclusively for DreamOS / Dreambox hardware.
 # Modification, redistribution, or Python 3 and OpenImage porting is strictly prohibited.
 
-import urllib, urllib2, json, os, re, time, threading, difflib, codecs, sqlite3, io
+import urllib.request as urllib, urllib.parse, urllib.error, urllib.request as urllib2, json, os, re, time, threading, difflib, codecs, sqlite3, io
 from Components.config import config
 
 try:

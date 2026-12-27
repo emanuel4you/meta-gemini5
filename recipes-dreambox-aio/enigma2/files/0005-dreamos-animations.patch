@@ -1134,10 +1134,13 @@ diff -ruN a/lib/python/Screens/Screen.py b/lib/python/Screens/Screen.py
 diff -ruN a/lib/python/skin.py b/lib/python/skin.py
 --- a/lib/python/skin.py	2026-12-27 19:22:13.891179290 +0100
 +++ b/lib/python/skin.py	2026-12-27 19:22:13.911972534 +0100
-@@ -158,6 +158,100 @@
+@@ -158,6 +158,103 @@
  
  # Method to load a skin XML file into the skin data structures.
  #
++def applySingleAttribute(guiObject, desktop, attrib, value, scale=((1, 1), (1, 1))):
++	applyAllAttributes(guiObject, desktop, [(attrib, value)], scale)
++
 +class ComponentSizes:
 +	CONFIG_LIST = "ConfigList"
 +	CHOICELIST = "ChoiceList"
