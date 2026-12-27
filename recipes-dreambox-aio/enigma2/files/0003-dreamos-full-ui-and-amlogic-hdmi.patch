@@ -390,9 +390,7 @@ diff -ruN a/lib/python/skin.py b/lib/python/skin.py
  		pass
  
 +	def gradient(self, value):
-+		parts = [x.strip() for x in value.split(",")]
-+		col = parts[1] if len(parts) > 1 and parts[0] == "transparent" else parts[0]
-+		self.backgroundColor(col)
++		self.guiObject.setBackgroundGradient(*parseGradient(value))
 +
 +	def shadowBlur(self, value):
 +		pass

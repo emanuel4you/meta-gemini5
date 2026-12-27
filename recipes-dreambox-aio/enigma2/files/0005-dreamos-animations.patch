@@ -1132,9 +1132,55 @@ diff -ruN a/lib/python/Screens/Screen.py b/lib/python/Screens/Screen.py
  		if not (self.shown and self.alreadyShown) and self.instance:
  			self.shown = True
 diff -ruN a/lib/python/skin.py b/lib/python/skin.py
---- a/lib/python/skin.py	2026-12-27 16:19:19.157880543 +0100
-+++ b/lib/python/skin.py	2026-12-27 16:19:19.265415816 +0100
-@@ -1095,6 +1095,10 @@
+--- a/lib/python/skin.py
++++ b/lib/python/skin.py
+@@ -192,6 +192,8 @@
+ 		# For loadSingleSkinData colors, bordersets etc. are applied one after
+ 		# the other in order of ascending priority.
+ 		loadSingleSkinData(desktop, screenID, domSkin, filename, scope=scope)
++		if isfile(join(dirname(filename), "styles.xml")):
++			loadDreamOSStylesXML(desktop, screenID, join(dirname(filename), "styles.xml"), filename, scope=scope)
+ 		resolution = resolutions.get(screenID, (0, 0, 0))
+ 		print(f"[Skin] Skin resolution is {resolution[0]}x{resolution[1]} and color depth is {resolution[2]} bits.")
+ 		return True
+@@ -1575,7 +1577,7 @@
+ 			isReplacement = parseBoolean("replacement", font.attrib.get("replacement", "false"))
+ 			render = font.attrib.get("render")
+ 			render = int(render) if render and render.isdigit() else 0
+-			resolved = resolveFilename(SCOPE_FONTS, filename, path_prefix=pathSkin)
++			resolved = filename if (filename.startswith("/") and isfile(filename)) else resolveFilename(SCOPE_FONTS, filename, path_prefix=pathSkin)
+ 			if isfile(resolved) and name:
+ 				addFont(resolved, name, scale, isReplacement, render)
+ 				# Log provided by C++ addFont code.
+@@ -1715,6 +1717,33 @@
+ 				print(f"[Skin] Loading included file '{subfilename}'.")
+ 				loadSingleSkinData(desktop, screenID, subDomSkin, subfilename, scope=scope)
+ 
++def loadDreamOSStylesXML(desktop, screenID, stylesFilename, skinFilename, scope=SCOPE_SKINS):
++	domStyles = fileReadXML(stylesFilename, source=MODULE_NAME)
++	if domStyles is None:
++		return
++	defaults = {}
++	presets = domStyles.find("presets")
++	if presets is not None:
++		defaultNode = presets.find("default")
++		if defaultNode is not None:
++			for st in defaultNode.findall("style"):
++				sname = st.attrib.get("name")
++				sval = st.attrib.get("value")
++				if sname and sval:
++					defaults[sname] = sval
++	for style in domStyles.iter("style"):
++		sname = style.attrib.get("name")
++		sval = style.attrib.get("value")
++		if sname and sval and defaults.get(sname) == sval and list(style):
++			loadSingleSkinData(desktop, screenID, style, skinFilename, scope=scope)
++	print(f"[Skin] Loaded DreamOS styles presets from '{stylesFilename}' ({len(defaults)} presets).")
++
+ 
+ # Method to load a skin XML file into the skin data structures for a single screen.
+ #
+@@ -975,6 +1004,10 @@
  	def animationPaused(self, value):
  		pass
  
@@ -1142,10 +1188,7 @@ diff -ruN a/lib/python/skin.py b/lib/python/skin.py
 +		if hasattr(self.guiObject, "setShowHideAnimation"):
 +			self.guiObject.setShowHideAnimation(value)
 +
- 	def gradient(self, value):
- 		parts = [x.strip() for x in value.split(",")]
- 		col = parts[1] if len(parts) > 1 and parts[0] == "transparent" else parts[0]
-diff -ruN a/lib/python/StartEnigma.py b/lib/python/StartEnigma.py
+ 	def backgroundColor(self, value):
 --- a/lib/python/StartEnigma.py	2026-12-27 16:19:19.094917446 +0100
 +++ b/lib/python/StartEnigma.py	2026-12-27 16:19:19.264919714 +0100
 @@ -140,7 +140,11 @@
