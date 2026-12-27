@@ -1,6 +1,6 @@
 diff -ruN a/lib/gui/epixmap.cpp b/lib/gui/epixmap.cpp
---- a/lib/gui/epixmap.cpp	2026-12-27 19:41:03.911580631 +0100
-+++ b/lib/gui/epixmap.cpp	2026-12-27 19:41:03.937050178 +0100
+--- a/lib/gui/epixmap.cpp	2026-12-27 23:04:33.642605705 +0100
++++ b/lib/gui/epixmap.cpp	2026-12-27 23:04:33.668952130 +0100
 @@ -76,7 +76,12 @@
  {
  	//SWIG_VOID(int) loadImage(ePtr<gPixmap> &SWIG_OUTPUT, const char *filename, int accel = 0, int width = 0, int height = 0, int cached = -1, float scale = 0, int keepAspect = 0, int align = 0, bool autoDetect = false);
@@ -15,6 +15,15 @@ diff -ruN a/lib/gui/epixmap.cpp b/lib/gui/epixmap.cpp
  
  	if (!m_pixmap)
  	{
+@@ -93,7 +98,7 @@
+ {
+ 	/* when we have no pixmap, or a pixmap of different size, we need
+ 	   to enable transparency in any case. */
+-	if (m_pixmap && m_pixmap->size() == size() && !m_alphatest)
++	if ((m_pixmap && m_pixmap->size() == size() && !m_alphatest) || m_gradient_set)
+ 		setTransparent(0);
+ 	else
+ 		setTransparent(1);
 @@ -116,6 +121,9 @@
  		//	transparent anyway, so the background is already painted.
  		//		eWidget::event(event, data, data2);

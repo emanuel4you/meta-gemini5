@@ -82,7 +82,17 @@ class Extaudioinfo(Poll, Converter, object):
 	def getAudioCodec(self, info):
 		description_str = _("<unknown>")
 		if self.getAudio():
-			type = AUDIO_FORMATS[self.audio_info.getType()][1];
+			if hasattr(self.audio_info, "getType"):
+					type = AUDIO_FORMATS[self.audio_info.getType()][1]
+				else:
+					desc = (self.audio_info.getDescription() or "").upper()
+					if "AC3+" in desc or "EAC3" in desc or "DD+" in desc: type = "DD+"
+					elif "AC3" in desc or "DOLBY" in desc: type = "AC3"
+					elif "DTS-HD" in desc: type = "DTS-HD"
+					elif "DTS" in desc: type = "DTS"
+					elif "AAC" in desc: type = "AAC"
+					elif "PCM" in desc: type = "LPCM"
+					else: type = "MPEG"
 			if type == _("<unknown>"):
 				description = self.audio_info.getDescription();
 				if "MPEG-4 AAC" in description:
@@ -110,7 +120,7 @@ class Extaudioinfo(Poll, Converter, object):
 		return description_str
 
 	def getAudioIcon(self, info):
-		description_str = self.get_short(self.getAudioCodec(info).translate(None, ' .').lower())
+		description_str = self.get_short(self.getAudioCodec(info).replace(' ', '').replace('.', '').lower())
 		if description_str == _("<unknown>"):
 			description_str = "unknown"
 		return description_str
