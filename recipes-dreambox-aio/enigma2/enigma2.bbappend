@@ -1,8 +1,5 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
-DEPENDS:append:dreamaio = " virtual/egl virtual/libgles2"
-EXTRA_OECONF:append:dreamaio = " --with-libmaligles"
-
 SRC_URI:append:dreamaio = " \
     file://0001-dreamos-svg-autoscale.patch \
     file://0002-dreamos-skin-compat.patch \
