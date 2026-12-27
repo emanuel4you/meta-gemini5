@@ -1,0 +1,415 @@
+diff -ruN a/configure.ac b/configure.ac
+--- a/configure.ac	2026-12-27 06:12:06.146688208 +0100
++++ b/configure.ac	2026-12-27 06:12:06.187670849 +0100
+@@ -331,6 +331,18 @@
+ fi
+ AM_CONDITIONAL(HAVE_LIBVUGLES2, test "$with_libvugles2" = "yes")
+ 
++AC_ARG_WITH(libmaligles,
++	AS_HELP_STRING([--with-libmaligles],[use Mali EGL/GLES3 hardware acceleration, yes or no]),
++	[with_libmaligles=$withval],[with_libmaligles=no])
++if test "$with_libmaligles" = "yes"; then
++	PKG_CHECK_MODULES(LIBMALIGLES, [egl glesv2])
++	AC_DEFINE(HAVE_MALIGLES, 1, [Define to use Mali EGL/GLES3])
++	GLES_CFLAGS="$GLES_CFLAGS -DHAVE_MALIGLES $LIBMALIGLES_CFLAGS"
++	LIBS="$LIBS $LIBMALIGLES_LIBS"
++fi
++AM_CONDITIONAL(HAVE_LIBMALIGLES, test "$with_libmaligles" = "yes")
++
++
+ AC_ARG_WITH(libhiaccel,
+ 	AS_HELP_STRING([--with-libhiaccel],[use libhiaccel, yes or no]),
+ 	[with_libhiaccel=$withval],[with_libhiaccel=no])
+@@ -599,8 +611,8 @@
+ 
+ FFMPEG_CFLAGS=" "
+ 
+-AM_CONDITIONAL(DREAMNEXTGEN, test "$BOXTYPE" == dreamone -o "$BOXTYPE" == dreamtwo)
+-if test "$BOXTYPE" == "dreamone" -o "$BOXTYPE" == "dreamtwo"; then
++AM_CONDITIONAL(DREAMNEXTGEN, test "$BOXTYPE" == dreamone -o "$BOXTYPE" == dreamtwo -o "$BOXTYPE" == dreamaio)
++if test "$BOXTYPE" == "dreamone" -o "$BOXTYPE" == "dreamtwo" -o "$BOXTYPE" == "dreamaio"; then
+ 	ALSA_CFLAGS="-lasound"
+ 	FFMPEG_CFLAGS=" -lavdevice -lavformat -lavcodec -lswresample -lswscale -lavutil -lm "
+ 	#AC_DEFINE(DREAMNEXTGEN, 1, [Dreambox NexT Generation Hardware])
+diff -ruN a/lib/gdi/gegl.cpp b/lib/gdi/gegl.cpp
+--- a/lib/gdi/gegl.cpp	1970-01-01 01:00:00.000000000 +0100
++++ b/lib/gdi/gegl.cpp	2026-12-27 06:12:06.165056057 +0100
+@@ -0,0 +1,275 @@
++#include <lib/gdi/gegl.h>
++
++#ifdef HAVE_MALIGLES
++#include <lib/base/eerror.h>
++#include <algorithm>
++#include <cstring>
++
++static const char* kVertShader = R"(#version 300 es
++layout(location = 0) in vec2 aPos;
++out vec2 vFragCoord;
++uniform vec2 uSize;
++void main() {
++    vFragCoord = (aPos * 0.5 + 0.5) * uSize;
++    gl_Position = vec4(aPos, 0.0, 1.0);
++}
++)";
++
++static const char* kFragShader = R"(#version 300 es
++precision highp float;
++in vec2 vFragCoord;
++out vec4 fragColor;
++
++uniform vec2 uSize;
++uniform vec4 uRadii;
++uniform float uBorderW;
++uniform vec4 uBorderCol;
++uniform vec4 uCol0;
++uniform vec4 uCol1;
++uniform vec4 uCol2;
++uniform int uGradMode;
++
++float sdRoundBox(vec2 p, vec2 b, vec4 r) {
++    r.xy = (p.x > 0.0) ? r.yz : r.xw;
++    r.x  = (p.y > 0.0) ? r.y  : r.x;
++    vec2 q = abs(p) - b + r.x;
++    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r.x;
++}
++
++void main() {
++    vec2 halfSize = uSize * 0.5;
++    vec2 p = vFragCoord - halfSize;
++    float d = sdRoundBox(p, halfSize, uRadii);
++    float aa = 1.0 - smoothstep(-0.75, 0.75, d);
++    if (aa <= 0.001) discard;
++
++    float t = (uGradMode == 1 || uGradMode == 3)
++        ? clamp(vFragCoord.y / max(uSize.y, 1.0), 0.0, 1.0)
++        : clamp(vFragCoord.x / max(uSize.x, 1.0), 0.0, 1.0);
++
++    vec4 fillCol = uCol0;
++    if (uGradMode == 1 || uGradMode == 2) {
++        fillCol = mix(uCol0, uCol1, t);
++    } else if (uGradMode == 3 || uGradMode == 4) {
++        fillCol = (t < 0.5) ? mix(uCol0, uCol1, t * 2.0) : mix(uCol1, uCol2, (t - 0.5) * 2.0);
++    }
++
++    vec4 col = fillCol;
++    if (uBorderW > 0.0) {
++        float borderMix = smoothstep(-uBorderW - 0.75, -uBorderW + 0.75, d);
++        col = mix(fillCol, uBorderCol, borderMix);
++    }
++    col.a *= aa;
++    fragColor = vec4(col.b, col.g, col.r, col.a);
++}
++)";
++
++gEGL* gEGL::getInstance() {
++static gEGL instance;
++return &instance;
++}
++
++gEGL::gEGL() {
++init();
++}
++
++gEGL::~gEGL() {
++if (m_dpy != EGL_NO_DISPLAY) {
++eglMakeCurrent(m_dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
++if (m_prog) glDeleteProgram(m_prog);
++if (m_vbo) glDeleteBuffers(1, &m_vbo);
++if (m_tex) glDeleteTextures(1, &m_tex);
++if (m_fbo) glDeleteFramebuffers(1, &m_fbo);
++if (m_ctx != EGL_NO_CONTEXT) eglDestroyContext(m_dpy, m_ctx);
++if (m_surf != EGL_NO_SURFACE) eglDestroySurface(m_dpy, m_surf);
++eglTerminate(m_dpy);
++}
++}
++
++GLuint gEGL::compileShader(GLenum type, const char* src) {
++GLuint s = glCreateShader(type);
++glShaderSource(s, 1, &src, nullptr);
++glCompileShader(s);
++GLint ok = 0;
++glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
++if (!ok) {
++char log[512];
++glGetShaderInfoLog(s, sizeof(log), nullptr, log);
++eWarning("[gEGL] GLSL shader compile error: %s", log);
++glDeleteShader(s);
++return 0;
++}
++return s;
++}
++
++bool gEGL::init() {
++m_dpy = eglGetDisplay(EGL_DEFAULT_DISPLAY);
++if (m_dpy == EGL_NO_DISPLAY) return false;
++EGLint maj = 0, min = 0;
++if (!eglInitialize(m_dpy, &maj, &min)) return false;
++eglBindAPI(EGL_OPENGL_ES_API);
++
++const EGLint cfgAttr[] = {
++EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
++EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
++EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
++EGL_NONE
++};
++EGLConfig cfg = nullptr;
++EGLint numCfg = 0;
++if (!eglChooseConfig(m_dpy, cfgAttr, &cfg, 1, &numCfg) || numCfg < 1) return false;
++
++const EGLint pbufAttr[] = { EGL_WIDTH, 16, EGL_HEIGHT, 16, EGL_NONE };
++m_surf = eglCreatePbufferSurface(m_dpy, cfg, pbufAttr);
++const EGLint ctxAttr[] = { EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE };
++m_ctx = eglCreateContext(m_dpy, cfg, EGL_NO_CONTEXT, ctxAttr);
++if (m_surf == EGL_NO_SURFACE || m_ctx == EGL_NO_CONTEXT) return false;
++if (!eglMakeCurrent(m_dpy, m_surf, m_surf, m_ctx)) return false;
++
++GLuint vs = compileShader(GL_VERTEX_SHADER, kVertShader);
++GLuint fs = compileShader(GL_FRAGMENT_SHADER, kFragShader);
++if (!vs || !fs) return false;
++
++m_prog = glCreateProgram();
++glAttachShader(m_prog, vs);
++glAttachShader(m_prog, fs);
++glLinkProgram(m_prog);
++glDeleteShader(vs);
++glDeleteShader(fs);
++
++GLint linked = 0;
++glGetProgramiv(m_prog, GL_LINK_STATUS, &linked);
++if (!linked) return false;
++
++static const float quad[] = { -1.f, -1.f, 1.f, -1.f, -1.f, 1.f, 1.f, 1.f };
++glGenBuffers(1, &m_vbo);
++glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
++glBufferData(GL_ARRAY_BUFFER, sizeof(quad), quad, GL_STATIC_DRAW);
++
++glGenFramebuffers(1, &m_fbo);
++glGenTextures(1, &m_tex);
++
++m_ready = true;
++eDebug("[gEGL] Mali GPU initialized: %s (%s)", glGetString(GL_RENDERER), glGetString(GL_VERSION));
++return true;
++}
++
++bool gEGL::ensureFBO(int w, int h) {
++if (w <= m_fbo_w && h <= m_fbo_h) return true;
++m_fbo_w = std::max(w, 256);
++m_fbo_h = std::max(h, 256);
++glBindTexture(GL_TEXTURE_2D, m_tex);
++glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, m_fbo_w, m_fbo_h, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
++glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
++glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
++glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
++glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_tex, 0);
++return glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
++}
++
++static inline void unpackARGB(const gRGB& c, float out[4]) {
++uint32_t v = c.argb() ^ 0xFF000000U;
++out[0] = ((v >> 16) & 0xFF) / 255.0f;
++out[1] = ((v >> 8) & 0xFF) / 255.0f;
++out[2] = (v & 0xFF) / 255.0f;
++out[3] = ((v >> 24) & 0xFF) / 255.0f;
++}
++
++bool gEGL::drawRoundedGradient(
++gUnmanagedSurface* dst,
++const gRegion& clip,
++const eRect& area,
++const gRGB& bgColor,
++const gRGB& borderColor,
++int borderWidth,
++const std::vector<gRGB>& gradientColors,
++uint8_t direction,
++int radius,
++uint8_t edges,
++bool alphablend)
++{
++if (!m_ready || !dst || !dst->data || dst->bpp != 32) return false;
++const int w = area.width();
++const int h = area.height();
++if (w <= 0 || h <= 0 || w > 3840 || h > 2160) return false;
++
++std::lock_guard<std::mutex> lock(m_mutex);
++if (!eglMakeCurrent(m_dpy, m_surf, m_surf, m_ctx)) return false;
++if (!ensureFBO(w, h)) return false;
++
++glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
++glViewport(0, 0, w, h);
++glDisable(GL_BLEND);
++glClearColor(0.f, 0.f, 0.f, 0.f);
++glClear(GL_COLOR_BUFFER_BIT);
++
++glUseProgram(m_prog);
++glUniform2f(glGetUniformLocation(m_prog, "uSize"), (float)w, (float)h);
++
++float rTL = (edges & gPixmap::RADIUS_TOP_LEFT) ? (float)radius : 0.f;
++float rTR = (edges & gPixmap::RADIUS_TOP_RIGHT) ? (float)radius : 0.f;
++float rBR = (edges & gPixmap::RADIUS_BOTTOM_RIGHT) ? (float)radius : 0.f;
++float rBL = (edges & gPixmap::RADIUS_BOTTOM_LEFT) ? (float)radius : 0.f;
++glUniform4f(glGetUniformLocation(m_prog, "uRadii"), rTL, rTR, rBR, rBL);
++glUniform1f(glGetUniformLocation(m_prog, "uBorderW"), (float)borderWidth);
++
++float bCol[4], c0[4], c1[4], c2[4];
++unpackARGB(borderColor, bCol);
++glUniform4fv(glGetUniformLocation(m_prog, "uBorderCol"), 1, bCol);
++
++int gradMode = 0;
++if (!direction || gradientColors.empty()) {
++unpackARGB(bgColor, c0);
++std::memcpy(c1, c0, sizeof(c0));
++std::memcpy(c2, c0, sizeof(c0));
++} else if (gradientColors.size() == 2 || gradientColors[1] == gradientColors[2]) {
++gradMode = (direction == 1) ? 1 : 2;
++unpackARGB(gradientColors[0], c0);
++unpackARGB(gradientColors[1], c1);
++std::memcpy(c2, c1, sizeof(c1));
++} else {
++gradMode = (direction == 1) ? 3 : 4;
++unpackARGB(gradientColors[0], c0);
++unpackARGB(gradientColors[1], c1);
++unpackARGB(gradientColors[2], c2);
++}
++glUniform1i(glGetUniformLocation(m_prog, "uGradMode"), gradMode);
++glUniform4fv(glGetUniformLocation(m_prog, "uCol0"), 1, c0);
++glUniform4fv(glGetUniformLocation(m_prog, "uCol1"), 1, c1);
++glUniform4fv(glGetUniformLocation(m_prog, "uCol2"), 1, c2);
++
++glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
++glEnableVertexAttribArray(0);
++glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
++glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
++
++std::vector<uint32_t> gpuBuf((size_t)w * (size_t)h);
++glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, gpuBuf.data());
++
++uint8_t* dstBase = static_cast<uint8_t*>(dst->data);
++for (size_t ri = 0; ri < clip.rects.size(); ++ri) {
++eRect reg = area & clip.rects[ri];
++if (reg.empty()) continue;
++for (int y = reg.top(); y < reg.bottom(); ++y) {
++uint32_t* dRow = reinterpret_cast<uint32_t*>(dstBase + y * dst->stride);
++const uint32_t* sRow = gpuBuf.data() + (size_t)(y - area.top()) * (size_t)w;
++for (int x = reg.left(); x < reg.right(); ++x) {
++uint32_t sp = sRow[x - area.left()];
++uint8_t sa = (sp >> 24) & 0xFF;
++if (sa == 0) continue;
++if (!alphablend || sa == 255) {
++dRow[x] = sp;
++} else {
++uint32_t dp = dRow[x];
++uint32_t ia = 255 - sa;
++uint32_t rb = (((sp & 0x00FF00FFU) * sa + (dp & 0x00FF00FFU) * ia) >> 8) & 0x00FF00FFU;
++uint32_t g = (((sp & 0x0000FF00U) * sa + (dp & 0x0000FF00U) * ia) >> 8) & 0x0000FF00U;
++uint32_t a = sa + (((dp >> 24) * ia) >> 8);
++dRow[x] = rb | g | (a << 24);
++}
++}
++}
++}
++return true;
++}
++#endif
+diff -ruN a/lib/gdi/gegl.h b/lib/gdi/gegl.h
+--- a/lib/gdi/gegl.h	1970-01-01 01:00:00.000000000 +0100
++++ b/lib/gdi/gegl.h	2026-12-27 06:12:06.159055964 +0100
+@@ -0,0 +1,50 @@
++#ifndef __lib_gdi_gegl_h
++#define __lib_gdi_gegl_h
++
++#ifdef HAVE_MALIGLES
++#include <EGL/egl.h>
++#include <GLES3/gl3.h>
++#include <lib/gdi/erect.h>
++#include <lib/gdi/gpixmap.h>
++#include <mutex>
++#include <vector>
++
++class gEGL {
++public:
++static gEGL* getInstance();
++bool isAvailable() const { return m_ready; }
++bool drawRoundedGradient(
++gUnmanagedSurface* dst,
++const gRegion& clip,
++const eRect& area,
++const gRGB& bgColor,
++const gRGB& borderColor,
++int borderWidth,
++const std::vector<gRGB>& gradientColors,
++uint8_t direction,
++int radius,
++uint8_t edges,
++bool alphablend);
++
++private:
++gEGL();
++~gEGL();
++bool init();
++bool ensureFBO(int w, int h);
++GLuint compileShader(GLenum type, const char* src);
++
++EGLDisplay m_dpy = EGL_NO_DISPLAY;
++EGLSurface m_surf = EGL_NO_SURFACE;
++EGLContext m_ctx = EGL_NO_CONTEXT;
++GLuint m_prog = 0;
++GLuint m_fbo = 0;
++GLuint m_tex = 0;
++GLuint m_vbo = 0;
++int m_fbo_w = 0;
++int m_fbo_h = 0;
++bool m_ready = false;
++std::mutex m_mutex;
++};
++#endif
++
++#endif
+diff -ruN a/lib/gdi/gpixmap.cpp b/lib/gdi/gpixmap.cpp
+--- a/lib/gdi/gpixmap.cpp	2026-12-27 06:12:06.151926105 +0100
++++ b/lib/gdi/gpixmap.cpp	2026-12-27 06:12:06.188077270 +0100
+@@ -1,3 +1,4 @@
++#include <lib/gdi/gegl.h>
+ /*
+ 
+ Radius / Rectangle Feature of gPixmap
+@@ -688,6 +689,10 @@
+ 		eWarning("[gPixmap] couldn't rgbfill %d bpp", surface->bpp);
+ 		return;
+ 	}
++#ifdef HAVE_MALIGLES
++	if (area.width() * area.height() >= 4096 && gEGL::getInstance()->drawRoundedGradient(surface, region, area, backgroundColor, borderColor, borderWidth, gradientColors, direction, radius, edges, alphablend))
++		return;
++#endif
+ 
+ #ifdef GPIXMAP_DEBUG
+ 	Stopwatch s;
+diff -ruN a/lib/gdi/Makefile.inc b/lib/gdi/Makefile.inc
+--- a/lib/gdi/Makefile.inc	2026-12-27 06:12:06.149647407 +0100
++++ b/lib/gdi/Makefile.inc	2026-12-27 06:12:06.187805993 +0100
+@@ -4,6 +4,7 @@
+ 
+ gdi_libenigma_gdi_a_SOURCES = \
+ 	gdi/accel.cpp \
++	gdi/gegl.cpp \
+ 	gdi/bcm.cpp \
+ 	gdi/compositing.cpp \
+ 	gdi/drawing.cpp \
+@@ -33,6 +34,7 @@
+ 	gdi/erect.h \
+ 	gdi/esize.h \
+ 	gdi/fb.h \
++	gdi/gegl.h \
+ 	gdi/font.h \
+ 	gdi/gfont.h \
+ 	gdi/glcddc.h \
+diff -ruN a/lib/gui/ewidget.h b/lib/gui/ewidget.h
+--- a/lib/gui/ewidget.h	2026-12-27 06:12:06.153055871 +0100
++++ b/lib/gui/ewidget.h	2026-12-27 06:12:06.188221778 +0100
+@@ -176,6 +176,7 @@
+ 	void notifyShowHide();
+ 
+ 	void setBackgroundGradient(const gRGB& startcolor, const gRGB& midcolor, const gRGB& endcolor, uint8_t direction, bool alphablend);
++	void setGradient(const gRGB& startcolor, const gRGB& endcolor, uint8_t direction) { setBackgroundGradient(startcolor, startcolor, endcolor, direction, true); }
+ 
+ 	void setCornerRadius(int radius, uint8_t edges);
+ 	uint8_t getCornerRadiusEdges() { return m_cornerRadiusEdges; }
