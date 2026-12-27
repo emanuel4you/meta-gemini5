@@ -403,7 +403,7 @@ diff -ruN a/lib/python/skin.py b/lib/python/skin.py
  	def backgroundColor(self, value):
  		if "," in value:
  			self.guiObject.setBackgroundGradient(*parseGradient(value))
-@@ -1165,13 +1173,21 @@
+@@ -1165,13 +1173,22 @@
  	def pixmap(self, value):
  		option = value.find("#")
  		path = value[:option] if option != -1 else value
@@ -416,7 +416,8 @@ diff -ruN a/lib/python/skin.py b/lib/python/skin.py
  			w, h = sz.width(), sz.height()
  			if w > 0 and h > 0:
 -				self.guiObject.setPixmap(LoadPixmap(path, desktop=self.desktop, width=w, height=h))
-+				self.guiObject.setScale(1); self.guiObject.setAlphatest(2); self.guiObject.setPixmap(LoadPixmap(path, desktop=self.desktop, width=w, height=h))
++				if hasattr(self.guiObject, "setScale"):
++					self.guiObject.setScale(1)
  				return
 +		if hasattr(self.guiObject, "setAlphatest"):
 +			self.guiObject.setAlphatest(2)
