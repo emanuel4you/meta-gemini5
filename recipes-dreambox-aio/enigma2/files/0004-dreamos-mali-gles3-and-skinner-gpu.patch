@@ -140,6 +140,8 @@ diff -ruN a/lib/gdi/gegl.cpp b/lib/gdi/gegl.cpp
 +}
 +
 +bool gEGL::init() {
++	// Avoid taking over /dev/fb0 via Mali EGL_DEFAULT_DISPLAY while gFBDC owns fb0
++	return false;
 +m_dpy = eglGetDisplay(EGL_DEFAULT_DISPLAY);
 +if (m_dpy == EGL_NO_DISPLAY) return false;
 +EGLint maj = 0, min = 0;
