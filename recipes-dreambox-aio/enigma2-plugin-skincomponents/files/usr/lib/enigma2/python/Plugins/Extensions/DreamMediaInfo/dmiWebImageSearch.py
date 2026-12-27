@@ -476,7 +476,7 @@ class DreamMediaInfoWebsearch(Screen):
 			if current_entry and current_entry[1] == url:
 				if not hasattr(self, "remove_tmr"):
 					self.remove_tmr = eTimer()
-				self.remove_tmr_conn = self.remove_tmr.timeout.connect(boundFunction(self.removeEntryCallback, url))
+				self.remove_tmr_conn = self.remove_tmr.callback.append(boundFunction(self.removeEntryCallback, url))
 				self.remove_tmr.start(1000, True)
 		except:
 			pass
@@ -594,7 +594,7 @@ class DreamMediaInfoWebsearch(Screen):
 				self.dbEntry = tuple(dbEntryList)
 
 			self.tmr = eTimer()
-			self.tmr_conn = self.tmr.timeout.connect(boundFunction(self.saveFallbackCallback1,images_path, imageName, type, retValue))
+			self.tmr_conn = self.tmr.callback.append(boundFunction(self.saveFallbackCallback1,images_path, imageName, type, retValue))
 			self.msgBox = self.session.openWithCallback(self.showSaveMessage, MessageBox, "Das Bild wird gespeichert ...", MessageBox.TYPE_INFO)
 			self.tmr.start(50,True)
 

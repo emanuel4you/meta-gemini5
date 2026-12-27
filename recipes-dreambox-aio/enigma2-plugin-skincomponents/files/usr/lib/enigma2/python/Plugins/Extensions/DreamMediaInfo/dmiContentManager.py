@@ -225,7 +225,7 @@ class dmiDataManagerTMDB(Screen):
 		self.av_scale = AVSwitch().getFramebufferScale()
 
 		self.hide_timer = eTimer()
-		self.hide_timer_conn = self.hide_timer.timeout.connect(self.hideTXT)
+		self.hide_timer_conn = self.hide_timer.callback.append(self.hideTXT)
 		self.txt = ""
 		self.cur_idx = -1
 		self.cur_key = ""

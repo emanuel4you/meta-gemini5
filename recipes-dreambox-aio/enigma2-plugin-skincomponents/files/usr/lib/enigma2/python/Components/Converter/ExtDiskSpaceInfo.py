@@ -109,7 +109,7 @@ class ExtDiskSpaceInfo(Poll, Converter):
 		if self.type == self.LOADAVG:
 			text = self.getLoadAvg()
 		elif self.type == self.RLVERSION:
-			self.startTimer_conn = self.startTimer.timeout.connect(self.getDateStringFomRecovery)
+			self.startTimer_conn = self.startTimer.callback.append(self.getDateStringFomRecovery)
 			self.startTimer.start(1000,True)
 			text = "Rescue Loader: loading info..."
 		elif self.type == self.SKINVERSION:

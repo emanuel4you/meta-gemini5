@@ -355,7 +355,7 @@ class ExtEPGShowHide(Converter, object):
 		Converter.connectDownstream(self, downstream)
 		if self.blink and self.blinktimer is None and not downstream.canPulsate():
 			self.blinktimer = eTimer()
-			self.blinktimer_conn = self.blinktimer.timeout.connect(self.blinkFunc)
+			self.blinktimer_conn = self.blinktimer.callback.append(self.blinkFunc)
 		self.hookEventSources()
 		self.adjustPoll()
 		self.update(True)

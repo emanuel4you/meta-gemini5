@@ -937,7 +937,7 @@ def Plugins(**kwargs):
 			do_auto_cleanup_on_startup()
 
 			g_cleanup_timer = eTimer()
-			g_cleanup_timer_conn = g_cleanup_timer.timeout.connect(do_auto_cleanup_on_startup)
+			g_cleanup_timer_conn = g_cleanup_timer.callback.append(do_auto_cleanup_on_startup)
 
 			SIX_HOURS_MS = 21600000
 			g_cleanup_timer.start(SIX_HOURS_MS)

@@ -285,7 +285,7 @@ class DreamMediaInfo(Converter):
 		self._shared_lock = DreamMediaInfo._static_lock
 		self._shared_queue = []
 		self._shared_timer = eTimer()
-		self._shared_timer_conn = self._shared_timer.timeout.connect(self._flush_shared_queue)
+		self._shared_timer_conn = self._shared_timer.callback.append(self._flush_shared_queue)
 		self.updateTimer = eTimer()
 		self.suspended = False
 
@@ -296,7 +296,7 @@ class DreamMediaInfo(Converter):
 	def _start_cleanup_timer(cls):
 		interval_ms = CLEANUP_INTERVAL_MINUTES * 60 * 1000
 		cls._cleanup_timer = eTimer()
-		cls._cleanup_timer_conn = cls._cleanup_timer.timeout.connect(cls._cleanup_event_data_map)
+		cls._cleanup_timer_conn = cls._cleanup_timer.callback.append(cls._cleanup_event_data_map)
 		cls._cleanup_timer.start(interval_ms)
 
 	@classmethod
@@ -987,7 +987,7 @@ class DreamMediaInfo(Converter):
 						needs_online_fetch = False
 
 					if needs_online_fetch and title.lower().strip() not in IGNORED_TITLES:
-						self.updateTimer_conn = self.updateTimer.timeout.connect(boundFunction(self.updateText,ident, title, short, desc, dur))
+						self.updateTimer_conn = self.updateTimer.callback.append(boundFunction(self.updateText,ident, title, short, desc, dur))
 						self.updateTimer.start(DEBOUNCE_DELAY_MS, True)
 					return self._text or ""
 			except Exception:
@@ -995,7 +995,7 @@ class DreamMediaInfo(Converter):
 
 			if title and title.lower().strip() not in IGNORED_TITLES:
 				try:
-					self.updateTimer_conn = self.updateTimer.timeout.connect(boundFunction(self.updateText,ident, title, short, desc, dur))
+					self.updateTimer_conn = self.updateTimer.callback.append(boundFunction(self.updateText,ident, title, short, desc, dur))
 					self.updateTimer.start(DEBOUNCE_DELAY_MS, True)
 				except Exception:
 					pass

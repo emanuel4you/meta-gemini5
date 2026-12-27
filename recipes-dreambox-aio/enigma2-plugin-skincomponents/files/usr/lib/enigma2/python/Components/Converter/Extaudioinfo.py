@@ -2,7 +2,8 @@ from enigma import iPlayableService
 try:
 	from enigma import iAudioType_ENUMS as iAt
 except ImportError:
-	iAt = {0: "MPEG", 1: "AC3", 2: "DTS", 3: "AAC", 4: "AACHE", 5: "LPCM", 6: "DTSHD", 7: "DDP", 8: "DRA", 9: "AC4"}
+	from types import SimpleNamespace
+	iAt = SimpleNamespace(atMPEG=0, atAC3=1, atDTS=2, atAAC=3, atAACHE=4, atLPCM=5, atDTSHD=6, atDDP=7, atDRA=8, atAC4=9, atUNKNOWN=-1)
 from Components.Converter.Converter import Converter
 from Components.Element import cached
 from Components.Converter.Poll import Poll

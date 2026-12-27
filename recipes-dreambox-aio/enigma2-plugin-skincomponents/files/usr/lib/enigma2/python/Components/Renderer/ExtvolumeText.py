@@ -37,7 +37,7 @@ class ExtvolumeText(Renderer, VariableText):
 		self.__timer = eTimer()
 		self.__timer_conn = None
 		try:
-			self.__timer_conn = self.__timer.timeout.connect(self.pollme)
+			self.__timer_conn = self.__timer.callback.append(self.pollme)
 		except:
 			self.__timer.callback.append(self.pollme)
 
