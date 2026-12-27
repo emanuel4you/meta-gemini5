@@ -9,3 +9,7 @@ MACHINE_EXTRA_RRECOMMENDS:remove = "gstreamer1.0-dreamsinks"
 MACHINE_EXTRA_RRECOMMENDS:append = " gstreamer1.0-plugin-dvbmediasink"
 MACHINE_ESSENTIAL_EXTRA_RDEPENDS:append = " dreamaudiod aml-osd-scale"
 MACHINE_ESSENTIAL_EXTRA_RRECOMMENDS:append = " dreammosaic enigma2-plugin-systemplugins-dreamboxrcu nrf52-firmware-dreamone"
+
+PREFERRED_PROVIDER_virtual/egl = "meson-mali"
+PREFERRED_PROVIDER_virtual/libgles2 = "meson-mali"
+MACHINE_ESSENTIAL_EXTRA_RRECOMMENDS:append = " meson-mali"
