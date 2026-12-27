@@ -39,6 +39,7 @@ RDEPENDS:enigma2-plugin-extensions-dreammediainfo = " \
 
 FILES:enigma2-plugin-skincomponents-extaudioinfo = " \
     ${libdir}/enigma2/python/Components/Converter/Extaudioinfo* \
+    ${libdir}/enigma2/python/Components/Converter/ServiceResolution* \
     ${libdir}/enigma2/python/Components/Renderer/ExtAudioIcon* \
     ${libdir}/enigma2/python/Plugins/SkinComponents/Audioinfo \
 "
