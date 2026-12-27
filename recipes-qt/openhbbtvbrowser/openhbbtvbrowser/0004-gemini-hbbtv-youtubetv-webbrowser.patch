@@ -1,0 +1,1441 @@
+diff -ruN a/browsercontrol.cpp b/browsercontrol.cpp
+--- a/browsercontrol.cpp	2021-08-10 02:42:27.000000000 +0200
++++ b/browsercontrol.cpp	2026-12-27 15:47:23.298464120 +0100
+@@ -1,6 +1,7 @@
+ #include "browsercontrol.h"
+ #include "browserwindow.h"
+ #include "virtualkey.h"
++#include "webview.h"
+ #include <QKeyEvent>
+ 
+ #if defined(EMBEDDED_BUILD)
+@@ -96,7 +97,10 @@
+             case KEY_TEXT:          vk = VirtualKey::VK_TELETEXT; break;
+             case KEY_SUBTITLE:      vk = VirtualKey::VK_SUBTITLE; break;
+             case KEY_MENU:          [[fallthrough]];
+-            case KEY_POWER:         QApplication::quit(); break;
++            case KEY_POWER:
++                BrowserWindow *browser = qobject_cast<BrowserWindow *>(parent());
++                browser->close();
++                break;
+             }
+             if (vk != VirtualKey::VK_UNDEFINED) emit activate(vk);
+         }
+@@ -123,7 +127,7 @@
+         if (volume++ > 63)
+             volume = 63;
+         status.mixer_state.volume_left =
+-	    status.mixer_state.volume_right = volume;
++        status.mixer_state.volume_right = volume;
+         ioctl(fd, AUDIO_SET_MIXER, &status.mixer_state);
+         m_muteToggle = false;
+         ioctl(fd, AUDIO_SET_MUTE, m_muteToggle);
+@@ -141,7 +145,7 @@
+         if (--volume < 0)
+             volume = 0;
+         status.mixer_state.volume_left =
+-	    status.mixer_state.volume_right = volume;
++        status.mixer_state.volume_right = volume;
+         ioctl(fd, AUDIO_SET_MIXER, &status.mixer_state);
+         m_muteToggle = false;
+         ioctl(fd, AUDIO_SET_MUTE, m_muteToggle);
+@@ -149,53 +153,6 @@
+     }
+ }
+ 
+-#endif
+-
+-WindowEventFilter::WindowEventFilter(QObject *parent)
+-    : QObject(parent)
+-{
+-}
+-
+-bool WindowEventFilter::eventFilter(QObject *obj, QEvent *event)
+-{
+-    if (event->type() == QEvent::KeyPress) {
+-        QKeyEvent *keyEvent = static_cast<QKeyEvent *>(event);
+-        int vk = VirtualKey::VK_UNDEFINED;
+-        switch (keyEvent->key()) {
+-        case Qt::Key_R:             vk = VirtualKey::VK_RED; break;
+-        case Qt::Key_G:             vk = VirtualKey::VK_GREEN; break;
+-        case Qt::Key_Y:             vk = VirtualKey::VK_YELLOW; break;
+-        case Qt::Key_B:             vk = VirtualKey::VK_BLUE; break;
+-        case Qt::Key_Left:          vk = VirtualKey::VK_LEFT; break;
+-        case Qt::Key_Up:            vk = VirtualKey::VK_UP; break;
+-        case Qt::Key_Right:         vk = VirtualKey::VK_RIGHT; break;
+-        case Qt::Key_Down:          vk = VirtualKey::VK_DOWN; break;
+-        case Qt::Key_Return:        vk = VirtualKey::VK_ENTER; break;
+-        case Qt::Key_Backspace:     vk = VirtualKey::VK_BACK; break;
+-        case Qt::Key_0:             vk = VirtualKey::VK_0; break;
+-        case Qt::Key_1:             vk = VirtualKey::VK_1; break;
+-        case Qt::Key_2:             vk = VirtualKey::VK_2; break;
+-        case Qt::Key_3:             vk = VirtualKey::VK_3; break;
+-        case Qt::Key_4:             vk = VirtualKey::VK_4; break;
+-        case Qt::Key_5:             vk = VirtualKey::VK_5; break;
+-        case Qt::Key_6:             vk = VirtualKey::VK_6; break;
+-        case Qt::Key_7:             vk = VirtualKey::VK_7; break;
+-        case Qt::Key_8:             vk = VirtualKey::VK_8; break;
+-        case Qt::Key_9:             vk = VirtualKey::VK_9; break;
+-        case Qt::Key_K:             vk = VirtualKey::VK_PAUSE; break;
+-        case Qt::Key_J:             vk = VirtualKey::VK_PLAY; break;
+-        case Qt::Key_L:             vk = VirtualKey::VK_STOP; break;
+-        case Qt::Key_P:             vk = VirtualKey::VK_FAST_FWD; break;
+-        case Qt::Key_N:             vk = VirtualKey::VK_REWIND; break;
+-        case Qt::Key_Q:             QApplication::quit(); break;
+-        }
+-        if (vk != VirtualKey::VK_UNDEFINED) emit activate(vk);
+-        return true;
+-    }
+-
+-    return QObject::eventFilter(obj, event);
+-}
+-
+ CommandClient::CommandClient(const QString &sockFile)
+     : m_socket(new QLocalSocket(this))
+ {
+@@ -219,14 +176,17 @@
+                  >> dataSize;
+ 
+         if (magic != 987654321)
++        {
++            qDebug() << "command" << command;
+             continue;
++        }
+ 
+         char buf[dataSize + 1];
+         if (dataSize)
+             m_socket->read(buf, dataSize);
+         buf[dataSize] = 0;
+ 
+-        qDebug() << "command" << command;
++        qDebug() << "readCommand" << command;
+     }
+ }
+ 
+@@ -239,6 +199,7 @@
+     outStream << (qint32)987654321
+               << (qint32)command
+               << (qint32)0;
++    qDebug() << "writeCommand" << command;
+     return m_socket->waitForConnected(1000);
+ }
+ 
+@@ -252,5 +213,7 @@
+               << (qint32)command
+               << (qint32)data.size();
+     m_socket->write(data.toStdString().c_str(), data.size());
++    qDebug() << "writeCommand" << command;
+     return m_socket->waitForConnected(1000);
+ }
++#endif
+diff -ruN a/browsercontrol.h b/browsercontrol.h
+--- a/browsercontrol.h	2021-08-10 02:42:27.000000000 +0200
++++ b/browsercontrol.h	2026-12-27 15:47:23.300945804 +0100
+@@ -17,6 +17,7 @@
+     quint16 code;
+     qint32 value;
+ };
++
+ #define KEY_1			2
+ #define KEY_2			3
+ #define KEY_3			4
+@@ -76,22 +77,6 @@
+     bool m_muteToggle;
+ };
+ 
+-#endif
+-
+-class WindowEventFilter : public QObject
+-{
+-    Q_OBJECT
+-
+-public:
+-    WindowEventFilter(QObject *parent = Q_NULLPTR);
+-
+-Q_SIGNALS:
+-    void activate(const int &keyCode);
+-
+-protected:
+-    bool eventFilter(QObject *obj, QEvent *event);
+-};
+-
+ class CommandClient : public QObject
+ {
+     Q_OBJECT
+@@ -112,5 +97,6 @@
+ private:
+     QLocalSocket *m_socket;
+ };
++#endif
+ 
+ #endif // BROWSERCONTROL_H
+diff -ruN a/browserwindow.cpp b/browserwindow.cpp
+--- a/browserwindow.cpp	2021-08-10 02:42:27.000000000 +0200
++++ b/browserwindow.cpp	2026-12-27 15:47:23.402369361 +0100
+@@ -1,22 +1,192 @@
+ #include "browsercontrol.h"
+ #include "browserwindow.h"
++#include "virtualkey.h"
+ #include "webpage.h"
+ #include "webview.h"
+ #include <QWebEngineProfile>
++#include <QKeyEvent>
++#include <QFile>
+ 
+-BrowserWindow::BrowserWindow(QWidget *parent, Qt::WindowFlags flags)
+-    : QMainWindow(parent, flags)
+-    , m_commandClient(new CommandClient)
++QString getLocale()
++{
++    if (!qgetenv("LANG").isEmpty())
++    {
++        QByteArray needl = qgetenv("LANG").left(2);
++        int pos = langCodes.indexOf(needl);
++        return QString(langCodes.mid(pos+2, 3));
++    }
++    return QString("ENG");
++}
++
++#if 0
++UrlRequestInterceptor::UrlRequestInterceptor(QObject *parent)
++    : QWebEngineUrlRequestInterceptor(parent)
++{}
++
++void UrlRequestInterceptor::interceptRequest(QWebEngineUrlRequestInfo &info)
++{
++    static const QString CONTENT_HEADER = "Accept";
++    static const QString TYPE_VALUE = "application/vnd.hbbtv.xhtml+xml; charset=UTF-8";
++    info.setHttpHeader(CONTENT_HEADER.toLocal8Bit(), TYPE_VALUE.toLocal8Bit());
++    qDebug() << "info.resourceType " << info.resourceType();
++    qDebug() << "info.initiator " << info.initiator();
++    qDebug() << "info.initiator " << info.initiator();
++}
++
++static UrlRequestInterceptor *urlRequestInterceptor()
++{
++    static UrlRequestInterceptor *interceptor = nullptr;
++    if (!interceptor)
++        interceptor = new UrlRequestInterceptor();
++    return interceptor;
++}
++#endif
++
++BrowserWindow::BrowserWindow(enum BrowserMode mode)
++    //: QMainWindow(parent, flags)
++    : QMainWindow(nullptr, Qt::Widget)
++    , m_mode(mode)
++    , m_onid(-1)
++    , m_tsid(-1)
++    , m_sid(-1)
++    , m_htmlDebug(false)
++    , m_scriptDebug(false)
++    , m_basePath("")
++    , m_javaScript("")
++    , m_localeHbbTv(getLocale())
+     , m_webView(new WebView(this))
++    , m_webPage(new WebPage(QWebEngineProfile::defaultProfile(), m_webView))
++#if defined(EMBEDDED_BUILD)
++    , m_commandClient(new CommandClient)
++#endif
+ {
+-    WebPage *page = new WebPage(QWebEngineProfile::defaultProfile(), m_webView);
+-    m_webView->setPage(page);
++    setAttribute(Qt::WA_DeleteOnClose, true);
++    qDebug() << "BrowserWindow::BrowserWindow";
++
++#if 0
++    QWebEngineProfile *viewProfile = m_webPage->profile();
++    viewProfile->setUrlRequestInterceptor(urlRequestInterceptor());
++#endif
++    m_webView->setPage(m_webPage);
+     m_webView->show();
++#if defined(EMBEDDED_BUILD)
++    connect(m_webView, &WebView::broadcastPlay, this, &BrowserWindow::broadcastPlay);
++    connect(m_webView, &WebView::broadcastStop, this, &BrowserWindow::broadcastStop);
++#endif
++    connect(m_webPage, SIGNAL(loadFinished(bool)), this, SLOT(pageloadFinished(bool)));
++    connect(m_webPage->profile(), SIGNAL(downloadRequested(QWebEngineDownloadItem*)), this, SLOT(downloadRequested(QWebEngineDownloadItem*)));
++
++
++    qApp->installEventFilter(this);
++    if(m_mode == HbbTv)
++        QObject::connect(this, &BrowserWindow::activate, m_webView, &WebView::sendKeyEvent);
+ 
+     setCentralWidget(m_webView);
++}
+ 
+-    connect(m_webView, &WebView::broadcastPlay, this, &BrowserWindow::broadcastPlay);
+-    connect(m_webView, &WebView::broadcastStop, this, &BrowserWindow::broadcastStop);
++BrowserWindow::~BrowserWindow()
++{
++    qApp->removeEventFilter(this);
++    //delete m_pVlcCtrl;
++}
++
++#if 0
++void BrowserWindow::windowCloseRequested()
++{
++    qApp->exit(0);
++}
++#endif
++
++void BrowserWindow::setUrl(const QUrl &url)
++{
++    qDebug() << "BrowserWindow::setUrl" << url.toString();
++
++    switch(m_mode)
++    {
++        case BrowserWindow::HbbTv:
++        m_webView->injectHbbTVScript(m_javaScript);
++        m_webView->injectXmlHttpRequestScript();
++        if (m_onid != -1 && m_tsid != -1 && m_sid != -1)
++            m_webView->setCurrentChannel(m_onid, m_tsid, m_sid);
++        m_webView->setLanguage(m_localeHbbTv);
++        m_webView->setScriptDebug(m_scriptDebug);
++        m_webView->setUrl(url);
++        break;
++        case BrowserWindow::Web:
++        m_webView->setUrl(url);
++        break;
++        case BrowserWindow::YouTube:
++        m_webView->setUrl(QUrl("https://www.youtube.com/tv#/"));
++        break;
++        default:
++        qDebug() << "Unknown BrowserWindow mode - exit!";
++        this->close();
++    }
++}
++
++void BrowserWindow::setCurrentChannel(const int &onid, const int &tsid, const int &sid)
++{
++    m_onid = onid;
++    m_tsid = tsid;
++    m_sid = sid;
++}
++
++void BrowserWindow::downloadFinished() {
++    qDebug() << "BrowserWindow::downloadFinished";
++
++    QFile inputFile(HTML_TMP_PATH);
++    if (inputFile.open(QIODevice::ReadOnly))
++    {
++        const QString before = "vnd.hbbtv.xhtml+xml";
++        const QString after = "xhtml+xml";
++
++        QTextStream in(&inputFile);
++        QString html;
++
++        html = inputFile.readAll();
++#if defined(DEBUG_EXTRA_HTML)
++        if (m_htmlDebug)
++            qDebug() << "BrowserWindow::downloadFinished:" << html;
++#endif
++        inputFile.close();
++        inputFile.setPermissions(QFile::ReadOther | QFile::WriteOther);
++        inputFile.remove();
++
++        html.replace("vnd.hbbtv.xhtml+xml", after);
++        html.replace("ce-html+xml", after);
++        html.replace("x-ce-html+xml", after);
++        html.replace("vnd.ohtv", after);
++
++        html.replace("atsc-http-attributes", "application/xhtml+xml");
++        html.replace("text/X-arib-bml", "application/xhtml+xml");
++        // TODO: remove security police
++
++        //QString src = QStringLiteral("qrc:/hbbtv_polyfill.js");
++        //m_webView->injectHbbTVScript(src);
++        //m_webView->injectXmlHttpRequestScript();
++        //if (m_onid != -1 && m_tsid != -1 && m_sid != -1)
++        //    m_webView->setCurrentChannel(m_onid, m_tsid, m_sid);
++        //m_webView->setLanguage(m_localeHbbTv);
++        m_webPage->setContent(html.toUtf8(), "application/xhtml+xml", m_basePath);
++    }
++}
++
++void BrowserWindow::downloadRequested(QWebEngineDownloadItem* download) {
++
++    if (download->savePageFormat() == QWebEngineDownloadItem::UnknownSaveFormat && download->downloadFileName().endsWith("html"))
++    {
++        //connect(download, SIGNAL(isFinishedChanged()), this, SLOT(downloadFinished()));
++        connect(download, SIGNAL(finished()), this, SLOT(downloadFinished()));
++
++        int pos = download->url().toString().lastIndexOf(QChar('/')) +1;
++        m_basePath = download->url().toString().left(pos);
++
++        qDebug() << "m_basePath:" << m_basePath;
++
++        download->setDownloadDirectory(HTML_TMP_DIR);
++        download->setDownloadFileName(HTML_TMP_FILE);
++        download->accept();
++    }
+ }
+ 
+ WebView *BrowserWindow::webView()
+@@ -24,6 +194,7 @@
+     return m_webView;
+ }
+ 
++#if defined(EMBEDDED_BUILD)
+ void BrowserWindow::broadcastPlay()
+ {
+     m_commandClient->writeCommand(CommandClient::CommandBroadcastPlay);
+@@ -33,3 +204,169 @@
+ {
+     m_commandClient->writeCommand(CommandClient::CommandBroadcastStop);
+ }
++#endif
++
++void BrowserWindow::setHtmlDebugging(const bool &val)
++{
++    m_htmlDebug = val;
++}
++
++void BrowserWindow::setScriptDebug(const bool &val)
++{
++    m_scriptDebug = val;
++}
++
++void BrowserWindow::setJavaScript(const QString &s)
++{
++    m_javaScript = s;
++}
++
++bool BrowserWindow::eventFilter(QObject *obj, QEvent *event)
++{
++    if(event->type() == QEvent::KeyPress)
++    {
++        QKeyEvent *keyEvent = static_cast<QKeyEvent *>(event);
++        qDebug() << "BrowserWindow::eventFilter::KeyPress:" << keyEvent->key();
++        if ((keyEvent->key() == Qt::Key_Q) ||
++        (keyEvent->key() == Qt::Key_F2) ||
++        (keyEvent->key() == Qt::Key_PowerDown) ||
++        (keyEvent->key() == Qt::Key_Q && keyEvent->modifiers() == Qt::ControlModifier) ||
++        (keyEvent->key() == Qt::Key_C && keyEvent->modifiers() == Qt::ControlModifier))
++        {
++            this->close();
++        }
++
++        if(m_mode != HbbTv)
++        {
++            //return true;
++            return QObject::eventFilter(obj, event);
++        }
++
++        if(keyEvent->key() == Qt::Key_F3)
++        {
++            return true;
++        }
++        if(keyEvent->key() == Qt::Key_F4)
++        {
++            return true;
++        }
++        if(keyEvent->key() == Qt::Key_F5)
++        {
++            return true;
++        }
++
++        //qDebug() << "BrowserWindow::eventFilter: HbbTv";
++
++        int vk = VirtualKey::VK_UNDEFINED;
++
++        switch (keyEvent->key())
++        {
++            case Qt::Key_R:
++            vk = VirtualKey::VK_RED;
++            break;
++            case Qt::Key_G:
++            vk = VirtualKey::VK_GREEN;
++            break;
++            case Qt::Key_Y:
++            vk = VirtualKey::VK_YELLOW;
++            break;
++            case Qt::Key_B:
++            vk = VirtualKey::VK_BLUE;
++            break;
++            case Qt::Key_Left:
++            vk = VirtualKey::VK_LEFT;
++            break;
++            case Qt::Key_Up:
++            vk = VirtualKey::VK_UP;
++            break;
++            case Qt::Key_Right:
++            vk = VirtualKey::VK_RIGHT;
++            break;
++            case Qt::Key_Down:
++            vk = VirtualKey::VK_DOWN;
++            break;
++            case Qt::Key_Return:
++            vk = VirtualKey::VK_ENTER;
++            break;
++            case Qt::Key_Backspace:
++            vk = VirtualKey::VK_BACK;
++            break;
++            case Qt::Key_0:
++            vk = VirtualKey::VK_0;
++            break;
++            case Qt::Key_1:
++            vk = VirtualKey::VK_1;
++            break;
++            case Qt::Key_2:
++            vk = VirtualKey::VK_2;
++            break;
++            case Qt::Key_3:
++            vk = VirtualKey::VK_3;
++            break;
++            case Qt::Key_4:
++            vk = VirtualKey::VK_4;
++            break;
++            case Qt::Key_5:
++            vk = VirtualKey::VK_5;
++            break;
++            case Qt::Key_6:
++            vk = VirtualKey::VK_6;
++            break;
++            case Qt::Key_7:
++            vk = VirtualKey::VK_7;
++            break;
++            case Qt::Key_8:
++            vk = VirtualKey::VK_8;
++            break;
++            case Qt::Key_9:
++            vk = VirtualKey::VK_9;
++            break;
++            case Qt::Key_U:
++            vk = VirtualKey::VK_PAUSE;
++            break;
++            case Qt::Key_P:
++            vk = VirtualKey::VK_PLAY;
++            break;
++            case Qt::Key_S:
++            vk = VirtualKey::VK_STOP;
++            break;
++            case Qt::Key_F:
++            vk = VirtualKey::VK_FAST_FWD;
++            break;
++            case Qt::Key_D:
++            vk = VirtualKey::VK_REWIND;
++            break;
++        }
++#if 0
++        if (vk != VirtualKey::VK_BACK)
++        {
++            emit activate(vk);
++            return false;
++        }
++#endif
++        if (vk != VirtualKey::VK_UNDEFINED)
++        {
++            emit activate(vk);
++            return true;
++        }
++    }
++    return false;
++}
++
++void BrowserWindow::pageloadFinished(bool s)
++{
++    Q_UNUSED(s);
++
++    if(m_htmlDebug)
++    {
++        m_webPage->toHtml([this](const QString &result)
++        {
++            qDebug() << "html:";
++            qDebug() << result;
++        });
++    }
++}
++
++void BrowserWindow::loadFile()
++{
++}
+diff -ruN a/browserwindow.h b/browserwindow.h
+--- a/browserwindow.h	2021-08-10 02:42:27.000000000 +0200
++++ b/browserwindow.h	2026-12-27 15:47:23.401288802 +0100
+@@ -1,26 +1,79 @@
+ #ifndef BROWSERWINDOW_H
+ #define BROWSERWINDOW_H
+ 
++#define HTML_TMP_PATH "/tmp/index.tmp"
++#define HTML_TMP_FILE "index.tmp"
++#define HTML_TMP_DIR "/tmp/"
++
++
+ #include <QMainWindow>
++#include "webpage.h"
++#include <QWebEngineUrlRequestInterceptor>
++
++const QByteArray langCodes="abABKaaAARafAFRakAKAsqSQIamAMHarARAanARGhyHYEasASMavAVAaeAVEayAYMazAZEbmBAMbaBAKeuEUSbeBELbnBENbiBISbsBOSbrBREbgBULmyMYAchCHAceCHEzhZHOcvCHVkwCORcoCOScrCREhrHRVcsCESdaDANdzDZOenENGeoEPOetESTeeEWEfoFAOfjFIJfiFINfrFRAffFULglGLGlgLUGkaKATdeDEUgnGRNguGUJhaHAUheHEBhzHERhiHINhuHUNisISLioIDOigIBOidINDiuIKUikIPKgaGLEitITAjaJPNjvJAVknKANkrKAUksKASkkKAZrwKINkvKOMkgKONkoKORkuKURloLAOlaLATlvLAVlnLINltLITluLUBmkMKDmgMLGmsMSAmlMALmtMLTgvGLVmiMRImrMARmhMAHmnMONnaNAUngNDOneNEPnoNORocOCIojOJIorORIomORMpiPLIfaFASplPOLptPORquQUErmROHrnRUNruRUSsmSMOsgSAGsaSANscSRDsrSRPsnSNAsdSNDskSLKslSLVsoSOMsuSUNswSWAssSSWsvSWEtlTGLtyTAHtgTGKtaTAMttTATteTELthTHAboBODtiTIRtsTSOtnTSNtrTURtkTUKtwTWIukUKRurURDuzUZBveVENviVIEvoVOLwaWLNcyCYMwoWOLxhXHOyiYIDyoYORzuZUL";
+ 
+ class CommandClient;
+ class WebView;
+ 
++#if 0
++class UrlRequestInterceptor : public QWebEngineUrlRequestInterceptor
++{
++public:
++    explicit UrlRequestInterceptor(QObject *parent = nullptr);
++    void interceptRequest(QWebEngineUrlRequestInfo &info) override;
++};
++#endif
++
+ class BrowserWindow : public QMainWindow
+ {
+     Q_OBJECT
+ 
+ public:
+-    BrowserWindow(QWidget *parent = Q_NULLPTR, Qt::WindowFlags flags = Qt::Widget);
++    enum BrowserMode {
++        HbbTv,
++        Web,
++        YouTube
++    };
++
++    BrowserWindow(enum BrowserMode mode=HbbTv);
++    virtual ~BrowserWindow();
+     WebView *webView();
++    void setUrl(const QUrl &url);
++    void setJavaScript(const QString &s);
++    void setHtmlDebugging(const bool &val);
++    void setScriptDebug(const bool &val);
++    void setCurrentChannel(const int &onid, const int &tsid, const int &sid);
++    bool eventFilter(QObject *obj, QEvent *event);
++Q_SIGNALS:
++    void activate(const int &keyCode);
++
+ 
+ protected Q_SLOTS:
++    void downloadFinished();
++    void downloadRequested(QWebEngineDownloadItem* download);
++    void pageloadFinished(bool s);
++#if defined(EMBEDDED_BUILD)
+     void broadcastPlay();
+     void broadcastStop();
++#endif
+ 
+ private:
+-    CommandClient *m_commandClient;
++    enum BrowserMode m_mode;
++    int m_onid;
++    int m_tsid;
++    int m_sid;
++    bool m_htmlDebug;
++    bool m_scriptDebug;
++    QString m_basePath;
++    QString m_javaScript;
++    QString m_localeHbbTv;
+     WebView *m_webView;
++    WebPage *m_webPage;
++#if defined(EMBEDDED_BUILD)
++    CommandClient *m_commandClient;
++#endif
++private slots:
++    void loadFile();
+ };
+ 
+ #endif // BROWSERWINDOW_H
+diff -ruN a/.clang-format b/.clang-format
+--- a/.clang-format	2021-08-10 02:42:27.000000000 +0200
++++ b/.clang-format	1970-01-01 01:00:00.000000000 +0100
+@@ -1,117 +0,0 @@
+-# .clang-format for Qt Creator
+-#
+-# This is for clang-format >= 5.0.
+-#
+-# The configuration below follows the Qt Creator Coding Rules [1] as closely as
+-# possible. For documentation of the options, see [2].
+-#
+-# Use ../../tests/manual/clang-format-for-qtc/test.cpp for documenting problems
+-# or testing changes.
+-#
+-# In case you update this configuration please also update the qtcStyle() in src\plugins\clangformat\clangformatutils.cpp
+-#
+-# [1] https://doc-snapshots.qt.io/qtcreator-extending/coding-style.html
+-# [2] https://clang.llvm.org/docs/ClangFormatStyleOptions.html
+-#
+----
+-Language:        Cpp
+-AccessModifierOffset: -4
+-AlignAfterOpenBracket: Align
+-AlignConsecutiveAssignments: false
+-AlignConsecutiveDeclarations: false
+-AlignEscapedNewlines: DontAlign
+-AlignOperands:   true
+-AlignTrailingComments: true
+-AllowAllParametersOfDeclarationOnNextLine: true
+-AllowShortBlocksOnASingleLine: false
+-AllowShortCaseLabelsOnASingleLine: false
+-AllowShortFunctionsOnASingleLine: Inline
+-AllowShortIfStatementsOnASingleLine: false
+-AllowShortLoopsOnASingleLine: false
+-AlwaysBreakAfterReturnType: None
+-AlwaysBreakBeforeMultilineStrings: false
+-AlwaysBreakTemplateDeclarations: true
+-BinPackArguments: false
+-BinPackParameters: false
+-BraceWrapping:
+-  AfterClass:      true
+-  AfterControlStatement: false
+-  AfterEnum:       false
+-  AfterFunction:   true
+-  AfterNamespace:  false
+-  AfterObjCDeclaration: false
+-  AfterStruct:     true
+-  AfterUnion:      false
+-  BeforeCatch:     false
+-  BeforeElse:      false
+-  IndentBraces:    false
+-  SplitEmptyFunction: false
+-  SplitEmptyRecord: false
+-  SplitEmptyNamespace: false
+-BreakBeforeBinaryOperators: All
+-BreakBeforeBraces: Custom
+-BreakBeforeInheritanceComma: false
+-BreakBeforeTernaryOperators: true
+-BreakConstructorInitializersBeforeComma: false
+-BreakConstructorInitializers: BeforeComma
+-BreakAfterJavaFieldAnnotations: false
+-BreakStringLiterals: true
+-ColumnLimit:    100
+-CommentPragmas:  '^ IWYU pragma:'
+-CompactNamespaces: false
+-ConstructorInitializerAllOnOneLineOrOnePerLine: false
+-ConstructorInitializerIndentWidth: 4
+-ContinuationIndentWidth: 4
+-Cpp11BracedListStyle: true
+-DerivePointerAlignment: false
+-DisableFormat:   false
+-ExperimentalAutoDetectBinPacking: false
+-FixNamespaceComments: true
+-ForEachMacros:
+-  - forever # avoids { wrapped to next line
+-  - foreach
+-  - Q_FOREACH
+-  - BOOST_FOREACH
+-IncludeCategories:
+-  - Regex:           '^<Q.*'
+-    Priority:        200
+-IncludeIsMainRegex: '(Test)?$'
+-IndentCaseLabels: false
+-IndentWidth:     4
+-IndentWrappedFunctionNames: false
+-JavaScriptQuotes: Leave
+-JavaScriptWrapImports: true
+-KeepEmptyLinesAtTheStartOfBlocks: false
+-# Do not add QT_BEGIN_NAMESPACE/QT_END_NAMESPACE as this will indent lines in between.
+-MacroBlockBegin: ""
+-MacroBlockEnd:   ""
+-MaxEmptyLinesToKeep: 1
+-NamespaceIndentation: None
+-ObjCBlockIndentWidth: 4
+-ObjCSpaceAfterProperty: false
+-ObjCSpaceBeforeProtocolList: true
+-PenaltyBreakAssignment: 150
+-PenaltyBreakBeforeFirstCallParameter: 300
+-PenaltyBreakComment: 500
+-PenaltyBreakFirstLessLess: 400
+-PenaltyBreakString: 600
+-PenaltyExcessCharacter: 50
+-PenaltyReturnTypeOnItsOwnLine: 300
+-PointerAlignment: Right
+-ReflowComments:  false
+-SortIncludes:    true
+-SortUsingDeclarations: true
+-SpaceAfterCStyleCast: true
+-SpaceAfterTemplateKeyword: false
+-SpaceBeforeAssignmentOperators: true
+-SpaceBeforeParens: ControlStatements
+-SpaceInEmptyParentheses: false
+-SpacesBeforeTrailingComments: 1
+-SpacesInAngles:  false
+-SpacesInContainerLiterals: false
+-SpacesInCStyleCastParentheses: false
+-SpacesInParentheses: false
+-SpacesInSquareBrackets: false
+-Standard:        Cpp11
+-TabWidth:        4
+-UseTab:          Never
+diff -ruN a/.github/workflows/c-cpp.yml b/.github/workflows/c-cpp.yml
+--- a/.github/workflows/c-cpp.yml	2021-08-10 02:42:27.000000000 +0200
++++ b/.github/workflows/c-cpp.yml	1970-01-01 01:00:00.000000000 +0100
+@@ -1,27 +0,0 @@
+-name: C/C++ CI
+-
+-on:
+-  push:
+-    branches: [ master ]
+-  pull_request:
+-    branches: [ master ]
+-
+-jobs:
+-  build:
+-
+-    runs-on: ubuntu-latest
+-    strategy:
+-      matrix:
+-        qt_ver: [5.15.2, 5.14.2, 5.13.2]
+-
+-    steps:
+-    - name: Install Qt
+-      uses: jurplel/install-qt-action@v2
+-      with:
+-        version: ${{ matrix.qt_ver }}
+-        modules: 'qtwebengine'
+-    - uses: actions/checkout@v2
+-    - name: make
+-      run: |
+-        qmake CONFIG+=cross_compile
+-        make
+diff -ruN a/.gitignore b/.gitignore
+--- a/.gitignore	2021-08-10 02:42:27.000000000 +0200
++++ b/.gitignore	1970-01-01 01:00:00.000000000 +0100
+@@ -1,24 +0,0 @@
+-.qmake.cache
+-.qmake.stash
+-openhbbtvbrowser
+-openhbbtvbrowser.app
+-
+-*.o
+-Makefile*
+-*.pro.user*
+-*.moc
+-moc_*.cpp
+-moc_*.h
+-qrc_*.cpp
+-*.orig
+-*.rej
+-*.pak
+-.uic
+-.rcc
+-*.pyc
+-.pch
+-.obj
+-
+-# Compiled QML/JS code
+-*.qmlc
+-*.jsc
+diff -ruN a/main.cpp b/main.cpp
+--- a/main.cpp	2021-08-10 02:42:27.000000000 +0200
++++ b/main.cpp	2026-12-27 15:47:23.400771270 +0100
+@@ -1,13 +1,17 @@
+-#include "browsercontrol.h"
+-#include "browserwindow.h"
+-#include "webview.h"
+ #include <QApplication>
+ #include <QCommandLineParser>
+ #include <QDir>
+-#include <QLockFile>
+ #include <QUrl>
++#include <QSysInfo>
++#include <QLockFile>
++#include <QtWebEngine>
+ #include <QWebEngineSettings>
+ #include <QWebEngineProfile>
++#include <QLoggingCategory>
++
++#include "browsercontrol.h"
++#include "browserwindow.h"
++#include "webview.h"
+ 
+ #if defined(EMBEDDED_BUILD)
+ #include <sys/stat.h>
+@@ -36,52 +40,140 @@
+ }
+ #endif
+ 
+-QUrl commandLineUrlArgument()
++int hexStringtoInt(const QString &QHexSting)
++{
++    QString sValue = "0x283D";
++    bool bStatus = false;
++    uint nHex = QHexSting.toUInt(&bStatus,16);
++    //Result: nHex == 255, bStatus == true
++    //qInfo() << "hexStringtoInt:" << nHex << bStatus;
++    if (bStatus)
++        return (int) nHex;
++    return -1;
++}
++
++const QUrl commandLineUrlArgument(const QUrl &purl)
+ {
+     const QStringList args = QCoreApplication::arguments();
+     for (const QString &arg : args.mid(1)) {
+-        if (!arg.startsWith(QLatin1Char('-')))
++        if (!arg.startsWith(QLatin1Char('-')) && arg.startsWith(QString("http")))
+             return QUrl::fromUserInput(arg);
+     }
+-    return QUrl();
++    return purl;
+ }
+ 
+-int main(int argc, char *argv[])
++const QString getQtWebEngineVersion()
++{
++    QString version = "QtWebEngine/";
++    version += QT_VERSION_STR;
++    version += " Chrome/";
++
++    QString user_agent = QWebEngineProfile::defaultProfile()->httpUserAgent();
++    for(const QString & text : user_agent.split(" "))
++    {
++        if(text.startsWith(QStringLiteral("Chrome/")))
++        {
++            version += text.mid(QStringLiteral("Chrome/").length());
++        }
++    }
++    return version;
++}
++
++const QString makeUserAgent()
++{
++    QString userAgent = "HbbTV/1.2.1 (+PVR+DL; Linux; SmartTV2024:";
++    userAgent += QSysInfo::buildCpuArchitecture();
++    userAgent += "; 1.0; 1.0;) Tizen/7.0 (+TVPLUS) ";
++    userAgent += getQtWebEngineVersion();
++
++    return userAgent;
++}
++
++void setupApplication()
+ {
+ #if defined(EMBEDDED_BUILD)
+     if (mkdir_mount_devshm())
+-        return 1;
++        return;
+ 
+-    if (qgetenv("QT_QPA_FONTDIR").isNull())
+-        qputenv("QT_QPA_FONTDIR", "/usr/share/fonts");
+     if (qgetenv("QT_QPA_PLATFORM").isNull())
+         qputenv("QT_QPA_PLATFORM", "eglfs");
++    if (qgetenv("QT_QPA_EGLFS_INTEGRATION").isNull())
++        qputenv("QT_QPA_EGLFS_INTEGRATION", "eglfs_mali");
++
++    if (qgetenv("QT_QPA_EGLFS_SWAPINTERVAL").isNull())
++        qputenv("QT_QPA_EGLFS_SWAPINTERVAL", "0");
++
+     if (qgetenv("QT_QPA_EGLFS_HIDECURSOR").isNull())
+         qputenv("QT_QPA_EGLFS_HIDECURSOR", "1");
++
++    if (qgetenv("QT_QPA_EGLFS_PHYSICAL_WIDTH").isNull())
++        qputenv("QT_QPA_EGLFS_PHYSICAL_WIDTH", "400");
++
++    if (qgetenv("QT_QPA_EGLFS_PHYSICAL_HEIGHT").isNull())
++        qputenv("QT_QPA_EGLFS_PHYSICAL_HEIGHT", "225");
++
++    if (qgetenv("QT_QPA_FONTDIR").isNull())
++        qputenv("QT_QPA_FONTDIR", "/usr/share/fonts");
+ #endif
++    QCoreApplication::setOrganizationName(QLatin1String("Gemini"));
++    QApplication::setApplicationName("Open HbbTvbrowser");
+ 
+-    QCoreApplication::setOrganizationName(QLatin1String("Qt"));
+-    QCoreApplication::setApplicationName("openhbbtvbrowser");
+-    QCoreApplication::setApplicationVersion(QLatin1String("0.1"));
+     QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+     QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
++    QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
++    QLoggingCategory::setFilterRules("qt.webenginecontext.debug=true");
++}
++
++void setApplicationVersion()
++{
++    QString versionStr = "\b/1.0 ";
++            versionStr += getQtWebEngineVersion();;
++    QCoreApplication::setApplicationVersion(versionStr);
++}
++
++void setupWebEngine(const QString &userAgent)
++{
++    QWebEngineProfile::defaultProfile()->setHttpUserAgent(userAgent);
++    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::LocalContentCanAccessRemoteUrls, true);
++    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::AllowRunningInsecureContent, true);
++    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::FocusOnNavigationEnabled, true);
++    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::FullScreenSupportEnabled, true);
++    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::LocalContentCanAccessRemoteUrls, true);
++    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::ShowScrollBars, false);
++    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::SpatialNavigationEnabled, true);
++#if (QT_VERSION >= QT_VERSION_CHECK(5, 11, 0))
++    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::PlaybackRequiresUserGesture, false);
++#endif
++#if (QT_VERSION >= QT_VERSION_CHECK(5, 12, 0))
++    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::DnsPrefetchEnabled, true);
++#endif
++}
++
++int main(int argc, char *argv[])
++{
++    setupApplication();
++    QtWebEngine::initialize();
+ 
+     QByteArrayList args = QByteArrayList()
+-            << QByteArrayLiteral("--disable-web-security")
+-            << QByteArrayLiteral("--no-sandbox")
+-            << QByteArrayLiteral("--log-level=0");
++        << QByteArrayLiteral("--disable-web-security")
++        << QByteArrayLiteral("--no-sandbox")
++        << QByteArrayLiteral("--log-level=0")
++        << QByteArrayLiteral("--webEngineArgs")
++        << QByteArrayLiteral("--remote-debugging-port=7777");
+     const int count = args.size() + argc;
+     QVector<char *> qargv(count);
+ 
+     qargv[0] = argv[0];
+     for (int i = 0; i < args.size(); ++i)
+         qargv[i + 1] = args[i].data();
++
+     for (int i = args.size() + 1; i < count; ++i)
+         qargv[i] = argv[i - args.size()];
+ 
+     int qAppArgCount = qargv.size();
+ 
+     QApplication app(qAppArgCount, qargv.data());
++    setApplicationVersion();
+ 
+ #if defined(EMBEDDED_BUILD)
+     QLockFile lockFile(QDir::tempPath() + "/openhbbtvbrowser.lock");
+@@ -91,42 +183,84 @@
+     }
+ #endif
+ 
+-    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::LocalContentCanAccessRemoteUrls, true);
+-    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::SpatialNavigationEnabled, true);
+-    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::FullScreenSupportEnabled, true);
+-    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::FocusOnNavigationEnabled, true);
+-    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::AllowRunningInsecureContent, true);
+-    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::ShowScrollBars, false);
+-    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::PlaybackRequiresUserGesture, false);
+-    QWebEngineSettings::defaultSettings()->setAttribute(QWebEngineSettings::DnsPrefetchEnabled, true);
+-    QWebEngineProfile::defaultProfile()->setHttpUserAgent(
+-        QWebEngineProfile::defaultProfile()->httpUserAgent() + QStringLiteral(" HbbTV/1.4.1 SmartTV2015"));
++    QCommandLineParser parser;
++    QStringList pargs = QCoreApplication::arguments();
++    enum BrowserWindow::BrowserMode browserMode = BrowserWindow::HbbTv;
+ 
+-    QString src = QStringLiteral("qrc:/hbbtv_polyfill.js");
+-    int onid = -1;
+-    int tsid = -1;
+-    int sid = -1;
++    for (int i=0; i < args.size(); i++)
++        pargs.removeAt(1);
+ 
+-    QCommandLineParser parser;
+-    parser.addOption(QCommandLineOption("src", "Script Src", "src"));
+-    parser.addOption(QCommandLineOption("onid", "Original Network ID", "onid"));
+-    parser.addOption(QCommandLineOption("tsid", "Transport Stream ID", "tsid"));
+-    parser.addOption(QCommandLineOption("sid", "Service ID", "sid"));
+-    parser.addOption(QCommandLineOption("enable-script-debugging", "EnableScript Debugging", "enable-script-debugging"));
+-    parser.parse(QCoreApplication::arguments());
+-    if (parser.isSet("src"))
+-        src = parser.value("src");
+-    if (parser.isSet("onid"))
+-        onid = parser.value("onid").toInt();
+-    if (parser.isSet("tsid"))
+-        tsid = parser.value("tsid").toInt();
+-    if (parser.isSet("sid"))
+-        sid = parser.value("sid").toInt();
++    //parser.parse(pargs);
++    parser.setApplicationDescription("A Browser for HbbTv, YouTube TV and Web");
++    parser.addHelpOption();
++    parser.addVersionOption();
++    QCommandLineOption urlOption(QStringList() << "u" << "url",
++                                    "Sets URL to open", "URL", "https://youtube.com/tv#/");
++    parser.addOption(urlOption);
++    parser.addPositionalArgument("<url only>", "URL to open");
++    parser.addPositionalArgument("url", "URL to open");
++
++    QCommandLineOption userAgentOption(QStringList() << "a" << "user-agent",
++                                    "Sets User-Agent", "User-Agent", makeUserAgent());
++    parser.addOption(userAgentOption);
++    parser.addPositionalArgument("a", "User-Agent string");
++
++    QCommandLineOption javaScriptOption(QStringList() << "js" << "javaScript",
++                                    "Loads HbbTV JavaScript from file", "javaScript", "qrc:/hbbtv_polyfill.js");
++    parser.addOption(javaScriptOption);
++    parser.addPositionalArgument("js", "JavaScript file");
++
++    QCommandLineOption onIdOption(QStringList() << "onid" << "networkId",
++                                    "Sets Original Network id", "onid", "-1");
++    parser.addOption(onIdOption);
++    parser.addPositionalArgument("onid", "Original Network id (Hex)");
++
++    QCommandLineOption tsIdOption(QStringList() << "tsid" << "streamId",
++                                    "Sets Transport Stream id", "tsid", "-1");
++    parser.addOption(tsIdOption);
++    parser.addPositionalArgument("tsid", "Transport Stream id (Hex)");
++
++    QCommandLineOption sIdOption(QStringList() << "sid" << "serviceId",
++                                    "Sets Service id", "sid", "-1");
++    parser.addOption(sIdOption);
++    parser.addPositionalArgument("sid", "Service id (Hex)");
++    parser.addOption(QCommandLineOption("webbrowser", "Starting Webbrowser"));
++    parser.addOption(QCommandLineOption("youtube", "Starting Youtube TV"));
++    parser.addOption(QCommandLineOption("enable-script-debugging", "EnableScript Debugging"));
++    parser.addOption(QCommandLineOption("enable-html-debugging", "EnableHtml Debugging"));
++    parser.process(pargs);
++
++    bool runWebbrowser = parser.isSet("webbrowser");
++    bool runYoutube = parser.isSet("youtube");
+     bool scriptDebugging = parser.isSet("enable-script-debugging");
++    bool htmlDebugging = parser.isSet("enable-html-debugging");
++
++    QString url = parser.value(urlOption);
++    QString userAgent = parser.value(userAgentOption);
++    QString javaScript = parser.value(javaScriptOption);
+ 
+-    QUrl url = commandLineUrlArgument();
++    int onid = hexStringtoInt(parser.value(onIdOption));
++    int tsid = hexStringtoInt(parser.value(tsIdOption));
++    int sid = hexStringtoInt(parser.value(sIdOption));
++
++    //qDebug() << "parameter:" << javaScript << onid << tsid << sid << parser.value(onIdOption);
++
++    if(runYoutube)
++        browserMode = BrowserWindow::YouTube;
++
++    if(runWebbrowser)
++    {
++        browserMode = BrowserWindow::Web;
++        url = "https://www.google.com/";
++    }
++
++    qInfo() << "URL:" << url;
++    qInfo() << "User-Agent:" << userAgent;
++
++    setupWebEngine(userAgent);
++
++    auto window = new BrowserWindow(browserMode);
+ 
+-    auto window = new BrowserWindow();
+ #if defined(EMBEDDED_BUILD)
+     window->showFullScreen();
+     window->setWindowFlags(Qt::FramelessWindowHint);
+@@ -135,22 +269,18 @@
+ #else
+     window->resize(1280, 720);
+ #endif
+-    window->webView()->injectHbbTVScripts(src);
+-    window->webView()->injectXmlHttpRequestScripts();
+-    if (onid != -1 && tsid != -1 && sid != -1)
+-        window->webView()->setCurrentChannel(onid, tsid, sid);
+-    window->webView()->setLanguage(QStringLiteral("DEU")); // TODO:
+-    window->webView()->setScriptDebugging(scriptDebugging ? QStringLiteral("true") : QStringLiteral("false"));
+-    window->webView()->setUrl(url);
++
++    if (browserMode == BrowserWindow::HbbTv && onid != -1 && tsid != -1 && sid != -1)
++        window->setCurrentChannel(onid, tsid, sid);
++    window->setJavaScript(javaScript);
++    window->setScriptDebug(scriptDebugging);
++    window->setHtmlDebugging(htmlDebugging);
++    window->setUrl(commandLineUrlArgument(url));
+     window->show();
+ 
+ #if defined(EMBEDDED_BUILD)
+-    auto remote = new RemoteController();
++    auto remote = new RemoteController(window);
+     QObject::connect(remote, &RemoteController::activate, window->webView(), &WebView::sendKeyEvent);
+-#else
+-    auto filter = new WindowEventFilter();
+-    app.installEventFilter(filter);
+-    QObject::connect(filter, &WindowEventFilter::activate, window->webView(), &WebView::sendKeyEvent);
+ #endif
+ 
+     return app.exec();
+diff -ruN a/openhbbtvbrowser.pro b/openhbbtvbrowser.pro
+--- a/openhbbtvbrowser.pro	2021-08-10 02:42:27.000000000 +0200
++++ b/openhbbtvbrowser.pro	2026-12-27 15:47:23.400551792 +0100
+@@ -1,10 +1,11 @@
+ TEMPLATE = app
+ TARGET = openhbbtvbrowser
+-QT += webenginewidgets
++QT += webengine webenginewidgets
+ CONFIG += c++1z
+ CONFIG += console
+ 
+ cross_compile: DEFINES += EMBEDDED_BUILD
++RESOURCES += openhbbtvbrowser.qrc
+ 
+ HEADERS += \
+     virtualkey.h \
+@@ -17,7 +18,9 @@
+     main.cpp \
+     browsercontrol.cpp \
+     browserwindow.cpp \
++    vlcclient.cpp \
+     webpage.cpp \
+     webview.cpp
+ 
+-RESOURCES += openhbbtvbrowser.qrc
++target.path = $$[QT_INSTALL_BINS]
++INSTALLS += target
+diff -ruN a/virtualkey.h b/virtualkey.h
+--- a/virtualkey.h	2021-08-10 02:42:27.000000000 +0200
++++ b/virtualkey.h	2026-12-27 15:47:23.313095599 +0100
+@@ -12,6 +12,7 @@
+     enum VirtualKeyType {
+         // Based on CEA-2014-A CE-HTML Annex F
+         VK_UNDEFINED = 0,
++#if 0
+         VK_CANCEL = 3,
+         VK_BACK_SPACE = 8,
+         VK_TAB = 9,
+@@ -180,6 +181,35 @@
+         VK_SUBTITLE = 460,
+         VK_BACK = 461,
+         VK_MENU = 462,
++#else
++        VK_ENTER	= 13,
++        VK_PAUSE	= 19,
++        VK_ESCAPE	= 27,
++        VK_LEFT		= 37,
++        VK_RIGHT	= 39,
++        VK_UP		= 38,
++        VK_DOWN		= 40,
++        VK_0		= 48,
++        VK_1		= 49,
++        VK_2		= 50,
++        VK_3		= 51,
++        VK_4		= 52,
++        VK_5		= 53,
++        VK_6		= 54,
++        VK_7		= 55,
++        VK_8		= 56,
++        VK_9		= 57,
++        VK_RED		= 403,
++        VK_YELLOW	= 405,
++        VK_GREEN	= 404,
++        VK_BLUE		= 406,
++        VK_REWIND	= 412,
++        VK_STOP		= 413,
++        VK_PLAY		= 415,
++        VK_FAST_FWD	= 417,
++        VK_TELETEXT = 459,
++        VK_BACK = 461,
++#endif
+     };
+     Q_ENUM(VirtualKeyType)
+ };
+diff -ruN a/webpage.cpp b/webpage.cpp
+--- a/webpage.cpp	2021-08-10 02:42:27.000000000 +0200
++++ b/webpage.cpp	2026-12-27 15:47:23.316388318 +0100
+@@ -4,21 +4,22 @@
+ 
+ WebPage::WebPage(QWebEngineProfile *profile, QObject *parent)
+     : QWebEnginePage(profile, parent)
++    , m_htmlDebug(false)
+ {
+     setBackgroundColor(Qt::transparent);
+ 
+-    connect(this, &QWebEnginePage::windowCloseRequested, this, &WebPage::windowCloseRequested);
++    //connect(this, &QWebEnginePage::windowCloseRequested, this, &WebPage::windowCloseRequested);
++    connect(this, &QWebEnginePage::urlChanged, this, &WebPage::urlChanged);
+ }
+ 
+-void WebPage::windowCloseRequested()
++void WebPage::urlChanged(const QUrl &url)
+ {
+-    qDebug() << "windowCloseRequested";
++    qDebug() << "WebPage::onUrlChanged" << url.toString();
+ }
+ 
+-void WebPage::javaScriptConsoleMessage(WebPage::JavaScriptConsoleMessageLevel level,
+-                                       const QString &message,
+-                                       int lineId,
+-                                       const QString &sourceId)
++void WebPage::javaScriptConsoleMessage(QWebEnginePage::JavaScriptConsoleMessageLevel level, const QString &message, int lineNumber, const QString &sourceID)
+ {
+-    QWebEnginePage::javaScriptConsoleMessage(level, message, lineId, sourceId);
++    Q_UNUSED(level);
++    QString log = message + " Line " + QString::number(lineNumber) + " in file " + sourceID;
++    qInfo() << log;
+ }
+diff -ruN a/webpage.h b/webpage.h
+--- a/webpage.h	2021-08-10 02:42:27.000000000 +0200
++++ b/webpage.h	2026-12-27 15:47:23.318782537 +0100
+@@ -10,14 +10,14 @@
+ public:
+     WebPage(QWebEngineProfile *profile, QObject *parent = Q_NULLPTR);
+ 
+-protected Q_SLOTS:
+-    void windowCloseRequested();
++private slots:
++    void urlChanged(const QUrl & url);
+ 
+ protected:
+-    void javaScriptConsoleMessage(JavaScriptConsoleMessageLevel level,
+-                                  const QString &message,
+-                                  int lineId,
+-                                  const QString &sourceId) override;
++    void javaScriptConsoleMessage(QWebEnginePage::JavaScriptConsoleMessageLevel level, const QString &message, int lineNumber, const QString &sourceID) override;
++
++private:
++    bool m_htmlDebug;
+ };
+ 
+ #endif // WEBPAGE_H
+diff -ruN a/webview.cpp b/webview.cpp
+--- a/webview.cpp	2021-08-10 02:42:27.000000000 +0200
++++ b/webview.cpp	2026-12-27 15:47:23.321258273 +0100
+@@ -1,5 +1,6 @@
+ #include "webview.h"
+ #include "virtualkey.h"
++#include "browserwindow.h"
+ #include <QApplication>
+ #include <QGuiApplication>
+ #include <QScreen>
+@@ -11,6 +12,7 @@
+ WebView::WebView(QWidget *parent)
+     : QWebEngineView(parent), m_quitMsg(new QLabel), m_quitMsgStatus(0)
+ {
++
+     QScreen *screen = QGuiApplication::primaryScreen();
+     QRect screenGeometry = screen->geometry();
+     m_quitMsg->setText("Press Power Key to Quit");
+@@ -26,10 +28,14 @@
+     connect(this, &QWebEngineView::loadFinished, this, &WebView::loadFinished);
+ }
+ 
+-void WebView::injectHbbTVScripts(const QString &src)
++WebView::~WebView()
+ {
+-    QWebEngineScript script;
++    page()->deleteLater();
++}
+ 
++void WebView::injectHbbTVScript(const QString &src)
++{
++    QWebEngineScript script;
+     QString s = QString::fromLatin1("(function() {"
+                                     "  var element = document.createElement('script');"
+                                     "  element.setAttribute('type', 'text/javascript');"
+@@ -45,7 +51,7 @@
+     page()->scripts().insert(script);
+ }
+ 
+-void WebView::injectXmlHttpRequestScripts()
++void WebView::injectXmlHttpRequestScript()
+ {
+     QWebEngineScript script;
+ 
+@@ -66,6 +72,8 @@
+ 
+ void WebView::setCurrentChannel(const int &onid, const int &tsid, const int &sid)
+ {
++    qDebug() << "WebView::setCurrentChannel onid:" << onid << "tsid:" << tsid << "sid:" << sid;
++
+     QWebEngineScript script;
+ 
+     QString s = QString::fromLatin1("(function() {"
+@@ -87,6 +95,7 @@
+ 
+ void WebView::setLanguage(const QString &language)
+ {
++    qDebug() << "WebView::setLanguage:" << language;
+     QWebEngineScript script;
+ 
+     QString s = QString::fromLatin1("(function() {"
+@@ -102,13 +111,14 @@
+     page()->scripts().insert(script);
+ }
+ 
+-void WebView::setScriptDebugging(const QString &scriptDebugging)
++void WebView::setScriptDebug(const bool &scriptDebugging)
+ {
++    qDebug() << "WebView::setScriptDebug:" << (scriptDebugging ? QStringLiteral("true") : QStringLiteral("false"));
+     QWebEngineScript script;
+ 
+     QString s = QString::fromLatin1("(function() {"
+                                     "  window.HBBTV_POLYFILL_DEBUG = %1;"
+-                                    "})();").arg(scriptDebugging);
++                                    "})();").arg(scriptDebugging ? QStringLiteral("true") : QStringLiteral("false"));
+ 
+     script.setName("hbbtv_polyfill_debug");
+     script.setSourceCode(s);
+@@ -120,8 +130,10 @@
+ 
+ void WebView::sendKeyEvent(const int &keyCode)
+ {
++
+     if (keyCode == VirtualKey::VK_BACK) {
+         if (!page()->history()->canGoBack()) {
++#if 0
+             if (!m_quitMsgStatus) {
+                 m_quitMsg->show();
+                 m_quitMsgStatus = 1;
+@@ -136,9 +148,16 @@
+             m_quitMsgStatus = 0;
+         }
+     }
+-
++#else
++            BrowserWindow *browser = qobject_cast<BrowserWindow *>(parent());
++            browser->close();
++        }
++    }
++#endif
+     QMetaEnum metaEnum = QMetaEnum::fromType<VirtualKey::VirtualKeyType>();
+ 
++    qDebug() << "WebView::sendKeyEvent keyCode: " << keyCode <<  "name: " << metaEnum.valueToKey(keyCode);
++
+     QString s = QString::fromLatin1("(function() {"
+                                     "  var keyEvent = new KeyboardEvent('keydown', {"
+                                     "    bubbles : true,"
+@@ -164,15 +183,18 @@
+ 
+ void WebView::titleChanged(const QString &title)
+ {
++    qDebug() << "WebView::titleChanged:" << title;
+     if (title.startsWith("OipfVideoBroadcastEmbeddedObject")) {
+-        emit broadcastPlay();
++        //emit broadcastPlay();
++        qDebug() << "WebView::titleChanged emit broadcastPlay()";
+     } else if (title.startsWith("OipfAVControlObject")) {
+-        emit broadcastStop();
+-
++        //emit broadcastStop();
++        qDebug() << "WebView::titleChanged emit broadcastStop()";
+         QString url = title.mid(20);
+         qDebug() << url;
+     } else if (title.startsWith("createApplication")) {
+         QString url = title.mid(18);
++        qDebug() << "WebView::titleChanged setUrl";
+         qDebug() << url;
+         setUrl(QUrl(url));
+     }
+@@ -180,6 +202,17 @@
+ 
+ void WebView::loadFinished(bool ok)
+ {
++    if (ok)
++        qDebug() << "WebView::loadFinished download ok";
++    else
++        qDebug() << "WebView::loadFinished download failed";
++#if defined(DEBUG_EXTRA_HTML)
++    page()->toHtml([this](const QString &result)
++    {
++        qDebug() << "pure html:";
++        qDebug() << result;
++    });
++#endif
+     if (ok) {
+         if (size().width() == 1920 && size().height() == 1080)
+             page()->runJavaScript(QString::fromLatin1("document.body.style.setProperty('zoom', '150%');"));
+diff -ruN a/webview.h b/webview.h
+--- a/webview.h	2021-08-10 02:42:27.000000000 +0200
++++ b/webview.h	2026-12-27 15:47:23.324976978 +0100
+@@ -10,11 +10,12 @@
+ 
+ public:
+     WebView(QWidget *parent = Q_NULLPTR);
+-    void injectHbbTVScripts(const QString &src);
+-    void injectXmlHttpRequestScripts();
++    void injectHbbTVScript(const QString &src);
++    void injectXmlHttpRequestScript();
+     void setCurrentChannel(const int &onid, const int &tsid, const int &sid);
+     void setLanguage(const QString &language);
+-    void setScriptDebugging(const QString &scriptDebugging);
++    void setScriptDebug(const bool &scriptDebugging);
++    virtual ~WebView();
+ 
+ Q_SIGNALS:
+     void broadcastPlay();
