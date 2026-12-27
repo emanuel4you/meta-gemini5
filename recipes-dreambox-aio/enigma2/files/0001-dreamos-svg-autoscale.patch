@@ -1,16 +1,17 @@
---- a/lib/gui/epixmap.cpp
-+++ b/lib/gui/epixmap.cpp
-@@ -76,7 +76,12 @@ void ePixmap::setPixmapFromFile(const char *filename, bool autoDetect)
+diff -ruN a/lib/gui/epixmap.cpp b/lib/gui/epixmap.cpp
+--- a/lib/gui/epixmap.cpp	2026-12-27 11:45:46.554998334 +0100
++++ b/lib/gui/epixmap.cpp	2026-12-27 11:45:46.576330122 +0100
+@@ -76,7 +76,12 @@
  {
- //SWIG_VOID(int) loadImage(ePtr<gPixmap> &SWIG_OUTPUT, const char *filename, int accel = 0, int width = 0, int height = 0, int cached = -1, float scale = 0, int keepAspect = 0, int align = 0, bool autoDetect = false);
+ 	//SWIG_VOID(int) loadImage(ePtr<gPixmap> &SWIG_OUTPUT, const char *filename, int accel = 0, int width = 0, int height = 0, int cached = -1, float scale = 0, int keepAspect = 0, int align = 0, bool autoDetect = false);
  
--loadImage(m_pixmap, filename, m_scale, m_scale ? size().width() : 0, m_scale ? size().height() : 0, -1, 0, 0, 0, autoDetect);
-+bool isSvg = filename && strlen(filename) > 4 && strcasecmp(filename + strlen(filename) - 4, ".svg") == 0;
-+bool isDreamSkin = filename && strstr(filename, "DreamOS") != nullptr;
-+bool doScale = m_scale || isSvg || (isDreamSkin && size().width() > 0 && size().height() > 0);
-+int reqW = doScale ? size().width() : 0;
-+int reqH = doScale ? size().height() : 0;
-+loadImage(m_pixmap, filename, doScale ? 1 : 0, reqW, reqH, -1, 0, isSvg ? 1 : 0, 0, autoDetect);
+-	loadImage(m_pixmap, filename, m_scale, m_scale ? size().width() : 0, m_scale ? size().height() : 0, -1, 0, 0, 0, autoDetect);
++	bool isSvg = filename && strlen(filename) > 4 && strcasecmp(filename + strlen(filename) - 4, ".svg") == 0;
++	bool isDreamSkin = filename && strstr(filename, "DreamOS") != nullptr;
++	bool doScale = m_scale || isSvg || (isDreamSkin && size().width() > 0 && size().height() > 0);
++	int reqW = doScale ? size().width() : 0;
++	int reqH = doScale ? size().height() : 0;
++	loadImage(m_pixmap, filename, doScale ? 1 : 0, reqW, reqH, -1, 0, isSvg ? 1 : 0, 0, autoDetect);
  
- if (!m_pixmap)
- {
+ 	if (!m_pixmap)
+ 	{
