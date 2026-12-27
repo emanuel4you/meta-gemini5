@@ -388,11 +388,12 @@ diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
 diff -ruN a/lib/python/skin.py b/lib/python/skin.py
 --- a/lib/python/skin.py	2026-12-27 01:13:08.519092852 +0100
 +++ b/lib/python/skin.py	2026-12-27 01:11:55.724948835 +0100
-@@ -975,6 +975,12 @@
+@@ -975,6 +975,13 @@
  	def animationPaused(self, value):
  		pass
  
 +	def gradient(self, value):
++		self.guiObject.setTransparent(0)
 +		self.guiObject.setBackgroundGradient(*parseGradient(value))
 +
 +	def shadowBlur(self, value):
