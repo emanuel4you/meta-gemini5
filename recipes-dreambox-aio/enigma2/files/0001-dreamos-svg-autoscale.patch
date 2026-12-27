@@ -19,7 +19,7 @@ diff -ruN a/lib/gui/epixmap.cpp b/lib/gui/epixmap.cpp
  		//	transparent anyway, so the background is already painted.
  		//		eWidget::event(event, data, data2);
  
-+		if (m_have_background_gradient || (!m_pixmap && m_have_background_color))
++		if (!m_pixmap)
 +			eWidget::event(event, data, data2);
 +
  		gPainter &painter = *(gPainter *)data2;
