@@ -313,7 +313,7 @@ diff -ruN a/lib/gdi/gegl.cpp b/lib/gdi/gegl.cpp
 diff -ruN a/lib/gdi/gegl.h b/lib/gdi/gegl.h
 --- a/lib/gdi/gegl.h	1970-01-01 01:00:00.000000000 +0100
 +++ b/lib/gdi/gegl.h	2026-12-27 06:12:06.159055964 +0100
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,51 @@
 +#ifndef __lib_gdi_gegl_h
 +#define __lib_gdi_gegl_h
 +
