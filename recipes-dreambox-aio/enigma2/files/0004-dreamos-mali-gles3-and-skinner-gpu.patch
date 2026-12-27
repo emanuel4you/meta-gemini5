@@ -26,8 +26,8 @@ diff -ruN a/configure.ac b/configure.ac
  
 -AM_CONDITIONAL(DREAMNEXTGEN, test "$BOXTYPE" == dreamone -o "$BOXTYPE" == dreamtwo)
 -if test "$BOXTYPE" == "dreamone" -o "$BOXTYPE" == "dreamtwo"; then
-+AM_CONDITIONAL(DREAMNEXTGEN, test "$BOXTYPE" == dreamone -o "$BOXTYPE" == dreamtwo -o "$BOXTYPE" == dreamaio)
-+if test "$BOXTYPE" == "dreamone" -o "$BOXTYPE" == "dreamtwo" -o "$BOXTYPE" == "dreamaio"; then
++AM_CONDITIONAL(DREAMNEXTGEN, test "$BOXTYPE" == dreamone -o "$BOXTYPE" == dreamtwo)
++if test "$BOXTYPE" == "dreamone" -o "$BOXTYPE" == "dreamtwo"; then
  	ALSA_CFLAGS="-lasound"
  	FFMPEG_CFLAGS=" -lavdevice -lavformat -lavcodec -lswresample -lswscale -lavutil -lm "
  	#AC_DEFINE(DREAMNEXTGEN, 1, [Dreambox NexT Generation Hardware])
