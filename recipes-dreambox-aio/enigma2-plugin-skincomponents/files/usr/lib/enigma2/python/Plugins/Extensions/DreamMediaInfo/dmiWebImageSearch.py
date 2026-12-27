@@ -43,7 +43,7 @@ from twisted.web.client import getPage, downloadPage
 from twisted.internet._sslverify import ClientTLSOptions
 
 try:
-	from urllib.parse import urllib.parse as urlparse
+	from urllib.parse import urlparse
 except ImportError:
 	from urlparse import urllib.parse as urlparse
 
