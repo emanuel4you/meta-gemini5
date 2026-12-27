@@ -83,6 +83,10 @@ diff -ruN a/lib/gui/ewindowanimation.h b/lib/gui/ewindowanimation.h
 +#include <lib/gdi/epoint.h>
 +#include <lib/gdi/esize.h>
 +#include <lib/python/swig.h>
++#ifndef SWIG
++#undef SWIG_PTR
++#define SWIG_PTR(x)
++#endif
 +#include <libsig_comp.h>
 +
 +#include <cmath>
@@ -688,7 +692,7 @@ diff -ruN a/lib/gui/ewindow.cpp b/lib/gui/ewindow.cpp
 +	m_animRunning = false;
 +	m_animHiding = false;
 +	std::string key = m_animationKey.empty() ? eWindowAnimationManager::getDefault() : m_animationKey;
-+	ePtr<eWindowAnimationSet> set = (!m_neverAnimate && eWindowAnimationManager::isAnimationsEnabled() && key != eWindowAnimationManager::KEY_DISABLED) ? eWindowAnimationManager::getAnimationSet(key) : 0;
++	ePtr<eWindowAnimationSet> set = (!m_neverAnimate && eWindowAnimationManager::isAnimationsEnabled() && key != eWindowAnimationManager::KEY_DISABLED) ? eWindowAnimationManager::getAnimationSet(key) : ePtr<eWindowAnimationSet>();
 +	if (set && (set->getPos() || set->getSize() || set->getMatrix() || set->getAlpha()))
 +	{
 +		m_animBasePos = position();
@@ -719,7 +723,7 @@ diff -ruN a/lib/gui/ewindow.cpp b/lib/gui/ewindow.cpp
  	if (m_animation_mode & 0x10)
  		m_desktop->sendHide(position(), size());
 +	std::string key = m_animationKey.empty() ? eWindowAnimationManager::getDefault() : m_animationKey;
-+	ePtr<eWindowAnimationSet> set = (!m_neverAnimate && isVisible() && eWindowAnimationManager::isAnimationsEnabled() && key != eWindowAnimationManager::KEY_DISABLED) ? eWindowAnimationManager::getAnimationSet(key) : 0;
++	ePtr<eWindowAnimationSet> set = (!m_neverAnimate && isVisible() && eWindowAnimationManager::isAnimationsEnabled() && key != eWindowAnimationManager::KEY_DISABLED) ? eWindowAnimationManager::getAnimationSet(key) : ePtr<eWindowAnimationSet>();
 +	if (set && (set->getPosReverse() || set->getSizeReverse() || set->getMatrixReverse() || set->getAlphaReverse()))
 +	{
 +		if (!m_animRunning)
