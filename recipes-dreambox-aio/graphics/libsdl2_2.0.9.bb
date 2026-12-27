@@ -35,3 +35,9 @@ do_configure:prepend() {
 }
 
 COMPATIBLE_MACHINE = "^(dreamone|dreamtwo|dreamaio)$"
+
+do_install:append() {
+    if [ -f ${D}${libdir}/pkgconfig/sdl2.pc ]; then
+        sed -i 's|${STAGING_DIR_HOST}||g' ${D}${libdir}/pkgconfig/sdl2.pc
+    fi
+}
