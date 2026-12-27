@@ -23,6 +23,7 @@ sync_osd_axis() {
     if [ "$CUR_FREE" != "$WANT_FREE" ] || [ "$CUR_WIN" != "$AXIS" ] || ! echo "$CUR_EN" | grep -q "0x10001"; then
         echo "$WANT_FREE" > /sys/class/graphics/fb0/free_scale_axis 2>/dev/null || true
         echo "$AXIS" > /sys/class/graphics/fb0/window_axis 2>/dev/null || true
+        [ -e /sys/class/video/axis ] && echo "$AXIS" > /sys/class/video/axis 2>/dev/null || true
         echo 0x10001 > /sys/class/graphics/fb0/free_scale 2>/dev/null || true
     fi
 }
