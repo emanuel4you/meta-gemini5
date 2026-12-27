@@ -25,12 +25,12 @@ diff -ruN a/lib/python/Components/ServiceList.py b/lib/python/Components/Service
 +	def finish(self):
 +		self.nameCache.clear()
 diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
---- a/lib/python/Screens/Menu.py	2026-12-28 00:37:06.553619037 +0100
-+++ b/lib/python/Screens/Menu.py	2026-12-28 00:37:06.587351861 +0100
-@@ -182,6 +182,15 @@
- 			"Key": WIDGET_KEY,
- 			"Weight": WIDGET_WEIGHT
- 		}
+--- a/lib/python/Screens/Menu.py	2026-12-28 00:42:50.489590755 +0100
++++ b/lib/python/Screens/Menu.py	2026-12-28 00:42:50.520475858 +0100
+@@ -177,6 +177,15 @@
+ 		self.pluginLanguageDomain = PluginLanguageDomain
+ 		Screen.__init__(self, session, enableHelp=True)
+ 		self.menuList = []
 +		for idx, witem in enumerate(self.list):
 +			if len(witem) > 5 and isinstance(witem[5], str):
 +				mkey = witem[5]
@@ -40,9 +40,9 @@ diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
 +						pix = LoadPixmap(cand, width=60, height=60)
 +						break
 +				self.list[idx] = witem[:5] + (pix,) + witem[6:] + (mkey,)
- 		self["menu"] = List(self.menuList, indexNames=indexNames)
+ 		self["menu"] = List(self.menuList)
  		self["menu"].onSelectionChanged.append(self.selectionChanged)
- 		self["menuimage"] = Label() if menus and all(len(v) == 1 for v in menus.values()) else Pixmap()
+ 		self["menuimage"] = Pixmap()
 diff -ruN a/lib/python/skin.py b/lib/python/skin.py
 --- a/lib/python/skin.py	2026-12-28 00:37:06.558619115 +0100
 +++ b/lib/python/skin.py	2026-12-28 00:37:06.587780784 +0100
