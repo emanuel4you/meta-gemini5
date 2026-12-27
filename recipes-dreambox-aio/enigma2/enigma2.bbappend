@@ -5,4 +5,10 @@ SRC_URI:append:dreamaio = " \
     file://0002-dreamos-skin-compat.patch \
     file://0003-dreamos-full-ui-and-amlogic-hdmi.patch \
     file://0004-dreamos-mali-gles3-and-skinner-gpu.patch \
+    file://0005-dreamos-animations.patch \
 "
+
+do_install:append:dreamaio() {
+    install -d ${D}${datadir}/enigma2
+    install -m 0644 ${S}/data/animations.xml ${D}${datadir}/enigma2/animations.xml
+}

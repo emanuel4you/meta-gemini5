@@ -1,0 +1,1159 @@
+diff -ruN a/data/animations.xml b/data/animations.xml
+--- a/data/animations.xml	1970-01-01 01:00:00.000000000 +0100
++++ b/data/animations.xml	2026-12-27 16:19:19.236919340 +0100
+@@ -0,0 +1,38 @@
++<animations>
++	<animation key="simple_fade" title="Simple Fade" duration="250">
++		<alpha val="0.0" interpolate="decelerate" factor="0.5"/>
++		<alpha_hide val="0.0" interpolate="accelerate" factor="0.5"/>
++	</animation>
++	<animation key="slide_left_left" title="Slide in left + Slide out left" duration="400">
++		<position val="-1.0" animateX="" interpolate="decelerate"/>
++		<position_hide val="-1.0" animateX="" interpolate="accelerate"/>
++	</animation>
++	<animation key="slide_right_right" title="Slide in right + Slide out right" duration="400">
++		<position val="1.0" animateX="" interpolate="decelerate"/>
++		<position_hide val="1.0" animateX="" interpolate="accelerate"/>
++	</animation>
++	<animation key="simple_fade_slide_top" title="Fade + Slide out top" duration="300">
++		<alpha val="0.0" animateX=""/>
++		<position_hide val="-1.0" animateY=""/>
++	</animation>
++	<animation key="slide_right_left" title="Slide in left + Slide out right" duration="600">
++		<position val="-1.0" animateX="" interpolate="decelerate"/>
++		<position_hide val="2.0" animateX="" interpolate="accelerate"/>
++	</animation>
++	<animation key="slide_left_right" title="Slide in right + Slide out left" duration="600">
++		<position val="2.0" animateX="" interpolate="decelerate"/>
++		<position_hide val="-1.0" animateX="" interpolate="accelerate"/>
++	</animation>
++	<animation key="zoom_center" title="Zoom Center" duration="300">
++		<size val="400,250" centered="" interpolate="overshoot"/>
++		<size_hide val="400,250" centered="" interpolate="accelerate"/>
++	</animation>
++	<animation key="rotate_3d_y" title="3D Flip Horizontal" duration="400">
++		<rotate y="80" interpolate="decelerate"/>
++		<rotate_hide y="80" interpolate="accelerate"/>
++	</animation>
++	<animation key="simple_fade_long" title="Fade Long" duration="1400">
++		<alpha val="0.0" interpolate="decelerate" factor="0.5"/>
++		<alpha_hide val="0.0" interpolate="accelerate" factor="0.5"/>
++	</animation>
++</animations>
+diff -ruN a/data/menu.xml b/data/menu.xml
+--- a/data/menu.xml	2026-12-27 16:19:19.143918100 +0100
++++ b/data/menu.xml	2026-12-27 16:19:19.265648540 +0100
+@@ -74,6 +74,7 @@
+ 				<item key="user_interface" level="0" text="OSD Settings" weight="0"><setup setupKey="UserInterface" /></item>
+ 				<item key="remote_setup" level="0" text="Remote Control Button Settings" weight="5"><setup setupKey="RemoteButton" /></item>
+ 				<item key="channelselection_setup" level="0" text="Channel Selection Settings" weight="10"><setup setupKey="ChannelSelection" /></item>
++				<item key="animation_setup" level="0" text="Animations" weight="35"><screen module="AnimationSetup" screen="AnimationSetup" /></item>
+ 				<item key="usage_setup" level="0" text="Customize System Settings" weight="15"><setup setupKey="Usage" /></item>
+ 				<!--item key="specialfeatures_menu" level="0" text="Special Features Settings" weight="20"><setup setupKey="SpecialFeatures" /></item-->
+ 				<item key="skin_setup" level="0" text="Skin Settings" weight="25"><screen module="SkinSelection" screen="SkinSelection" /></item>
+diff -ruN a/lib/gui/ewidgetdesktop.h b/lib/gui/ewidgetdesktop.h
+--- a/lib/gui/ewidgetdesktop.h	2026-12-27 16:19:19.030916592 +0100
++++ b/lib/gui/ewidgetdesktop.h	2026-12-27 16:19:19.208613327 +0100
+@@ -79,6 +79,8 @@
+ 	eRect bounds() const; // returns area inside margins
+ 	eRect margins() const { return m_margins; }
+ 	void setMargins(const eRect& value) { m_margins = value; }
++	bool isAnimationsEnabled() const { return m_widget_animations; }
++	void setWidgetAnimationsEnabled(bool enabled) { m_widget_animations = enabled; }
+ private:
+ 	ePtrList<eWidget> m_root;
+ 	void calcWidgetClipRegion(eWidget *widget, gRegion &parent_visible, bool parent = true);
+@@ -102,6 +104,7 @@
+ 
+ 	int m_style_id;
+ 	eRect m_margins;
++	bool m_widget_animations = false;
+ };
+ 
+ #endif
+diff -ruN a/lib/gui/ewindowanimation.h b/lib/gui/ewindowanimation.h
+--- a/lib/gui/ewindowanimation.h	1970-01-01 01:00:00.000000000 +0100
++++ b/lib/gui/ewindowanimation.h	2026-12-27 16:19:19.170918460 +0100
+@@ -0,0 +1,405 @@
++#ifndef __lib_gui_ewindowanimation_h
++#define __lib_gui_ewindowanimation_h
++
++#include <lib/base/object.h>
++#include <lib/base/ebase.h>
++#include <lib/gdi/epoint.h>
++#include <lib/gdi/esize.h>
++#include <lib/python/swig.h>
++#include <libsig_comp.h>
++
++#include <cmath>
++#include <cstdint>
++#include <map>
++#include <string>
++
++#ifndef SWIG
++#include <Python.h>
++#endif
++
++class eProgressInterpolator: public iObject
++{
++	DECLARE_REF(eProgressInterpolator);
++public:
++	virtual ~eProgressInterpolator() {}
++	virtual float interpolate(float t) const = 0;
++};
++SWIG_PTR(eProgressInterpolator);
++
++class eLinearInterpolator: public eProgressInterpolator
++{
++public:
++	eLinearInterpolator() {}
++	float interpolate(float t) const override { return t; }
++};
++SWIG_PTR(eLinearInterpolator);
++
++class eAcclerateInterpolator: public eProgressInterpolator
++{
++	float m_factor;
++public:
++	eAcclerateInterpolator(float factor = 1.0f): m_factor(factor > 0.0f ? factor : 1.0f) {}
++	float interpolate(float t) const override
++	{
++		if (m_factor == 1.0f)
++			return t * t;
++		return std::pow(t, 2.0f * m_factor);
++	}
++};
++SWIG_PTR(eAcclerateInterpolator);
++
++class eDecelerateInterpolator: public eProgressInterpolator
++{
++	float m_factor;
++public:
++	eDecelerateInterpolator(float factor = 1.0f): m_factor(factor > 0.0f ? factor : 1.0f) {}
++	float interpolate(float t) const override
++	{
++		if (m_factor == 1.0f)
++			return 1.0f - (1.0f - t) * (1.0f - t);
++		return 1.0f - std::pow(1.0f - t, 2.0f * m_factor);
++	}
++};
++SWIG_PTR(eDecelerateInterpolator);
++
++class eOvershootInterpolator: public eProgressInterpolator
++{
++	float m_tension;
++public:
++	eOvershootInterpolator(float tension = 2.0f): m_tension(tension) {}
++	float interpolate(float t) const override
++	{
++		float s = t - 1.0f;
++		return s * s * ((m_tension + 1.0f) * s + m_tension) + 1.0f;
++	}
++};
++SWIG_PTR(eOvershootInterpolator);
++
++class eBounceInterpolator: public eProgressInterpolator
++{
++	static float bounce(float t) { return t * t * 8.0f; }
++public:
++	eBounceInterpolator() {}
++	float interpolate(float t) const override
++	{
++		t *= 1.1226f;
++		if (t < 0.3535f) return bounce(t);
++		if (t < 0.7408f) return bounce(t - 0.54719f) + 0.7f;
++		if (t < 0.9644f) return bounce(t - 0.8526f) + 0.9f;
++		return bounce(t - 1.0435f) + 0.95f;
++	}
++};
++SWIG_PTR(eBounceInterpolator);
++
++class eMatrix4x4
++{
++public:
++	float m[4][4];
++
++	eMatrix4x4()
++	{
++		for (int r = 0; r < 4; ++r)
++			for (int c = 0; c < 4; ++c)
++				m[r][c] = (r == c) ? 1.0f : 0.0f;
++	}
++
++	static eMatrix4x4 identity() { return eMatrix4x4(); }
++
++	static eMatrix4x4 rotateX(float angleDeg)
++	{
++		eMatrix4x4 res;
++		float rad = angleDeg * 3.14159265358979323846f / 180.0f;
++		float c = std::cos(rad);
++		float s = std::sin(rad);
++		res.m[1][1] = c;
++		res.m[1][2] = -s;
++		res.m[2][1] = s;
++		res.m[2][2] = c;
++		return res;
++	}
++
++	static eMatrix4x4 rotateY(float angleDeg)
++	{
++		eMatrix4x4 res;
++		float rad = angleDeg * 3.14159265358979323846f / 180.0f;
++		float c = std::cos(rad);
++		float s = std::sin(rad);
++		res.m[0][0] = c;
++		res.m[0][2] = s;
++		res.m[2][0] = -s;
++		res.m[2][2] = c;
++		return res;
++	}
++
++	static eMatrix4x4 rotateZ(float angleDeg)
++	{
++		eMatrix4x4 res;
++		float rad = angleDeg * 3.14159265358979323846f / 180.0f;
++		float c = std::cos(rad);
++		float s = std::sin(rad);
++		res.m[0][0] = c;
++		res.m[0][1] = -s;
++		res.m[1][0] = s;
++		res.m[1][1] = c;
++		return res;
++	}
++
++	eMatrix4x4 operator*(const eMatrix4x4 &other) const
++	{
++		eMatrix4x4 out;
++		for (int r = 0; r < 4; ++r)
++		{
++			for (int c = 0; c < 4; ++c)
++			{
++				float sum = 0.0f;
++				for (int k = 0; k < 4; ++k)
++					sum += m[r][k] * other.m[k][c];
++				out.m[r][c] = sum;
++			}
++		}
++		return out;
++	}
++
++	float at(int row, int col) const
++	{
++		if (row >= 0 && row < 4 && col >= 0 && col < 4)
++			return m[row][col];
++		return 0.0f;
++	}
++};
++
++class eFloatAnimation: public iObject
++{
++	DECLARE_REF(eFloatAnimation);
++	int64_t m_duration;
++	float m_from;
++	float m_to;
++	bool m_reversed;
++	ePtr<eProgressInterpolator> m_interpolator;
++public:
++	eFloatAnimation(int64_t duration, float from, float to, bool reversed = false, ePtr<eProgressInterpolator> interpolator = 0)
++		: m_duration(duration), m_from(from), m_to(to), m_reversed(reversed), m_interpolator(interpolator) {}
++
++	float progress(int64_t ms, bool reverse = false) const
++	{
++		if (m_duration <= 0)
++			return 1.0f;
++		float t = static_cast<float>(ms) / static_cast<float>(m_duration);
++		if (t < 0.0f) t = 0.0f;
++		if (t > 1.0f) t = 1.0f;
++		if (m_reversed ^ reverse)
++			t = 1.0f - t;
++		return m_interpolator ? m_interpolator->interpolate(t) : t;
++	}
++
++	float at(int64_t ms, bool reverse = false) const
++	{
++		float p = progress(ms, reverse);
++		return m_from + (m_to - m_from) * p;
++	}
++
++	void reset(bool reversed = false) { m_reversed = reversed; }
++	void setReversed(bool reversed) { m_reversed = reversed; }
++	int64_t getDuration() const { return m_duration; }
++	void setDuration(int64_t ms) { m_duration = ms; }
++	float getFromValue() const { return m_from; }
++	void setFromValue(float value) { m_from = value; }
++	float getToValue() const { return m_to; }
++	void setToValue(float value) { m_to = value; }
++	ePtr<eFloatAnimation> copy() const { return new eFloatAnimation(m_duration, m_from, m_to, m_reversed, m_interpolator); }
++};
++SWIG_PTR(eFloatAnimation);
++
++class ePointAnimation: public iObject
++{
++	DECLARE_REF(ePointAnimation);
++	int64_t m_duration;
++	ePoint m_from;
++	ePoint m_to;
++	float m_factor;
++	bool m_reversed;
++	ePtr<eProgressInterpolator> m_interpolator;
++	bool m_isReverse;
++	bool m_animateX;
++	bool m_animateY;
++public:
++	ePointAnimation(int64_t duration, ePoint from, ePoint to, float factor = 1.0f, bool reversed = false, ePtr<eProgressInterpolator> interpolator = 0, bool isReverse = false, bool animateX = true, bool animateY = true)
++		: m_duration(duration), m_from(from), m_to(to), m_factor(factor), m_reversed(reversed), m_interpolator(interpolator), m_isReverse(isReverse), m_animateX(animateX), m_animateY(animateY) {}
++
++	ePoint at(int64_t ms, bool reverse = false) const
++	{
++		float t = (m_duration <= 0) ? 1.0f : static_cast<float>(ms) / static_cast<float>(m_duration);
++		if (t < 0.0f) t = 0.0f;
++		if (t > 1.0f) t = 1.0f;
++		if (m_reversed ^ reverse)
++			t = 1.0f - t;
++		float p = m_interpolator ? m_interpolator->interpolate(t) : t;
++		int dx = m_animateX ? static_cast<int>(m_from.x() + (m_to.x() - m_from.x()) * p) : 0;
++		int dy = m_animateY ? static_cast<int>(m_from.y() + (m_to.y() - m_from.y()) * p) : 0;
++		return ePoint(dx, dy);
++	}
++
++	void reset(bool reversed = false) { m_reversed = reversed; }
++	void setReversed(bool reversed) { m_reversed = reversed; }
++	int64_t getDuration() const { return m_duration; }
++	void setDuration(int64_t ms) { m_duration = ms; }
++	ePoint getFromValue() const { return m_from; }
++	void setFromValue(ePoint value) { m_from = value; }
++	ePoint getToValue() const { return m_to; }
++	void setToValue(ePoint value) { m_to = value; }
++	ePtr<ePointAnimation> copy() const { return new ePointAnimation(m_duration, m_from, m_to, m_factor, m_reversed, m_interpolator, m_isReverse, m_animateX, m_animateY); }
++};
++SWIG_PTR(ePointAnimation);
++
++class eSizeAnimation: public iObject
++{
++	DECLARE_REF(eSizeAnimation);
++	int64_t m_duration;
++	eSize m_from;
++	eSize m_to;
++	bool m_reversed;
++	ePtr<eProgressInterpolator> m_interpolator;
++	bool m_isReverse;
++	bool m_animateW;
++	bool m_animateH;
++	bool m_centered;
++public:
++	eSizeAnimation(int64_t duration, eSize from, eSize to, bool reversed = false, ePtr<eProgressInterpolator> interpolator = 0, bool isReverse = false, bool animateW = true, bool animateH = true, bool centered = false)
++		: m_duration(duration), m_from(from), m_to(to), m_reversed(reversed), m_interpolator(interpolator), m_isReverse(isReverse), m_animateW(animateW), m_animateH(animateH), m_centered(centered) {}
++
++	bool isCentered() const { return m_centered; }
++	bool animateW() const { return m_animateW; }
++	bool animateH() const { return m_animateH; }
++	bool isReverseAnim() const { return m_isReverse; }
++
++	eSize at(int64_t ms, bool reverse = false) const
++	{
++		float t = (m_duration <= 0) ? 1.0f : static_cast<float>(ms) / static_cast<float>(m_duration);
++		if (t < 0.0f) t = 0.0f;
++		if (t > 1.0f) t = 1.0f;
++		if (m_reversed ^ reverse)
++			t = 1.0f - t;
++		float p = m_interpolator ? m_interpolator->interpolate(t) : t;
++		int w = m_animateW ? static_cast<int>(m_from.width() + (m_to.width() - m_from.width()) * p) : m_to.width();
++		int h = m_animateH ? static_cast<int>(m_from.height() + (m_to.height() - m_from.height()) * p) : m_to.height();
++		return eSize(w, h);
++	}
++
++	void reset(bool reversed = false) { m_reversed = reversed; }
++	void setReversed(bool reversed) { m_reversed = reversed; }
++	int64_t getDuration() const { return m_duration; }
++	void setDuration(int64_t ms) { m_duration = ms; }
++	eSize getFromValue() const { return m_from; }
++	void setFromValue(eSize value) { m_from = value; }
++	eSize getToValue() const { return m_to; }
++	void setToValue(eSize value) { m_to = value; }
++	ePtr<eSizeAnimation> copy() const { return new eSizeAnimation(m_duration, m_from, m_to, m_reversed, m_interpolator, m_isReverse, m_animateW, m_animateH, m_centered); }
++};
++SWIG_PTR(eSizeAnimation);
++
++class eMatrixAnimation: public iObject
++{
++	DECLARE_REF(eMatrixAnimation);
++	int64_t m_duration;
++	eMatrix4x4 m_from;
++	eMatrix4x4 m_to;
++	bool m_reversed;
++	ePtr<eProgressInterpolator> m_interpolator;
++public:
++	eMatrixAnimation(int64_t duration, eMatrix4x4 from, eMatrix4x4 to, bool reversed = false, ePtr<eProgressInterpolator> interpolator = 0)
++		: m_duration(duration), m_from(from), m_to(to), m_reversed(reversed), m_interpolator(interpolator) {}
++
++	eMatrix4x4 at(int64_t ms, bool reverse = false) const
++	{
++		float t = (m_duration <= 0) ? 1.0f : static_cast<float>(ms) / static_cast<float>(m_duration);
++		if (t < 0.0f) t = 0.0f;
++		if (t > 1.0f) t = 1.0f;
++		if (m_reversed ^ reverse)
++			t = 1.0f - t;
++		float p = m_interpolator ? m_interpolator->interpolate(t) : t;
++		eMatrix4x4 out;
++		for (int r = 0; r < 4; ++r)
++			for (int c = 0; c < 4; ++c)
++				out.m[r][c] = m_from.m[r][c] + (m_to.m[r][c] - m_from.m[r][c]) * p;
++		return out;
++	}
++
++	void reset(bool reversed = false) { m_reversed = reversed; }
++	void setReversed(bool reversed) { m_reversed = reversed; }
++	int64_t getDuration() const { return m_duration; }
++	void setDuration(int64_t ms) { m_duration = ms; }
++	eMatrix4x4 getFromValue() const { return m_from; }
++	void setFromValue(eMatrix4x4 value) { m_from = value; }
++	eMatrix4x4 getToValue() const { return m_to; }
++	void setToValue(eMatrix4x4 value) { m_to = value; }
++	ePtr<eMatrixAnimation> copy() const { return new eMatrixAnimation(m_duration, m_from, m_to, m_reversed, m_interpolator); }
++};
++SWIG_PTR(eMatrixAnimation);
++
++class eWindowAnimationSet: public iObject
++{
++	DECLARE_REF(eWindowAnimationSet);
++	bool m_internal = false;
++	std::string m_key;
++	std::string m_name;
++	ePtr<eFloatAnimation> m_alpha;
++	ePtr<eFloatAnimation> m_alphaReverse;
++	ePtr<ePointAnimation> m_pos;
++	ePtr<ePointAnimation> m_posReverse;
++	ePtr<eSizeAnimation> m_size;
++	ePtr<eSizeAnimation> m_sizeReverse;
++	ePtr<eMatrixAnimation> m_matrix;
++	ePtr<eMatrixAnimation> m_matrixReverse;
++public:
++	eWindowAnimationSet() {}
++	bool isInternal() const { return m_internal; }
++	std::string getKey() const { return m_key; }
++	std::string getName() const { return m_name; }
++	ePtr<eFloatAnimation> getAlpha() const { return m_alpha; }
++	ePtr<eFloatAnimation> getAlphaReverse() const { return m_alphaReverse; }
++	ePtr<ePointAnimation> getPos() const { return m_pos; }
++	ePtr<ePointAnimation> getPosReverse() const { return m_posReverse; }
++	ePtr<eSizeAnimation> getSize() const { return m_size; }
++	ePtr<eSizeAnimation> getSizeReverse() const { return m_sizeReverse; }
++	ePtr<eMatrixAnimation> getMatrix() const { return m_matrix; }
++	ePtr<eMatrixAnimation> getMatrixReverse() const { return m_matrixReverse; }
++
++	void setInternal(bool internal) { m_internal = internal; }
++	void setKey(const std::string &key) { m_key = key; }
++	void setName(const std::string &name) { m_name = name; }
++	void setAlpha(ePtr<eFloatAnimation> alpha) { m_alpha = alpha; }
++	void setAlphaReverse(ePtr<eFloatAnimation> alpha) { m_alphaReverse = alpha; }
++	void setPos(ePtr<ePointAnimation> pos) { m_pos = pos; }
++	void setPosReverse(ePtr<ePointAnimation> pos) { m_posReverse = pos; }
++	void setSize(ePtr<eSizeAnimation> size) { m_size = size; }
++	void setSizeReverse(ePtr<eSizeAnimation> size) { m_sizeReverse = size; }
++	void setMatrix(ePtr<eMatrixAnimation> matrix) { m_matrix = matrix; }
++	void setMatrixReverse(ePtr<eMatrixAnimation> matrix) { m_matrixReverse = matrix; }
++};
++SWIG_PTR(eWindowAnimationSet);
++
++class eWindowAnimationManager
++{
++public:
++	static constexpr const char *KEY_DISABLED = "_-disabled-_";
++
++	static void setAnimationSet(ePtr<eWindowAnimationSet> set);
++	static ePtr<eWindowAnimationSet> getAnimationSet(const std::string &key);
++#ifndef SWIG
++	static PyObject *getAnimations();
++#else
++	static PyObject *getAnimations();
++#endif
++	static void setDefault(const std::string &key);
++	static std::string getDefault();
++	static void setAnimationsEnabled(bool enabled);
++	static bool isAnimationsEnabled();
++	static void setWidgetDefault();
++	static bool isWidgetAnimationsEnabled();
++	static void setWidgetAnimationsEnabled(bool enabled);
++
++	static PSignal0<void> defaultAnimationChanged;
++	static PSignal0<void> defaultWidgetAnimationChanged;
++};
++
++#endif
+diff -ruN a/lib/gui/ewindow.cpp b/lib/gui/ewindow.cpp
+--- a/lib/gui/ewindow.cpp	2026-12-27 16:19:19.010916326 +0100
++++ b/lib/gui/ewindow.cpp	2026-12-27 16:19:19.209840886 +0100
+@@ -9,6 +9,195 @@
+ 
+ int eWindow::m_has_animation_mode = -1;
+ 
++#include <chrono>
++#include <algorithm>
++
++DEFINE_REF(eProgressInterpolator);
++DEFINE_REF(eFloatAnimation);
++DEFINE_REF(ePointAnimation);
++DEFINE_REF(eSizeAnimation);
++DEFINE_REF(eMatrixAnimation);
++DEFINE_REF(eWindowAnimationSet);
++
++namespace {
++std::map<std::string, ePtr<eWindowAnimationSet>> g_animSets;
++std::string g_defaultAnimKey = eWindowAnimationManager::KEY_DISABLED;
++bool g_animsEnabled = true;
++bool g_widgetAnimsEnabled = false;
++
++int64_t nowMs()
++{
++	using namespace std::chrono;
++	return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
++}
++}
++
++PSignal0<void> eWindowAnimationManager::defaultAnimationChanged;
++PSignal0<void> eWindowAnimationManager::defaultWidgetAnimationChanged;
++
++void eWindowAnimationManager::setAnimationSet(ePtr<eWindowAnimationSet> set)
++{
++	if (set)
++		g_animSets[set->getKey()] = set;
++}
++
++ePtr<eWindowAnimationSet> eWindowAnimationManager::getAnimationSet(const std::string &key)
++{
++	auto it = g_animSets.find(key);
++	if (it != g_animSets.end())
++		return it->second;
++	return 0;
++}
++
++PyObject *eWindowAnimationManager::getAnimations()
++{
++	PyObject *dict = PyDict_New();
++	for (const auto &kv : g_animSets)
++	{
++		if (!kv.second || kv.second->isInternal())
++			continue;
++		PyObject *val = PyUnicode_FromString(kv.second->getName().c_str());
++		PyDict_SetItemString(dict, kv.first.c_str(), val);
++		Py_DECREF(val);
++	}
++	return dict;
++}
++
++void eWindowAnimationManager::setDefault(const std::string &key)
++{
++	if (g_defaultAnimKey != key)
++	{
++		g_defaultAnimKey = key;
++		defaultAnimationChanged();
++	}
++}
++
++std::string eWindowAnimationManager::getDefault()
++{
++	return g_defaultAnimKey;
++}
++
++void eWindowAnimationManager::setAnimationsEnabled(bool enabled)
++{
++	g_animsEnabled = enabled;
++}
++
++bool eWindowAnimationManager::isAnimationsEnabled()
++{
++	return g_animsEnabled;
++}
++
++void eWindowAnimationManager::setWidgetDefault()
++{
++	defaultWidgetAnimationChanged();
++}
++
++bool eWindowAnimationManager::isWidgetAnimationsEnabled()
++{
++	return g_widgetAnimsEnabled;
++}
++
++void eWindowAnimationManager::setWidgetAnimationsEnabled(bool enabled)
++{
++	g_widgetAnimsEnabled = enabled;
++}
++
++bool eWindow::setShowHideAnimation(const std::string &animation_key)
++{
++	m_animationKey = animation_key;
++	return true;
++}
++
++void eWindow::neverAnimate()
++{
++	m_neverAnimate = true;
++}
++
++void eWindow::animStep()
++{
++	if (!m_animRunning)
++		return;
++	std::string key = m_animationKey.empty() ? eWindowAnimationManager::getDefault() : m_animationKey;
++	ePtr<eWindowAnimationSet> set = eWindowAnimationManager::getAnimationSet(key);
++	if (!set || m_animDurationMs <= 0)
++	{
++		m_animRunning = false;
++		if (m_animHiding)
++		{
++			m_animHiding = false;
++			eWidget::hide();
++			move(m_animBasePos);
++			resize(m_animBaseSize);
++			hideAnimationFinished();
++		}
++		return;
++	}
++
++	int64_t elapsed = nowMs() - m_animStartMs;
++	bool done = elapsed >= m_animDurationMs;
++	if (done)
++		elapsed = m_animDurationMs;
++
++	ePtr<ePointAnimation> posAnim = m_animHiding ? set->getPosReverse() : set->getPos();
++	if (posAnim)
++	{
++		ePoint delta = posAnim->at(elapsed, false);
++		move(ePoint(m_animBasePos.x() + delta.x(), m_animBasePos.y() + delta.y()));
++	}
++
++	ePtr<eSizeAnimation> sizeAnim = m_animHiding ? set->getSizeReverse() : set->getSize();
++	if (sizeAnim && m_animBaseSize.width() > 0 && m_animBaseSize.height() > 0)
++	{
++		eSize s = sizeAnim->at(elapsed, false);
++		int nw = sizeAnim->animateW() ? std::max(1, m_animBaseSize.width() - s.width()) : m_animBaseSize.width();
++		int nh = sizeAnim->animateH() ? std::max(1, m_animBaseSize.height() - s.height()) : m_animBaseSize.height();
++		resize(eSize(nw, nh));
++		if (sizeAnim->isCentered())
++		{
++			int ox = (m_animBaseSize.width() - nw) / 2;
++			int oy = (m_animBaseSize.height() - nh) / 2;
++			move(ePoint(m_animBasePos.x() + ox, m_animBasePos.y() + oy));
++		}
++	}
++
++	ePtr<eMatrixAnimation> matAnim = m_animHiding ? set->getMatrixReverse() : set->getMatrix();
++	if (matAnim && m_animBaseSize.width() > 0 && m_animBaseSize.height() > 0)
++	{
++		eMatrix4x4 m = matAnim->at(elapsed, false);
++		float sx = std::max(0.05f, std::fabs(m.at(0, 0)));
++		float sy = std::max(0.05f, std::fabs(m.at(1, 1)));
++		int nw = std::max(1, static_cast<int>(m_animBaseSize.width() * sx));
++		int nh = std::max(1, static_cast<int>(m_animBaseSize.height() * sy));
++		int ox = (m_animBaseSize.width() - nw) / 2;
++		int oy = (m_animBaseSize.height() - nh) / 2;
++		resize(eSize(nw, nh));
++		move(ePoint(m_animBasePos.x() + ox, m_animBasePos.y() + oy));
++	}
++
++	if (done)
++	{
++		m_animRunning = false;
++		if (m_animHiding)
++		{
++			m_animHiding = false;
++			eWidget::hide();
++			move(m_animBasePos);
++			resize(m_animBaseSize);
++			hideAnimationFinished();
++		}
++		else
++		{
++			move(m_animBasePos);
++			resize(m_animBaseSize);
++		}
++	}
++	else if (m_animTimer)
++	{
++		m_animTimer->start(16, true);
++	}
++}
++
++
+ eWindow::eWindow(eWidgetDesktop *desktop, int z): eWidget(0)
+ {
+ 	m_flags = 0;
+@@ -164,6 +353,34 @@
+ 		eAVControl::getInstance()->setOSDWindowVisible(this, true);
+ 	if (m_animation_mode & 0x01)
+ 		m_desktop->sendShow(position(), size());
++	if (m_animTimer)
++		m_animTimer->stop();
++	m_animRunning = false;
++	m_animHiding = false;
++	std::string key = m_animationKey.empty() ? eWindowAnimationManager::getDefault() : m_animationKey;
++	ePtr<eWindowAnimationSet> set = (!m_neverAnimate && eWindowAnimationManager::isAnimationsEnabled() && key != eWindowAnimationManager::KEY_DISABLED) ? eWindowAnimationManager::getAnimationSet(key) : 0;
++	if (set && (set->getPos() || set->getSize() || set->getMatrix() || set->getAlpha()))
++	{
++		m_animBasePos = position();
++		m_animBaseSize = size();
++		int64_t dur = 0;
++		if (set->getPos()) dur = std::max(dur, set->getPos()->getDuration());
++		if (set->getSize()) dur = std::max(dur, set->getSize()->getDuration());
++		if (set->getMatrix()) dur = std::max(dur, set->getMatrix()->getDuration());
++		if (set->getAlpha()) dur = std::max(dur, set->getAlpha()->getDuration());
++		if (dur > 0)
++		{
++			m_animDurationMs = dur;
++			m_animStartMs = nowMs();
++			m_animRunning = true;
++			if (!m_animTimer)
++			{
++				m_animTimer = eTimer::create(eApp);
++				CONNECT(m_animTimer->timeout, eWindow::animStep);
++			}
++			animStep();
++		}
++	}
+ 	eWidget::show();
+ }
+ 
+@@ -173,7 +390,37 @@
+ 		eAVControl::getInstance()->setOSDWindowVisible(this, false);
+ 	if (m_animation_mode & 0x10)
+ 		m_desktop->sendHide(position(), size());
++	std::string key = m_animationKey.empty() ? eWindowAnimationManager::getDefault() : m_animationKey;
++	ePtr<eWindowAnimationSet> set = (!m_neverAnimate && isVisible() && eWindowAnimationManager::isAnimationsEnabled() && key != eWindowAnimationManager::KEY_DISABLED) ? eWindowAnimationManager::getAnimationSet(key) : 0;
++	if (set && (set->getPosReverse() || set->getSizeReverse() || set->getMatrixReverse() || set->getAlphaReverse()))
++	{
++		if (!m_animRunning)
++		{
++			m_animBasePos = position();
++			m_animBaseSize = size();
++		}
++		int64_t dur = 0;
++		if (set->getPosReverse()) dur = std::max(dur, set->getPosReverse()->getDuration());
++		if (set->getSizeReverse()) dur = std::max(dur, set->getSizeReverse()->getDuration());
++		if (set->getMatrixReverse()) dur = std::max(dur, set->getMatrixReverse()->getDuration());
++		if (set->getAlphaReverse()) dur = std::max(dur, set->getAlphaReverse()->getDuration());
++		if (dur > 0)
++		{
++			m_animHiding = true;
++			m_animDurationMs = dur;
++			m_animStartMs = nowMs();
++			m_animRunning = true;
++			if (!m_animTimer)
++			{
++				m_animTimer = eTimer::create(eApp);
++				CONNECT(m_animTimer->timeout, eWindow::animStep);
++			}
++			animStep();
++			return;
++		}
++	}
+ 	eWidget::hide();
++	hideAnimationFinished();
+ }
+ 
+ void eWindow::setOSDAutoHideActive(bool active)
+diff -ruN a/lib/gui/ewindow.h b/lib/gui/ewindow.h
+--- a/lib/gui/ewindow.h	2026-12-27 16:19:18.990916059 +0100
++++ b/lib/gui/ewindow.h	2026-12-27 16:19:19.208763193 +0100
+@@ -3,6 +3,8 @@
+ 
+ #include <lib/gui/ewidget.h>
+ #include <lib/gui/ewindowstyle.h>
++#include <lib/gui/ewindowanimation.h>
++#include <lib/base/ebase.h>
+ 
+ class eWidgetDesktop;
+ 
+@@ -32,6 +34,9 @@
+ 	void setFlag(int flags);
+ 	void clearFlag(int flags);
+ 	void setAnimationMode(int mode);
++	PSignal0<void> hideAnimationFinished;
++	bool setShowHideAnimation(const std::string &animation_key);
++	void neverAnimate();
+ protected:
+ 	enum eWindowEvents
+ 	{
+@@ -47,6 +52,16 @@
+ 	eWidgetDesktop *m_desktop;
+ 	int m_animation_mode;
+ 	static int m_has_animation_mode;
++	std::string m_animationKey;
++	bool m_neverAnimate = false;
++	bool m_animHiding = false;
++	bool m_animRunning = false;
++	int64_t m_animStartMs = 0;
++	int64_t m_animDurationMs = 0;
++	ePoint m_animBasePos;
++	eSize m_animBaseSize;
++	ePtr<eTimer> m_animTimer;
++	void animStep();
+ };
+ 
+ #endif
+diff -ruN a/lib/python/Components/ScreenAnimations.py b/lib/python/Components/ScreenAnimations.py
+--- a/lib/python/Components/ScreenAnimations.py	1970-01-01 01:00:00.000000000 +0100
++++ b/lib/python/Components/ScreenAnimations.py	2026-12-27 16:19:19.224919180 +0100
+@@ -0,0 +1,144 @@
++from enigma import getDesktop, eSize, ePoint, eMatrix4x4, eFloatAnimation, ePointAnimation, eSizeAnimation, eMatrixAnimation, eLinearInterpolator, eAcclerateInterpolator, eDecelerateInterpolator, eOvershootInterpolator, eBounceInterpolator, eWindowAnimationManager, eWindowAnimationSet
++from Tools.Directories import resolveFilename, fileExists, SCOPE_SKIN
++import xml.etree.ElementTree as ET
++
++
++class ScreenAnimations(object):
++	def __init__(self):
++		self._desktopSize = getDesktop(0).size()
++
++	def loadDefault(self):
++		animset = eWindowAnimationSet.create()
++		animset.setKey(eWindowAnimationManager.KEY_DISABLED)
++		animset.setName(_("Disable Animations"))
++		eWindowAnimationManager.setAnimationSet(animset)
++		for f in (resolveFilename(SCOPE_SKIN, "animations.xml"), "/usr/share/enigma2/animations.xml"):
++			if f and fileExists(f):
++				self.fromXML(filesource=f)
++
++	def fromXML(self, filesource=None, xml=None):
++		if filesource:
++			root = ET.parse(filesource).getroot()
++		else:
++			root = ET.fromstring(xml)
++		for animation in root:
++			try:
++				attrib = animation.attrib
++				key = attrib["key"]
++				name = _(attrib.get("title", key))
++				internal = "internal" in attrib
++				duration = int(attrib.get("duration", 0))
++				alpha = pos = size = matrix = 0
++				alpha_hide = pos_hide = size_hide = rotate_hide = 0
++				for item in animation:
++					if item.tag == "alpha":
++						alpha = self._buildFloatAnimation(item, duration, self._buildInterpolator(attrib))
++					elif item.tag == "position":
++						pos = self._buildPointAnimation(item, duration, self._buildInterpolator(attrib))
++					elif item.tag == "size":
++						size = self._buildSizeAnimation(item, duration, self._buildInterpolator(attrib))
++					elif item.tag == "rotate":
++						matrix = self._buildMatrixAnimation(item, duration, self._buildInterpolator(attrib))
++					elif item.tag == "alpha_hide":
++						alpha_hide = self._buildFloatAnimation(item, duration, self._buildInterpolator(attrib))
++					elif item.tag == "position_hide":
++						pos_hide = self._buildPointAnimation(item, duration, self._buildInterpolator(attrib))
++					elif item.tag == "size_hide":
++						size_hide = self._buildSizeAnimation(item, duration, self._buildInterpolator(attrib))
++					elif item.tag == "rotate_hide":
++						rotate_hide = self._buildMatrixAnimation(item, duration, self._buildInterpolator(attrib))
++
++				if alpha or pos or size or matrix or alpha_hide or pos_hide or size_hide or rotate_hide:
++					animset = eWindowAnimationSet.create()
++					animset.setKey(key)
++					animset.setName(name)
++					animset.setInternal(internal)
++					if alpha:
++						animset.setAlpha(alpha)
++					if pos:
++						animset.setPos(pos)
++					if size:
++						animset.setSize(size)
++					if matrix:
++						animset.setMatrix(matrix)
++					if alpha_hide:
++						animset.setAlphaReverse(alpha_hide)
++					if pos_hide:
++						animset.setPosReverse(pos_hide)
++					if size_hide:
++						animset.setSizeReverse(size_hide)
++					if rotate_hide:
++						animset.setMatrixReverse(rotate_hide)
++					eWindowAnimationManager.setAnimationSet(animset)
++			except Exception as ex:
++				print(f"[ScreenAnimations] FAILED to parse xml animation {animation.tag} {animation.attrib}: {ex}")
++
++	def _buildInterpolator(self, attrib):
++		interpolator = eLinearInterpolator.create()
++		key = attrib.get("interpolate", "linear")
++		if key == "accelerate":
++			interpolator = eAcclerateInterpolator.create(float(attrib["factor"])) if "factor" in attrib else eAcclerateInterpolator.create()
++		elif key == "decelerate":
++			interpolator = eDecelerateInterpolator.create(float(attrib["factor"])) if "factor" in attrib else eDecelerateInterpolator.create()
++		elif key == "overshoot":
++			interpolator = eOvershootInterpolator.create(float(attrib["tension"])) if "tension" in attrib else eOvershootInterpolator.create()
++		elif key == "bounce":
++			interpolator = eBounceInterpolator.create()
++		return interpolator
++
++	def _buildFloatAnimation(self, item, duration, interpolator=0):
++		attrs = item.attrib
++		if "interpolate" in attrs:
++			interpolator = self._buildInterpolator(attrs)
++		isReverse = item.tag == "alpha_hide"
++		fromValue = float(attrs["val"])
++		toValue = 1.0
++		if isReverse:
++			return eFloatAnimation.create(duration, toValue, fromValue, False, interpolator)
++		return eFloatAnimation.create(duration, fromValue, toValue, False, interpolator)
++
++	def _buildPointAnimation(self, item, duration, interpolator=0):
++		attrs = item.attrib
++		if "interpolate" in attrs:
++			interpolator = self._buildInterpolator(attrs)
++		isReverse = item.tag == "position_hide"
++		animateX = "animateX" in attrs
++		animateY = "animateY" in attrs
++		if not animateX and not animateY:
++			animateX = animateY = True
++
++		factor = float(attrs["val"])
++		x = int(self._desktopSize.width() * factor)
++		y = int(self._desktopSize.height() * factor)
++
++		if isReverse:
++			fromPos = ePoint()
++			toPos = ePoint(x, y)
++		else:
++			fromPos = ePoint(x, y)
++			toPos = ePoint()
++		return ePointAnimation.create(duration, fromPos, toPos, factor, False, interpolator, isReverse, animateX, animateY)
++
++	def _buildSizeAnimation(self, item, duration, interpolator=0):
++		attrs = item.attrib
++		if "interpolate" in attrs:
++			interpolator = self._buildInterpolator(attrs)
++		isReverse = item.tag == "size_hide"
++		animateW = "animateW" in attrs
++		animateH = "animateH" in attrs
++		centered = "centered" in attrs
++		if not animateW and not animateH:
++			animateW = animateH = True
++		w, h = attrs["val"].split(",")
++		fromSize = eSize(int(w), int(h))
++		toSize = eSize()
++		return eSizeAnimation.create(duration, fromSize, toSize, False, interpolator, isReverse, animateW, animateH, centered)
++
++	def _buildMatrixAnimation(self, item, duration, interpolator=0):
++		attrs = item.attrib
++		if "interpolate" in attrs:
++			interpolator = self._buildInterpolator(attrs)
++		x, y = float(attrs.get("x", "0")), float(attrs.get("y", "0"))
++		fromMatrix = eMatrix4x4.rotateX(x) * eMatrix4x4.rotateY(y)
++		toMatrix = eMatrix4x4.identity()
++		return eMatrixAnimation.create(duration, fromMatrix, toMatrix, False, interpolator)
+diff -ruN a/lib/python/enigma_python.i b/lib/python/enigma_python.i
+--- a/lib/python/enigma_python.i	2026-12-27 16:19:19.050916859 +0100
++++ b/lib/python/enigma_python.i	2026-12-27 16:19:19.210036222 +0100
+@@ -74,6 +74,7 @@
+ #include <lib/gui/erectangle.h>
+ #include <lib/gui/estack.h>
+ #include <lib/gui/ebutton.h>
++#include <lib/gui/ewindowanimation.h>
+ #include <lib/gui/ewindow.h>
+ #include <lib/gui/ewidgetdesktop.h>
+ #include <lib/gui/ewindowstyle.h>
+@@ -281,6 +282,7 @@
+ %include <lib/gui/ecanvas.h>
+ %include <lib/gui/eqrcode.h>
+ %include <lib/gui/ebutton.h>
++%include <lib/gui/ewindowanimation.h>
+ %include <lib/gui/ewindow.h>
+ %include <lib/gui/eslider.h>
+ %include <lib/gui/epositiongauge.h>
+diff -ruN a/lib/python/Screens/AnimationSetup.py b/lib/python/Screens/AnimationSetup.py
+--- a/lib/python/Screens/AnimationSetup.py	1970-01-01 01:00:00.000000000 +0100
++++ b/lib/python/Screens/AnimationSetup.py	2026-12-27 16:19:19.229919247 +0100
+@@ -0,0 +1,143 @@
++from enigma import eWindowAnimationManager, getDesktop
++from Components.config import config, ConfigInteger, ConfigOnOff, ConfigText, getConfigListEntry
++from Components.ActionMap import ActionMap, NumberActionMap
++from Components.ConfigList import ConfigListScreen
++from Components.Label import Label
++from Components.MenuList import MenuList
++from Components.Sources.StaticText import StaticText
++from Screens.MessageBox import MessageBox
++from Screens.Screen import Screen
++
++config.osd.window_animation = ConfigOnOff(default=True)
++config.osd.window_animation_default = ConfigText(default=eWindowAnimationManager.KEY_DISABLED)
++config.osd.widget_animation = ConfigOnOff(default=False)
++config.osd.widget_animation_display = ConfigOnOff(default=False)
++config.osd.widget_animation_duration = ConfigInteger(default=400, limits=(50, 1000))
++
++
++def _syncAnimationConfig():
++	eWindowAnimationManager.setAnimationsEnabled(bool(config.osd.window_animation.value))
++	eWindowAnimationManager.setDefault(config.osd.window_animation_default.value)
++
++
++config.osd.window_animation.addNotifier(lambda cfg: _syncAnimationConfig(), initial_call=True)
++config.osd.window_animation_default.addNotifier(lambda cfg: _syncAnimationConfig(), initial_call=True)
++
++
++class AnimationSetup(Screen):
++	skin = """
++		<screen name="AnimationSetup" position="center,120" size="820,520" title="Animation Setup">
++			<ePixmap pixmap="skin_default/buttons/red.png" position="10,5" size="200,40" alphatest="on" />
++			<ePixmap pixmap="skin_default/buttons/green.png" position="210,5" size="200,40" alphatest="on" />
++			<ePixmap pixmap="skin_default/buttons/yellow.png" position="410,5" size="200,40" alphatest="on" />
++			<ePixmap pixmap="skin_default/buttons/blue.png" position="610,5" size="200,40" alphatest="on" />
++			<widget name="key_red" position="10,5" size="200,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="#9f1313" transparent="1" shadowColor="black" shadowOffset="-2,-2" />
++			<widget name="key_green" position="210,5" size="200,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="#1f771f" transparent="1" shadowColor="black" shadowOffset="-2,-2" />
++			<widget name="key_yellow" position="410,5" size="200,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="#a08500" transparent="1" shadowColor="black" shadowOffset="-2,-2" />
++			<widget name="key_blue" position="610,5" size="200,40" zPosition="1" font="Regular;20" halign="center" valign="center" backgroundColor="#18188b" transparent="1" shadowColor="black" shadowOffset="-2,-2" />
++			<eLabel position="10,50" size="800,1" backgroundColor="grey" />
++			<widget name="list" position="10,60" size="800,390" enableWrapAround="1" scrollbarMode="showOnDemand" />
++			<eLabel position="10,480" size="800,1" backgroundColor="grey" />
++			<widget name="selected_info" position="10,488" size="800,25" font="Regular;22" halign="center" />
++		</screen>"""
++
++	def __init__(self, session):
++		Screen.__init__(self, session)
++		self["list"] = MenuList([], enableWrapAround=True)
++
++		self["key_red"] = Label(_("Cancel"))
++		self["key_green"] = Label(_("Save"))
++		self["key_yellow"] = Label(_("Extended"))
++		self["key_blue"] = Label(_("Preview"))
++		self["selected_info"] = Label(_("* current animation"))
++
++		self["SetupActions"] = ActionMap(["SetupActions", "ColorActions"],
++		{
++			"save": self._ok,
++			"cancel": self.close,
++			"ok": self._ok,
++			"blue": self._preview,
++			"yellow": self._extended,
++		}, -3)
++		self.reload()
++
++	def reload(self):
++		from Components.ScreenAnimations import ScreenAnimations
++		ScreenAnimations().loadDefault()
++		animations = eWindowAnimationManager.getAnimations()
++		l = []
++		for key, name in animations.items():
++			if key == config.osd.window_animation_default.value:
++				name = "* %s" % (name)
++			l.append((name, key))
++		self["list"].setList(l)
++
++	def _getCurrent(self):
++		return self["list"].getCurrent()
++
++	def _ok(self):
++		current = self._getCurrent()
++		if current:
++			key = current[1]
++			config.osd.window_animation_default.value = key
++			config.osd.window_animation_default.save()
++			eWindowAnimationManager.setDefault(key)
++		self.close()
++
++	def _preview(self):
++		current = self._getCurrent()
++		if current:
++			self.session.open(MessageBox, current[0], MessageBox.TYPE_INFO, timeout=3, custom_animation=current[1])
++
++	def _extended(self):
++		self.session.open(ExtendedAnimationsSetup)
++
++
++class ExtendedAnimationsSetup(Screen, ConfigListScreen):
++	def __init__(self, session, windowTitle=_("Extend Animations Configuration")):
++		Screen.__init__(self, session, windowTitle=windowTitle)
++		ConfigListScreen.__init__(self, [], session=session, on_change=self._onChange)
++
++		self.skinName = "Setup"
++
++		self["key_red"] = StaticText(_("Cancel"))
++		self["key_green"] = StaticText(_("OK"))
++
++		self["actions"] = NumberActionMap(["SetupActions"],
++		{
++			"cancel": self.keyCancel,
++			"save": self.keySave,
++		}, -2)
++
++		self._dsk_osd = getDesktop(0)
++		self._dsk_dsp = getDesktop(1)
++		if not (self._dsk_dsp and self._dsk_dsp.isAnimationsEnabled()):
++			self._dsk_dsp = None
++		self._createSetup()
++
++	def _onChange(self):
++		self._createSetup()
++
++	def saveAll(self):
++		ConfigListScreen.saveAll(self)
++		self._dsk_osd.setWidgetAnimationsEnabled(config.osd.widget_animation.value)
++		if self._dsk_dsp:
++			self._dsk_dsp.setWidgetAnimationsEnabled(config.osd.widget_animation_display.value)
++		eWindowAnimationManager.setWidgetDefault()
++
++	def _createSetup(self):
++		entries = [
++			getConfigListEntry(_("OSD")),
++			getConfigListEntry(_("OSD cross-fading for text and pictures"), config.osd.widget_animation),
++		]
++		if self._dsk_dsp:
++			entries.extend([
++				getConfigListEntry(("Display")),
++				getConfigListEntry(_("Display cross-fading for text and pictures"), config.osd.widget_animation_display),
++			])
++		if config.osd.widget_animation.value or config.osd.widget_animation_display.value:
++			entries.extend([
++				getConfigListEntry(_("General Settings")),
++				getConfigListEntry(_("Cross-fading duration"), config.osd.widget_animation_duration),
++			])
++		self["config"].list = entries
+diff -ruN a/lib/python/Screens/Screen.py b/lib/python/Screens/Screen.py
+--- a/lib/python/Screens/Screen.py	2026-12-27 16:19:19.072917153 +0100
++++ b/lib/python/Screens/Screen.py	2026-12-27 16:19:19.264619400 +0100
+@@ -136,6 +136,18 @@
+ 		else:
+ 			self.session.close(self, *retVal)
+ 
++
++	def setShowHideAnimation(self, animation_key):
++		if self.instance and hasattr(self.instance, "setShowHideAnimation"):
++			return self.instance.setShowHideAnimation(animation_key)
++		return False
++
++	def neverAnimate(self):
++		if self.instance and hasattr(self.instance, "neverAnimate"):
++			self.instance.neverAnimate()
++			return True
++		return False
++
+ 	def show(self):
+ 		if not (self.shown and self.alreadyShown) and self.instance:
+ 			self.shown = True
+diff -ruN a/lib/python/skin.py b/lib/python/skin.py
+--- a/lib/python/skin.py	2026-12-27 16:19:19.157880543 +0100
++++ b/lib/python/skin.py	2026-12-27 16:19:19.265415816 +0100
+@@ -1095,6 +1095,10 @@
+ 	def animationPaused(self, value):
+ 		pass
+ 
++	def animation(self, value):
++		if hasattr(self.guiObject, "setShowHideAnimation"):
++			self.guiObject.setShowHideAnimation(value)
++
+ 	def gradient(self, value):
+ 		parts = [x.strip() for x in value.split(",")]
+ 		col = parts[1] if len(parts) > 1 and parts[0] == "transparent" else parts[0]
+diff -ruN a/lib/python/StartEnigma.py b/lib/python/StartEnigma.py
+--- a/lib/python/StartEnigma.py	2026-12-27 16:19:19.094917446 +0100
++++ b/lib/python/StartEnigma.py	2026-12-27 16:19:19.264919714 +0100
+@@ -140,7 +140,11 @@
+ 			self.popSummary()
+ 
+ 	def instantiateDialog(self, screen, *arguments, **kwargs):
+-		return self.doInstantiateDialog(screen, arguments, kwargs, self.desktop)
++		custom_animation = kwargs.pop("custom_animation", None)
++		dialog = self.doInstantiateDialog(screen, arguments, kwargs, self.desktop)
++		if custom_animation and hasattr(dialog, "setShowHideAnimation"):
++			dialog.setShowHideAnimation(custom_animation)
++		return dialog
+ 
+ 	def deleteDialog(self, screen):
+ 		screen.hide()
