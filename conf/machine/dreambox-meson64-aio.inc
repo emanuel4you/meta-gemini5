@@ -13,3 +13,5 @@ MACHINE_ESSENTIAL_EXTRA_RRECOMMENDS:append = " dreammosaic enigma2-plugin-system
 PREFERRED_PROVIDER_virtual/egl = "meson-mali"
 PREFERRED_PROVIDER_virtual/libgles2 = "meson-mali"
 MACHINE_ESSENTIAL_EXTRA_RRECOMMENDS:append = " meson-mali"
+PREFERRED_PROVIDER_virtual/libgl = "mesa-gl"
+PREFERRED_PROVIDER_virtual/mesa = "mesa-gl"
