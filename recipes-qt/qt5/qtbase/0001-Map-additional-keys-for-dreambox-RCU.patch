@@ -1,6 +1,6 @@
 diff -ruN a/src/platformsupport/eglconvenience/qeglplatformcontext.cpp b/src/platformsupport/eglconvenience/qeglplatformcontext.cpp
---- a/src/platformsupport/eglconvenience/qeglplatformcontext.cpp	2026-12-27 13:33:30.373446076 +0100
-+++ b/src/platformsupport/eglconvenience/qeglplatformcontext.cpp	2026-12-27 13:33:30.440047563 +0100
+--- a/src/platformsupport/eglconvenience/qeglplatformcontext.cpp	2026-12-27 13:35:15.012928352 +0100
++++ b/src/platformsupport/eglconvenience/qeglplatformcontext.cpp	2026-12-27 13:35:15.078653068 +0100
 @@ -396,24 +396,7 @@
  
      const bool ok = eglMakeCurrent(m_eglDisplay, eglSurface, eglSurface, m_eglContext);
@@ -28,8 +28,8 @@ diff -ruN a/src/platformsupport/eglconvenience/qeglplatformcontext.cpp b/src/pla
          qWarning("QEGLPlatformContext: eglMakeCurrent failed: %x", eglGetError());
      }
 diff -ruN a/src/platformsupport/input/evdevkeyboard/qevdevkeyboard_defaultmap_p.h b/src/platformsupport/input/evdevkeyboard/qevdevkeyboard_defaultmap_p.h
---- a/src/platformsupport/input/evdevkeyboard/qevdevkeyboard_defaultmap_p.h	2026-12-27 13:33:30.390124296 +0100
-+++ b/src/platformsupport/input/evdevkeyboard/qevdevkeyboard_defaultmap_p.h	2026-12-27 13:33:30.441104016 +0100
+--- a/src/platformsupport/input/evdevkeyboard/qevdevkeyboard_defaultmap_p.h	2026-12-27 13:35:15.030068244 +0100
++++ b/src/platformsupport/input/evdevkeyboard/qevdevkeyboard_defaultmap_p.h	2026-12-27 13:35:15.079804568 +0100
 @@ -655,6 +655,7 @@
      { KEY_POWER,        0xffff, Qt::Key_PowerOff,       0x00, 0x00, 0x0000 },
      { KEY_PAUSE,        0xffff, Qt::Key_Pause,          0x00, 0x00, 0x0000 },
@@ -48,8 +48,8 @@ diff -ruN a/src/platformsupport/input/evdevkeyboard/qevdevkeyboard_defaultmap_p.
      { KEY_OK,           0xffff, Qt::Key_Return,         0x00, 0x00, 0x0000 },
      { KEY_INFO,         0xffff, Qt::Key_Info,           0x00, 0x00, 0x0000 },
 diff -ruN a/src/plugins/platforms/eglfs/deviceintegration/eglfs_mali/qeglfsmaliintegration.cpp b/src/plugins/platforms/eglfs/deviceintegration/eglfs_mali/qeglfsmaliintegration.cpp
---- a/src/plugins/platforms/eglfs/deviceintegration/eglfs_mali/qeglfsmaliintegration.cpp	2026-12-27 13:33:30.409462400 +0100
-+++ b/src/plugins/platforms/eglfs/deviceintegration/eglfs_mali/qeglfsmaliintegration.cpp	2026-12-27 13:33:30.441233114 +0100
+--- a/src/plugins/platforms/eglfs/deviceintegration/eglfs_mali/qeglfsmaliintegration.cpp	2026-12-27 13:35:15.050906132 +0100
++++ b/src/plugins/platforms/eglfs/deviceintegration/eglfs_mali/qeglfsmaliintegration.cpp	2026-12-27 13:35:15.079951540 +0100
 @@ -76,9 +76,7 @@
      vinfo.green.offset     = 8;
      vinfo.red.offset       = 16;
