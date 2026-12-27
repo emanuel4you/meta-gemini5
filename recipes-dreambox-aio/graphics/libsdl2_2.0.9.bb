@@ -11,24 +11,19 @@ BRANCH = "dreambox-2.0.9"
 SRC_URI = "git://github.com/opendreambox/SDL-mirror.git;protocol=https;branch=${BRANCH}"
 SRCREV = "d30bd48659316277b42b58e728d5ea574923047c"
 
-inherit autotools-brokensep binconfig-disabled pkgconfig
+inherit cmake lib_package binconfig-disabled pkgconfig
 
 BINCONFIG = "${bindir}/sdl2-config"
 
-EXTRA_OECONF = " \
-    --disable-oss --disable-esd --disable-arts --disable-diskaudio \
-    --disable-nas --disable-esd-shared --disable-pulseaudio \
-    --disable-video-dummy --disable-video-rpi --disable-video-x11 \
-    --disable-video-wayland --disable-video-opengl \
-    --enable-video-opengles --enable-video-dreambox \
-    --enable-alsa --enable-pthreads --disable-rpath \
+EXTRA_OECMAKE = " \
+    -DSDL_OSS=OFF -DSDL_ESD=OFF -DSDL_ARTS=OFF -DSDL_DISKAUDIO=OFF \
+    -DSDL_NAS=OFF -DSDL_ESD_SHARED=OFF -DSDL_PULSEAUDIO=OFF \
+    -DSDL_DUMMYVIDEO=OFF -DSDL_RPI=OFF -DSDL_X11=OFF -DSDL_WAYLAND=OFF \
+    -DSDL_OPENGL=OFF -DSDL_OPENGLES=ON -DSDL_DREAMBOX=ON \
+    -DSDL_ALSA=ON -DSDL_PTHREADS=ON -DSDL_RPATH=OFF -DSDL_SNDIO=OFF \
 "
 
 LDFLAGS += "-lEGL -lGLESv2"
 CFLAGS += "-Wno-error=incompatible-pointer-types"
-
-do_configure() {
-    oe_runconf
-}
 
 COMPATIBLE_MACHINE = "^(dreamone|dreamtwo|dreamaio)$"
