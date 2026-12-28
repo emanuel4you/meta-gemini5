@@ -870,7 +870,7 @@ class DreamMediaInfo(Converter):
 	def getText(self):
 		if getattr(self, "_suspended", False):
 			if isinstance(self._text, str):
-				return str(self._text or \"\")
+				return str(self._text or "")
 			elif isinstance(self._text, str):
 				return self._text
 			else:
@@ -954,7 +954,7 @@ class DreamMediaInfo(Converter):
 							del DreamMediaInfo._event_data_map[ident]
 
 			if data_is_valid:
-				return str(self._text or \"\") if isinstance(self._text, str) else str(self._text)
+				return str(self._text or "") if isinstance(self._text, str) else str(self._text)
 
 			epg_vals = {"epg_title": title, "n": "", "t": "", "se": "", "e": "", "epg_short": short, "is_series": False, "se_checked": False, "db_key": "", "P": "", "B": "", "L": "", "reload_time": current_time}
 			with self._shared_lock:
@@ -1013,7 +1013,7 @@ class DreamMediaInfo(Converter):
 				self._last_ident = ident
 				self._text = str(self.getTextValue(ident))
 			if isinstance(self._text, str):
-				return str(self._text or \"\")
+				return str(self._text or "")
 			elif isinstance(self._text, str):
 				return self._text
 			else:
@@ -1255,7 +1255,7 @@ class DreamMediaInfo(Converter):
 
 def _dmi_to_str(v):
 	if isinstance(v, str):
-		return str(v or \"\")
+		return str(v or "")
 	elif isinstance(v, str):
 		return v
 	else:
