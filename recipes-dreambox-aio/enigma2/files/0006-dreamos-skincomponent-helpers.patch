@@ -25,8 +25,8 @@ diff -ruN a/lib/python/Components/ServiceList.py b/lib/python/Components/Service
 +	def finish(self):
 +		self.nameCache.clear()
 diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
---- a/lib/python/Screens/Menu.py	2026-12-28 02:22:43.578213734 +0100
-+++ b/lib/python/Screens/Menu.py	2026-12-28 02:22:43.609189823 +0100
+--- a/lib/python/Screens/Menu.py	2026-12-28 03:00:54.273328752 +0100
++++ b/lib/python/Screens/Menu.py	2026-12-28 03:00:54.320818129 +0100
 @@ -41,9 +41,9 @@
  WIDGET_NUMBER = 2
  WIDGET_TEXT = 3
@@ -36,17 +36,17 @@ diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
  WIDGET_MODULE = 7
 +WIDGET_KEY = 8
  
- menuDomCache = {}
- menuDomModTime = {}
-@@ -185,6 +185,7 @@
- 		self["menu"] = List(self.menuList, indexNames=indexNames)
+ imageCache = {}
+ lastKey = None
+@@ -181,6 +181,7 @@
  		self["menu"].onSelectionChanged.append(self.selectionChanged)
- 		self["menuimage"] = Label() if menus and all(len(v) == 1 for v in menus.values()) else Pixmap()
+ 		self["menuimage"] = Pixmap()
+ 		self["pixmap"] = Pixmap()
 +		self["title"] = StaticText(getattr(self, "menuTitle", ""))
  		self["description"] = StaticText()
  		self["key_menu"] = StaticText(_("MENU"))
  		self["key_red"] = StaticText(_("Exit"))
-@@ -438,7 +439,13 @@
+@@ -429,7 +430,13 @@
  		for number, entry in enumerate(menuList):
  			number += 1
  			numberText = f"{number}  {entry[MENU_TEXT]}" if config.usage.menuEntryStyle.value in ("number", "both") else entry[MENU_TEXT]  # This is for compatibility with older skins.
