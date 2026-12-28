@@ -1,6 +1,6 @@
 diff -ruN a/lib/python/Components/ServiceList.py b/lib/python/Components/ServiceList.py
---- a/lib/python/Components/ServiceList.py	2026-12-28 00:55:25.881534466 +0100
-+++ b/lib/python/Components/ServiceList.py	2026-12-28 00:55:26.097084383 +0100
+--- a/lib/python/Components/ServiceList.py	2026-12-28 01:34:42.469110180 +0100
++++ b/lib/python/Components/ServiceList.py	2026-12-28 01:34:42.508258701 +0100
 @@ -1530,3 +1530,22 @@
  			traceback.print_exc()
  
@@ -25,27 +25,45 @@ diff -ruN a/lib/python/Components/ServiceList.py b/lib/python/Components/Service
 +	def finish(self):
 +		self.nameCache.clear()
 diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
---- a/lib/python/Screens/Menu.py	2026-12-28 01:22:37.597058174 +0100
-+++ b/lib/python/Screens/Menu.py	2026-12-28 01:22:37.625892299 +0100
-@@ -177,6 +177,15 @@
- 		self.pluginLanguageDomain = PluginLanguageDomain
- 		Screen.__init__(self, session, enableHelp=True)
- 		self.menuList = []
-+		for idx, witem in enumerate(self.list):
-+			if len(witem) > 5 and isinstance(witem[5], str):
-+				mkey = witem[5]
-+				pix = None
-+				for cand in (resolveFilename(SCOPE_GUISKIN, f"menu/{mkey}.svg"), f"/usr/share/enigma2/DreamOS-HD/skin_default/menu/{mkey}.svg"):
+--- a/lib/python/Screens/Menu.py	2026-12-28 01:34:42.473110242 +0100
++++ b/lib/python/Screens/Menu.py	2026-12-28 01:34:42.508575208 +0100
+@@ -41,9 +41,9 @@
+ WIDGET_NUMBER = 2
+ WIDGET_TEXT = 3
+ WIDGET_DESCRIPTION = 4
+-WIDGET_KEY = 5
+ WIDGET_WEIGHT = 6
+ WIDGET_MODULE = 7
++WIDGET_KEY = 8
+ 
+ menuDomCache = {}
+ menuDomModTime = {}
+@@ -185,6 +185,7 @@
+ 		self["menu"] = List(self.menuList, indexNames=indexNames)
+ 		self["menu"].onSelectionChanged.append(self.selectionChanged)
+ 		self["menuimage"] = Label() if menus and all(len(v) == 1 for v in menus.values()) else Pixmap()
++		self["title"] = StaticText(getattr(self, "menuTitle", ""))
+ 		self["description"] = StaticText()
+ 		self["key_menu"] = StaticText(_("MENU"))
+ 		self["key_red"] = StaticText(_("Exit"))
+@@ -438,7 +439,13 @@
+ 		for number, entry in enumerate(menuList):
+ 			number += 1
+ 			numberText = f"{number}  {entry[MENU_TEXT]}" if config.usage.menuEntryStyle.value in ("number", "both") else entry[MENU_TEXT]  # This is for compatibility with older skins.
+-			menu.append((numberText, entry[MENU_IMAGE], str(number), entry[MENU_TEXT], entry[MENU_DESCRIPTION], entry[MENU_KEY], entry[MENU_WEIGHT], entry[MENU_MODULE]))
++			pix = entry[MENU_IMAGE]
++			if pix is None and entry[MENU_KEY]:
++				for cand in (resolveFilename(SCOPE_GUISKIN, f"menu/{entry[MENU_KEY]}.svg"), f"/usr/share/enigma2/DreamOS-HD/skin_default/menu/{entry[MENU_KEY]}.svg"):
 +					if cand and isfile(cand):
 +						pix = LoadPixmap(cand, width=60, height=60)
 +						break
-+				self.list[idx] = witem[:5] + (pix,) + witem[6:] + (mkey,)
- 		self["menu"] = List(self.menuList)
- 		self["menu"].onSelectionChanged.append(self.selectionChanged)
- 		self["menuimage"] = Pixmap()
++			menu.append((numberText, pix, str(number), entry[MENU_TEXT], entry[MENU_DESCRIPTION], pix, entry[MENU_WEIGHT], entry[MENU_MODULE], entry[MENU_KEY]))
+ 		self["menu"].setList(menu)
+ 
+ 	def layoutFinished(self):
 diff -ruN a/lib/python/skin.py b/lib/python/skin.py
---- a/lib/python/skin.py	2026-12-28 00:55:25.892534635 +0100
-+++ b/lib/python/skin.py	2026-12-28 00:55:26.098271614 +0100
+--- a/lib/python/skin.py	2026-12-28 01:34:42.477110305 +0100
++++ b/lib/python/skin.py	2026-12-28 01:34:42.509244696 +0100
 @@ -1437,6 +1437,14 @@
  	def shadowOffset(self, value):
  		self.guiObject.setShadowOffset(parsePosition(value, self.scaleTuple))
