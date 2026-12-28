@@ -1,8 +1,8 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
-SRC_URI = "git://github.com/emanuel4you/enigma2.git;protocol=https;branch=dreamaio"
+ENIGMA2_URI = "git://github.com/emanuel4you/enigma2.git;protocol=https;branch=dreamaio"
 SRCREV = "${AUTOREV}"
-PV = "7.6.0+git${SRCPV}"
+PR:append = "-dreamaio4"
 
 DEPENDS:append = " meson-mali"
 RRECOMMENDS:${PN}:append = " kernel-module-mali"
