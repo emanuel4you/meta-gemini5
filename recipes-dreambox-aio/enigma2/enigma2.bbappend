@@ -1,6 +1,6 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
-SRC_URI = "git://github.com"
+SRC_URI = "git://github.comemanuel4you/enigma2.git;protocol=https;branch=dreamaio"
 SRCREV = "${AUTOREV}"
 PV = "7.6.0+git${SRCPV}"
 
