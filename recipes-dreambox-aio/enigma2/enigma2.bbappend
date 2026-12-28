@@ -13,4 +13,4 @@ do_install:append:dreamaio() {
     install -d ${D}${datadir}/enigma2
     install -m 0644 ${S}/data/animations.xml ${D}${datadir}/enigma2/animations.xml
 }
-PR = "r2"
+PR = "r3"
