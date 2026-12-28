@@ -287,7 +287,7 @@ class DreamMediaInfo(Converter):
 		self._shared_timer = eTimer()
 		self._shared_timer_conn = self._shared_timer.callback.append(self._flush_shared_queue)
 		self.updateTimer = eTimer()
-		self.suspended = False
+		self._suspended = False
 
 		if DreamMediaInfo._cleanup_timer is None:
 			DreamMediaInfo._start_cleanup_timer()
@@ -368,7 +368,7 @@ class DreamMediaInfo(Converter):
 		except Exception:
 			pass
 		self._in_suspend = False
-		self.suspended = suspended
+		self._suspended = suspended
 		if suspended:
 			self._shared_timer.stop()
 		else:
@@ -868,7 +868,7 @@ class DreamMediaInfo(Converter):
 
 	@cached
 	def getText(self):
-		if self.suspended:
+		if getattr(self, "_suspended", False):
 			if isinstance(self._text, str):
 				return self._text.encode("utf-8", "ignore")
 			elif isinstance(self._text, str):
