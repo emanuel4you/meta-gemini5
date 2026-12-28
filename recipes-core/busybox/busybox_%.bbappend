@@ -1,4 +1,4 @@
-PR:append = "-gp5"
+PR:append = "-dreamaio"
 
 do_install:append() {
     if [ -f ${D}${sysconfdir}/init.d/telnetd ]; then

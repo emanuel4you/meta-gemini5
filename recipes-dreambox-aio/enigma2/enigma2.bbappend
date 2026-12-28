@@ -13,4 +13,4 @@ do_install:append:dreamaio() {
     install -d ${D}${datadir}/enigma2
     install -m 0644 ${S}/data/animations.xml ${D}${datadir}/enigma2/animations.xml
 }
-PR:append = "-gp5r2"
+PR:append = "-dreamaio"
