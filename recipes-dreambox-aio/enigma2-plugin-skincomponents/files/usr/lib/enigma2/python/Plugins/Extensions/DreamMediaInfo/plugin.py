@@ -948,9 +948,9 @@ def Plugins(**kwargs):
 	return [
 		PluginDescriptor(name="DreamMediaInfo", description=_("Settings for DreamMediaInfo Converter"), where=PluginDescriptor.WHERE_PLUGINMENU, icon="dreammediainfo.svg", fnc=main),
 
-		PluginDescriptor(name="DMI DataManager (TMDB)", description="DMI DataManager", where=[PluginDescriptor.WHERE_EVENTINFO,PluginDescriptor.WHERE_EVENTVIEW,PluginDescriptor.WHERE_CHANNEL_SELECTION_RED], icon = "dreammediainfo.svg", fnc = eventInfo, needsRestart = False),
+		PluginDescriptor(name="DMI DataManager (TMDB)", description="DMI DataManager", where=[PluginDescriptor.WHERE_EVENTINFO,PluginDescriptor.WHERE_CHANNEL_SELECTION_RED], icon = "dreammediainfo.svg", fnc = eventInfo, needsRestart = False),
 
-		PluginDescriptor(name=_("DMI reset current epg-entry-data"), description="DMI", where=[PluginDescriptor.WHERE_EVENTVIEW], icon = "dreammediainfo.svg", fnc = resetEventDataMap, needsRestart = False),
+		PluginDescriptor(name=_("DMI reset current epg-entry-data"), description="DMI", where=[], icon = "dreammediainfo.svg", fnc = resetEventDataMap, needsRestart = False),
 
-		PluginDescriptor(name="DMI Suche (TMDB)", description="DMI Suche TMDB", where=[PluginDescriptor.WHERE_EVENTINFO,PluginDescriptor.WHERE_EVENTVIEW,PluginDescriptor.WHERE_CHANNEL_SELECTION_RED], icon = "dreammediainfo.svg", fnc = eventInfoSearch, needsRestart = False),
+		PluginDescriptor(name="DMI Suche (TMDB)", description="DMI Suche TMDB", where=[PluginDescriptor.WHERE_EVENTINFO,PluginDescriptor.WHERE_CHANNEL_SELECTION_RED], icon = "dreammediainfo.svg", fnc = eventInfoSearch, needsRestart = False),
 	]

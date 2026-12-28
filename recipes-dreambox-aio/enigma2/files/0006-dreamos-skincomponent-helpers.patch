@@ -1,6 +1,6 @@
 diff -ruN a/lib/python/Components/ServiceList.py b/lib/python/Components/ServiceList.py
---- a/lib/python/Components/ServiceList.py	2026-12-28 01:34:42.469110180 +0100
-+++ b/lib/python/Components/ServiceList.py	2026-12-28 01:34:42.508258701 +0100
+--- a/lib/python/Components/ServiceList.py	2026-12-28 02:22:43.574213671 +0100
++++ b/lib/python/Components/ServiceList.py	2026-12-28 02:22:43.608918544 +0100
 @@ -1530,3 +1530,22 @@
  			traceback.print_exc()
  
@@ -25,8 +25,8 @@ diff -ruN a/lib/python/Components/ServiceList.py b/lib/python/Components/Service
 +	def finish(self):
 +		self.nameCache.clear()
 diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
---- a/lib/python/Screens/Menu.py	2026-12-28 01:52:24.178967107 +0100
-+++ b/lib/python/Screens/Menu.py	2026-12-28 01:52:24.208341104 +0100
+--- a/lib/python/Screens/Menu.py	2026-12-28 02:22:43.578213734 +0100
++++ b/lib/python/Screens/Menu.py	2026-12-28 02:22:43.609189823 +0100
 @@ -41,9 +41,9 @@
  WIDGET_NUMBER = 2
  WIDGET_TEXT = 3
@@ -36,17 +36,17 @@ diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
  WIDGET_MODULE = 7
 +WIDGET_KEY = 8
  
- imageCache = {}
- lastKey = None
-@@ -181,6 +181,7 @@
+ menuDomCache = {}
+ menuDomModTime = {}
+@@ -185,6 +185,7 @@
+ 		self["menu"] = List(self.menuList, indexNames=indexNames)
  		self["menu"].onSelectionChanged.append(self.selectionChanged)
- 		self["menuimage"] = Pixmap()
- 		self["pixmap"] = Pixmap()
+ 		self["menuimage"] = Label() if menus and all(len(v) == 1 for v in menus.values()) else Pixmap()
 +		self["title"] = StaticText(getattr(self, "menuTitle", ""))
  		self["description"] = StaticText()
  		self["key_menu"] = StaticText(_("MENU"))
  		self["key_red"] = StaticText(_("Exit"))
-@@ -429,7 +430,13 @@
+@@ -438,7 +439,13 @@
  		for number, entry in enumerate(menuList):
  			number += 1
  			numberText = f"{number}  {entry[MENU_TEXT]}" if config.usage.menuEntryStyle.value in ("number", "both") else entry[MENU_TEXT]  # This is for compatibility with older skins.
@@ -62,8 +62,8 @@ diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
  
  	def layoutFinished(self):
 diff -ruN a/lib/python/skin.py b/lib/python/skin.py
---- a/lib/python/skin.py	2026-12-28 01:34:42.477110305 +0100
-+++ b/lib/python/skin.py	2026-12-28 01:34:42.509244696 +0100
+--- a/lib/python/skin.py	2026-12-28 02:22:43.583213812 +0100
++++ b/lib/python/skin.py	2026-12-28 02:22:43.609214218 +0100
 @@ -1437,6 +1437,14 @@
  	def shadowOffset(self, value):
  		self.guiObject.setShadowOffset(parsePosition(value, self.scaleTuple))
@@ -79,3 +79,47 @@ diff -ruN a/lib/python/skin.py b/lib/python/skin.py
  	def size(self, value):
  		self.guiObject.resize(eSize(*value) if isinstance(value, tuple) else parseSize(value, self.scaleTuple, self.guiObject, self.desktop))
  
+@@ -2885,3 +2893,43 @@
+ 	if len(d) == 1:
+ 		return int(d[0] * getSkinFactor())
+ 	return tuple(int(value * getSkinFactor()) if isinstance(value, (int, float)) else value for value in d)
++
++
++def applySingleAttribute(guiObject, desktop, attrib, value, scale=((1, 1), (1, 1))):
++	applyAllAttributes(guiObject, desktop, [(attrib, value)], scale)
++
++class ComponentSizes:
++	def __init__(self):
++		self._sizes = {}
++	def __getitem__(self, key):
++		return self._sizes.get(key, {})
++	def __setitem__(self, key, val):
++		self._sizes[key] = val
++	def get(self, key, default=None):
++		return self._sizes.get(key, default if default is not None else {})
++	def reload(self):
++		pass
++
++class TemplatedColors:
++	def __init__(self):
++		self.colors = {}
++	def __getitem__(self, key):
++		return colors.get(key, gRGB(0xFFFFFF))
++	def get(self, key, default=None):
++		return colors.get(key, default)
++	def reload(self):
++		pass
++
++class TemplatedListFonts:
++	FACE = 0
++	SIZE = 1
++	def __init__(self):
++		self.fonts = {"Biggest": ("Regular", 42), "Bigger": ("Regular", 38), "Big": ("Regular", 34), "Medium": ("Regular", 30), "Small": ("Regular", 26), "Smaller": ("Regular", 22), "Smallest": ("Regular", 18)}
++	def __getitem__(self, key):
++		return self.fonts.get(key, ("Regular", 28))
++	def get(self, key, default=None):
++		return self.fonts.get(key, default or ("Regular", 28))
++	def reload(self):
++		pass
++
++componentSizes = ComponentSizes()
