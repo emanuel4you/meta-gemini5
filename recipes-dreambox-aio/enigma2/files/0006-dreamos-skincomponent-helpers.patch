@@ -1,7 +1,7 @@
 diff -ruN a/lib/python/Components/ServiceList.py b/lib/python/Components/ServiceList.py
---- a/lib/python/Components/ServiceList.py	2026-12-28 04:10:28.942875012 +0100
-+++ b/lib/python/Components/ServiceList.py	2026-12-28 04:10:28.972361491 +0100
-@@ -1530,3 +1530,22 @@
+--- a/lib/python/Components/ServiceList.py	2026-12-28 11:49:40.889086829 +0100
++++ b/lib/python/Components/ServiceList.py	2026-12-28 11:49:40.928512441 +0100
+@@ -1404,3 +1404,22 @@
  			traceback.print_exc()
  
  		return res
@@ -25,8 +25,8 @@ diff -ruN a/lib/python/Components/ServiceList.py b/lib/python/Components/Service
 +	def finish(self):
 +		self.nameCache.clear()
 diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
---- a/lib/python/Screens/Menu.py	2026-12-28 04:14:43.473394739 +0100
-+++ b/lib/python/Screens/Menu.py	2026-12-28 04:14:43.496304886 +0100
+--- a/lib/python/Screens/Menu.py	2026-12-28 11:49:40.894022111 +0100
++++ b/lib/python/Screens/Menu.py	2026-12-28 11:49:40.928786714 +0100
 @@ -41,9 +41,9 @@
  WIDGET_NUMBER = 2
  WIDGET_TEXT = 3
@@ -38,16 +38,7 @@ diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
  
  imageCache = {}
  lastKey = None
-@@ -181,6 +181,8 @@
- 		self["menu"].onSelectionChanged.append(self.selectionChanged)
- 		self["menuimage"] = Pixmap()
- 		self["pixmap"] = Pixmap()
-+		self["title"] = StaticText(getattr(self, "menuTitle", "") or _("Main menu"))
-+		self["Title"] = self["title"]
- 		self["description"] = StaticText()
- 		self["key_menu"] = StaticText(_("MENU"))
- 		self["key_red"] = StaticText(_("Exit"))
-@@ -429,7 +431,21 @@
+@@ -429,7 +429,21 @@
  		for number, entry in enumerate(menuList):
  			number += 1
  			numberText = f"{number}  {entry[MENU_TEXT]}" if config.usage.menuEntryStyle.value in ("number", "both") else entry[MENU_TEXT]  # This is for compatibility with older skins.
@@ -70,25 +61,53 @@ diff -ruN a/lib/python/Screens/Menu.py b/lib/python/Screens/Menu.py
  		self["menu"].setList(menu)
  
  	def layoutFinished(self):
+@@ -523,6 +537,13 @@
+ 		self.resetNumberKey()
+ 		self.close(True)
+ 
++	def setTitle(self, title):
++		Screen.setTitle(self, title)
++		if "title" in self:
++			self["title"].text = title
++		if "Title" in self:
++			self["Title"].text = title
++
+ 	def createSummary(self):
+ 		if config.usage.menuType.value == "standard":
+ 			return MenuSummary
+diff -ruN a/lib/python/Screens/Screen.py b/lib/python/Screens/Screen.py
+--- a/lib/python/Screens/Screen.py	2026-12-28 11:49:40.898839121 +0100
++++ b/lib/python/Screens/Screen.py	2026-12-28 11:49:40.928940525 +0100
+@@ -309,7 +309,7 @@
+ 				if attribute[0] == "title":
+ 					self.setTitle(_(attribute[1]))  # This translation harvest is handled by the XML scanner.
+ 		self.scale = ((bounds[0], resolution[0]), (bounds[1], resolution[1]))
+-		self.skinAttributes.sort(key=lambda a: {"position": 1}.get(a[0], 0))  # We need to make sure that certain attributes come last.
++		self.skinAttributes.sort(key=lambda a: {"flags": -1, "position": 1}.get(a[0], 0))  # We need to make sure that certain attributes come last.
+ 		applyAllAttributes(self.instance, self.desktop, self.skinAttributes, self.scale)
+ 		self.createGUIScreen(self.instance, self.desktop)
+ 
 diff -ruN a/lib/python/skin.py b/lib/python/skin.py
---- a/lib/python/skin.py	2026-12-28 04:10:28.951696430 +0100
-+++ b/lib/python/skin.py	2026-12-28 04:10:28.973264833 +0100
-@@ -1200,10 +1200,11 @@
+--- a/lib/python/skin.py	2026-12-28 11:49:40.903144649 +0100
++++ b/lib/python/skin.py	2026-12-28 11:49:40.931256196 +0100
+@@ -1085,13 +1085,11 @@
+ 			self.guiObject.setShowHideAnimation(value)
  
  	def gradient(self, value):
- 		self.guiObject.setTransparent(0)
 -		self.guiObject.setTransparent(0)
-+		if hasattr(self.guiObject, "setAlphatest"):
-+			self.guiObject.setAlphatest(2)
+-		self.guiObject.setTransparent(0)
++		self.guiObject.setTransparent(1)
  		_gargs = list(parseGradient(value))
 -		if len(_gargs) >= 4:
 -			_gargs[3] = 1
 +		if len(_gargs) >= 5:
 +			_gargs[4] = 1
  		self.guiObject.setBackgroundGradient(*_gargs)
- 
+-
  	def shadowBlur(self, value):
-@@ -1422,7 +1423,7 @@
+ 		pass
+ 
+@@ -1294,7 +1292,7 @@
  			w, h = sz.width(), sz.height()
  			if w > 0 and h > 0:
  				if hasattr(self.guiObject, "setScale"):
@@ -97,10 +116,19 @@ diff -ruN a/lib/python/skin.py b/lib/python/skin.py
  				return
  		if hasattr(self.guiObject, "setAlphatest"):
  			self.guiObject.setAlphatest(2)
-@@ -1582,6 +1583,14 @@
+@@ -1448,6 +1446,23 @@
  	def shadowOffset(self, value):
  		self.guiObject.setShadowOffset(parsePosition(value, self.scaleTuple))
  
++	def selectionRadius(self, value):
++		rad = int(value.split(",")[0])
++		if hasattr(self.guiObject, "setItemCornerRadiusSelected"):
++			self.guiObject.setItemCornerRadiusSelected(rad, 15)
++			if hasattr(self.guiObject, "setItemCornerRadiusMarkedandSelected"):
++				self.guiObject.setItemCornerRadiusMarkedandSelected(rad, 15)
++		elif hasattr(self.guiObject, "setCornerRadius"):
++			self.guiObject.setCornerRadius(rad, 15)
++
 +	def cornerEdges(self, value):
 +		if hasattr(self.guiObject, "setCornerRadius"):
 +			edge_map = {"all": 15, "top": 3, "bottom": 12, "left": 5, "right": 10, "topleft": 1, "topright": 2, "bottomleft": 4, "bottomright": 8}
@@ -112,7 +140,7 @@ diff -ruN a/lib/python/skin.py b/lib/python/skin.py
  	def size(self, value):
  		self.guiObject.resize(eSize(*value) if isinstance(value, tuple) else parseSize(value, self.scaleTuple, self.guiObject, self.desktop))
  
-@@ -3047,3 +3056,44 @@
+@@ -2780,3 +2795,44 @@
  	if len(d) == 1:
  		return int(d[0] * getSkinFactor())
  	return tuple(int(value * getSkinFactor()) if isinstance(value, (int, float)) else value for value in d)

@@ -1,7 +1,31 @@
+diff -ruN a/lib/gdi/gpixmap.cpp b/lib/gdi/gpixmap.cpp
+--- a/lib/gdi/gpixmap.cpp	2026-12-28 11:43:25.056093767 +0100
++++ b/lib/gdi/gpixmap.cpp	2026-12-28 11:43:25.084064689 +0100
+@@ -803,7 +803,7 @@
+ 		if (direction == GRADIENT_VERTICAL) {
+ 			// draw center rect
+ 			if (!mRect.empty()) {
+-				if (alphablend && !cornerData.radiusSet) {
++				if (alphablend) {
+ 					for (int y = mRect.top(); y < mRect.bottom(); ++y) {
+ 						uint32_t* dstptr = (uint32_t*)(((uint8_t*)surface->data) + y * surface->stride + mRect.left() * surface->bypp);
+ 						const gRGB* src = (gRGB*)&gradientBuf[y - area.top()];
+diff -ruN a/lib/gui/ewidget.cpp b/lib/gui/ewidget.cpp
+--- a/lib/gui/ewidget.cpp	2026-12-28 11:43:25.047093605 +0100
++++ b/lib/gui/ewidget.cpp	2026-12-28 11:43:25.083725488 +0100
+@@ -398,7 +398,7 @@
+ 		gPainter &painter = *(gPainter *)data2;
+ 		// eDebug("[eWidget] evtPaint");
+ 		// dumpRegion(*(gRegion*)data);
+-		if (!isTransparent())
++		if (!isTransparent() || m_gradient_set)
+ 		{
+ 			bool drawborder = (m_have_border_color && m_border_width);
+ 
 diff -ruN a/lib/gui/ewidget.h b/lib/gui/ewidget.h
---- a/lib/gui/ewidget.h	2026-12-27 12:39:26.819227004 +0100
-+++ b/lib/gui/ewidget.h	2026-12-27 12:39:26.860270134 +0100
-@@ -176,6 +176,7 @@
+--- a/lib/gui/ewidget.h	2026-12-28 11:43:25.042093515 +0100
++++ b/lib/gui/ewidget.h	2026-12-28 11:43:25.083566994 +0100
+@@ -188,6 +188,7 @@
  	void notifyShowHide();
  
  	void setBackgroundGradient(const gRGB& startcolor, const gRGB& midcolor, const gRGB& endcolor, uint8_t direction, bool alphablend);
@@ -9,17 +33,3 @@ diff -ruN a/lib/gui/ewidget.h b/lib/gui/ewidget.h
  
  	void setCornerRadius(int radius, uint8_t edges);
  	uint8_t getCornerRadiusEdges() { return m_cornerRadiusEdges; }
-diff -ruN a/lib/python/Components/Renderer/TunerLabel.py b/lib/python/Components/Renderer/TunerLabel.py
---- a/lib/python/Components/Renderer/TunerLabel.py	2026-12-27 12:39:26.825470148 +0100
-+++ b/lib/python/Components/Renderer/TunerLabel.py	1970-01-01 01:00:00.000000000 +0100
-@@ -1,10 +0,0 @@
--from Components.Renderer.Label import Label
--class TunerLabel(Label):
--    def __init__(self, *args):
--        Label.__init__(self)
--        idx = int(args[0]) if args and str(args[0]).isdigit() else 0
--        self.label = f"{chr(65 + idx // 2)}{(idx % 2) + 1}"
--    def applySkin(self, desktop, parent):
--        res = Label.applySkin(self, desktop, parent)
--        self.text = self.label
--        return res
