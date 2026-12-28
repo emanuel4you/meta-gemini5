@@ -49,7 +49,7 @@ from Plugins.Extensions.DreamMediaInfo.dmi_api import log, IGNORED_TITLES, custo
 from Plugins.Extensions.DreamMediaInfo.plugin import _
 from Plugins.Extensions.DreamMediaInfo.dmiWebImageSearch import DreamMediaInfoWebsearch
 from Plugins.Extensions.DreamMediaInfo import dmiTMDBLinks
-import urllib2
+import urllib.request as urllib2
 
 from enigma import ePicLoad
 from Components.AVSwitch import AVSwitch
