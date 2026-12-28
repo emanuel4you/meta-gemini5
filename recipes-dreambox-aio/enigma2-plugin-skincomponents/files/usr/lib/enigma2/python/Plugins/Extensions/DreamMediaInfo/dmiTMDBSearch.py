@@ -18,7 +18,7 @@ from Tools.BoundFunction import boundFunction
 from Tools.LoadPixmap import LoadPixmap
 from Plugins.SystemPlugins.Toolkit.NTIVirtualKeyBoard import NTIVirtualKeyBoard
 from twisted.web.client import getPage, downloadPage
-import sys, os, re, shutil, json, sqlite3, urllib2, time
+import sys, os, re, shutil, json, sqlite3, urllib.request as urllib2, time
 from os import path as os_path
 from enigma import getDesktop, ePicLoad
 from .dmiContentManager import _, getRandomUserAgent, WebClientContextFactory, urllib, sz_w, dmiDataManagerTMDBinfo, dmiDataManagerTMDBelector, dmiDataManagerTMDB, dmiDataManagerTMDBepisodeInfo
