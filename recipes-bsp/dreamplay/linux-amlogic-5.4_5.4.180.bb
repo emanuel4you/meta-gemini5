@@ -7,7 +7,7 @@ PROVIDES = "virtual/kernel"
 COMPATIBLE_MACHINE = "^(dreamplay)$"
 
 SRC_URI = " \
-    git://github.com \
+    git://github.com/oe-alliance-kernels/linux-amlogic-5.4.git;protocol=https;branch=5.4 \
     file://dreamplay.dtb \
 "
 SRCREV = "${AUTOREV}"
