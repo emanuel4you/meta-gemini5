@@ -30,7 +30,7 @@ else
 fi
 
 MESON64_MACHINES=("dreamtwo" "dreamaio" "dreamone" "dreamtv" "dreamplay")
-DREAMOS_NEXT_MACHINES=("android-arm64" "dreamtv" "dreamplay" "gemini5-raspberrypi2" "gemini5-raspberrypi3-64" "gemini5-raspberrypi4-64" "gemini5-raspberrypi5" "gemini5-raspberrypi0-2w-64")
+DREAMOS_NEXT_MACHINES=("android-arm64" "dreamtv" "dreamplay" "raspberrypi")
 ARM_MACHINES=("dm920" "dm900")
 MIPS_MACHINES=("dm7080" "dm820" "dm520" "dm7020hd" "dm7020hdv2" "dm800se" "dm800sev2" "dm500hd" "dm500hdv2" "dm8000")
 ALL_MACHINES=("${MESON64_MACHINES[@]}" "${DREAMOS_NEXT_MACHINES[@]}" "${ARM_MACHINES[@]}" "${MIPS_MACHINES[@]}")
@@ -71,9 +71,7 @@ Unterstuetzte Geraete (ipk + sysvinit):
 Neue Plattformen (.deb + systemd):
   Android APK (ARM64):   android-arm64 (Standard: Gemini5 APK | 'openatv': OpenATV APK)
   Amlogic S905X2/X3:     dreamtv (DreamTV UltraHD), dreamplay (Dreambox Play)
-  Raspberry Pi (alle):   gemini5-raspberrypi2, gemini5-raspberrypi3-64,
-                         gemini5-raspberrypi4-64, gemini5-raspberrypi5,
-                         gemini5-raspberrypi0-2w-64
+  Raspberry Pi (alle):   raspberrypi (Universal-Image fuer Pi 3 / Zero 2 W / Pi 4 / Pi 5)
 
 Beispiele:
   ./build-gp5.sh dreamtwo                  -> Flash-Image fuer Dreambox TWO
@@ -82,7 +80,7 @@ Beispiele:
   ./build-gp5.sh dreamtv                   -> Gemini5 Image (.deb/systemd) fuer DreamTV UltraHD
   ./build-gp5.sh dreamtv openatv           -> Reines OpenATV Image fuer DreamTV UltraHD
   ./build-gp5.sh dreamplay                 -> Gemini5 Image (.deb/systemd) fuer Dreambox Play
-  ./build-gp5.sh gemini5-raspberrypi4-64   -> Gemini5 Image (.deb/systemd) fuer Raspberry Pi 4
+  ./build-gp5.sh raspberrypi               -> Universal Gemini5 Image (.deb/systemd) fuer alle Pi
 ====================================================================
 HELP
     else
@@ -120,9 +118,7 @@ Supported Dreambox models (ipk + sysvinit):
 New Platforms (.deb + systemd):
   Android APK (ARM64):   android-arm64 (default: Gemini5 APK | 'openatv': OpenATV APK)
   Amlogic S905X2/X3:     dreamtv (DreamTV UltraHD), dreamplay (Dreambox Play)
-  Raspberry Pi (all):    gemini5-raspberrypi2, gemini5-raspberrypi3-64,
-                         gemini5-raspberrypi4-64, gemini5-raspberrypi5,
-                         gemini5-raspberrypi0-2w-64
+  Raspberry Pi (all):    raspberrypi (Universal image for Pi 3 / Zero 2 W / Pi 4 / Pi 5)
 
 Examples:
   ./build-gp5.sh dreamtwo                  -> Flash image for Dreambox TWO
@@ -131,7 +127,7 @@ Examples:
   ./build-gp5.sh dreamtv                   -> Gemini5 image (.deb/systemd) for DreamTV UltraHD
   ./build-gp5.sh dreamtv openatv           -> Pure OpenATV image for DreamTV UltraHD
   ./build-gp5.sh dreamplay                 -> Gemini5 image (.deb/systemd) for Dreambox Play
-  ./build-gp5.sh gemini5-raspberrypi4-64   -> Gemini5 image (.deb/systemd) for Raspberry Pi 4
+  ./build-gp5.sh raspberrypi               -> Universal Gemini5 image (.deb/systemd) for all Pi
 ====================================================================
 HELP
     fi
@@ -267,7 +263,7 @@ select_new_platform() {
         ensure_docker
         if [ "$chosen" = "android-arm64" ]; then
             [ "$vchoice" = "2" ] && run_build "$chosen" "openatv-android-apk" || run_build "$chosen" "gemini5-android-apk"
-        elif [[ "$chosen" == gemini5-raspberrypi* ]]; then
+        elif [ "$chosen" = "raspberrypi" ]; then
             [ "$vchoice" = "2" ] && run_build "$chosen" "openatv-image" || run_build "$chosen" "gemini5-image"
         else
             if [ "$UI_LANG" = "de" ]; then
@@ -467,14 +463,14 @@ case "$1" in
                 [ "$BOX" = "android-arm64" ] && run_build "$BOX" "gemini5-android-apk" || run_build "$BOX" "gemini5-image"
                 ;;
             sd|sdcard)
-                if [[ "$BOX" == gemini5-raspberrypi* ]]; then
+                if [ "$BOX" = "raspberrypi" ]; then
                     run_build "$BOX" "gemini5-image"
                 else
                     run_build "$BOX" "gemini5-image-sd"
                 fi
                 ;;
             all)
-                if [[ "$BOX" == gemini5-raspberrypi* ]]; then
+                if [ "$BOX" = "raspberrypi" ]; then
                     run_build "$BOX" "gemini5-image"
                     run_build "$BOX" "openatv-image"
                 else
@@ -486,7 +482,7 @@ case "$1" in
                 [ "$BOX" = "android-arm64" ] && run_build "$BOX" "openatv-android-apk" || run_build "$BOX" "openatv-image"
                 ;;
             openatv-sd)
-                if [[ "$BOX" == gemini5-raspberrypi* ]]; then
+                if [ "$BOX" = "raspberrypi" ]; then
                     run_build "$BOX" "openatv-image"
                 else
                     run_build "$BOX" "openatv-image-sd"
