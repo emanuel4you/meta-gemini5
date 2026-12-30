@@ -29,7 +29,16 @@ gemini5_build_sd_img() {
     rm -rf "$SD_WORK"
     mkdir -p "$SD_WORK/boot"
 
-    if [ "${MACHINE}" = "dreamaio" ]; then
+    if [ "${MACHINE}" = "dreamtv" ] || [ "${MACHINE}" = "dreamplay" ]; then
+        cat << AUTOCMD > "$SD_WORK/s905_autoscript.cmd"
+setenv bootargs "logo=osd0,loaded,0x7f800000 vout=1080p50hz,enable hdmimode=1080p50hz fb_width=1280 fb_height=720 console=ttyS0,1000000 root=/dev/mmcblk1p2 rootwait rootfstype=ext4 no_console_suspend"
+fatload mmc 0:1 0x1080000 Image.gz
+fatload mmc 0:1 0x1000000 ${MACHINE}.dtb
+booti 0x1080000 - 0x1000000
+AUTOCMD
+        mkimage -A arm64 -O linux -T script -C none -a 0 -e 0 -n "s905_autoscript" -d "$SD_WORK/s905_autoscript.cmd" "$SD_WORK/boot/s905_autoscript"
+        cp "$SD_WORK/boot/s905_autoscript" "$SD_WORK/boot/aml_autoscript"
+    elif [ "${MACHINE}" = "dreamaio" ]; then
         cat << 'AUTOCMD' > "$SD_WORK/autoexec.cmd"
 if test "${fdtfile}" = "dreamone.dtb" -o "${board}" = "dreamone"; then
     setenv bootargs "logo=osd0,loaded,0x7f800000 vout=1080p50hz,enable hdmimode=1080p50hz fb_width=1280 fb_height=720 console=ttyS0,1000000 root=/dev/mmcblk1p2 rootwait rootfstype=ext4 no_console_suspend"
@@ -73,7 +82,12 @@ AUTOCMD
     dd if=/dev/zero of="$SD_WORK/boot.vfat" bs=1M count=$BOOT_MB
     mkfs.vfat -F 32 -n "DREAMBOOT" "$SD_WORK/boot.vfat"
     mcopy -i "$SD_WORK/boot.vfat" "$SD_WORK/boot/autoexec.img" ::autoexec.img
-    if [ "${MACHINE}" = "dreamaio" ]; then
+    if [ "${MACHINE}" = "dreamtv" ] || [ "${MACHINE}" = "dreamplay" ]; then
+        mcopy -i "$SD_WORK/boot.vfat" "$SD_WORK/boot/s905_autoscript" ::s905_autoscript
+        mcopy -i "$SD_WORK/boot.vfat" "$SD_WORK/boot/aml_autoscript" ::aml_autoscript
+        mcopy -i "$SD_WORK/boot.vfat" "${DEPLOY_DIR_IMAGE}/Image.gz" ::Image.gz
+        [ ! -f "$DTB_FILE" ] || mcopy -i "$SD_WORK/boot.vfat" "$DTB_FILE" ::${MACHINE}.dtb
+    elif [ "${MACHINE}" = "dreamaio" ]; then
         mcopy -i "$SD_WORK/boot.vfat" "${DEPLOY_DIR_IMAGE}/Image.gz" ::Image.gz
         [ ! -f "${DEPLOY_DIR_IMAGE}/dreamone.dtb" ] || mcopy -i "$SD_WORK/boot.vfat" "${DEPLOY_DIR_IMAGE}/dreamone.dtb" ::dreamone.dtb
         mcopy -i "$SD_WORK/boot.vfat" "${DEPLOY_DIR_IMAGE}/dreamtwo.dtb" ::dreamtwo.dtb

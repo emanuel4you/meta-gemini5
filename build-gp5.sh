@@ -29,7 +29,7 @@ else
     UI_LANG="en"
 fi
 
-MESON64_MACHINES=("dreamtwo" "dreamaio" "dreamone")
+MESON64_MACHINES=("dreamtwo" "dreamaio" "dreamone" "dreamtv" "dreamplay")
 DREAMOS_NEXT_MACHINES=("android-arm64" "dreamtv" "dreamplay" "gemini5-raspberrypi2" "gemini5-raspberrypi3-64" "gemini5-raspberrypi4-64" "gemini5-raspberrypi5" "gemini5-raspberrypi0-2w-64")
 ARM_MACHINES=("dm920" "dm900")
 MIPS_MACHINES=("dm7080" "dm820" "dm520" "dm7020hd" "dm7020hdv2" "dm800se" "dm800sev2" "dm500hd" "dm500hdv2" "dm8000")
@@ -267,8 +267,19 @@ select_new_platform() {
         ensure_docker
         if [ "$chosen" = "android-arm64" ]; then
             [ "$vchoice" = "2" ] && run_build "$chosen" "openatv-android-apk" || run_build "$chosen" "gemini5-android-apk"
-        else
+        elif [[ "$chosen" == gemini5-raspberrypi* ]]; then
             [ "$vchoice" = "2" ] && run_build "$chosen" "openatv-image" || run_build "$chosen" "gemini5-image"
+        else
+            if [ "$UI_LANG" = "de" ]; then
+                read -rp "Image-Typ: [1] Flash-Image oder [2] SD-Card (.img) [1/2]: " ichoice
+            else
+                read -rp "Image type: [1] Flash image or [2] SD Card (.img) [1/2]: " ichoice
+            fi
+            if [ "$ichoice" = "2" ]; then
+                [ "$vchoice" = "2" ] && run_build "$chosen" "openatv-image-sd" || run_build "$chosen" "gemini5-image-sd"
+            else
+                [ "$vchoice" = "2" ] && run_build "$chosen" "openatv-image" || run_build "$chosen" "gemini5-image"
+            fi
         fi
     else
         [ "$UI_LANG" = "de" ] && echo "Ungueltige Auswahl." || echo "Invalid selection."
@@ -456,17 +467,30 @@ case "$1" in
                 [ "$BOX" = "android-arm64" ] && run_build "$BOX" "gemini5-android-apk" || run_build "$BOX" "gemini5-image"
                 ;;
             sd|sdcard)
-                run_build "$BOX" "gemini5-image-sd"
+                if [[ "$BOX" == gemini5-raspberrypi* ]]; then
+                    run_build "$BOX" "gemini5-image"
+                else
+                    run_build "$BOX" "gemini5-image-sd"
+                fi
                 ;;
             all)
-                run_build "$BOX" "gemini5-image"
-                run_build "$BOX" "gemini5-image-sd"
+                if [[ "$BOX" == gemini5-raspberrypi* ]]; then
+                    run_build "$BOX" "gemini5-image"
+                    run_build "$BOX" "openatv-image"
+                else
+                    run_build "$BOX" "gemini5-image"
+                    run_build "$BOX" "gemini5-image-sd"
+                fi
                 ;;
             openatv)
                 [ "$BOX" = "android-arm64" ] && run_build "$BOX" "openatv-android-apk" || run_build "$BOX" "openatv-image"
                 ;;
             openatv-sd)
-                run_build "$BOX" "openatv-image-sd"
+                if [[ "$BOX" == gemini5-raspberrypi* ]]; then
+                    run_build "$BOX" "openatv-image"
+                else
+                    run_build "$BOX" "openatv-image-sd"
+                fi
                 ;;
             *)
                 run_build "$BOX" "$ARG2"
