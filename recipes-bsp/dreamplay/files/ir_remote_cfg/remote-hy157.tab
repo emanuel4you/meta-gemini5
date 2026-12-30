@@ -1,0 +1,67 @@
+#*********************************************************************************************************
+#this file is used to store key map table
+# custom_name:	  name of map table
+# custom_code:	  custom code for remote device
+# release_delay	  unit:ms.release will report from kernel to user layer after this period of time
+#			  from press or repeat triggered.
+###PARAS FOR MOUSE MODE:
+# fn_key_scancode: scancode of fn key which used to swith mode
+# cursor_left_scancode: scancode of left key
+# cursor_right_scancode:  scancode of right key
+# cursor_up_scancode: scancode of up key
+# cursor_down_scancode: scancode of down key
+# cursor_ok_scancode: scancode of ok key
+#************************************************************************************************************* 
+custom_name = dreambox-remote-hy157
+custom_code = 0xcb34
+release_delay = 80
+
+fn_key_scancode = 0x31
+cursor_left_scancode = 0x14
+cursor_right_scancode = 0x16
+cursor_up_scancode = 0x11
+cursor_down_scancode = 0x19
+cursor_ok_scancode = 0x15
+
+key_begin
+		0x10 11    #0
+		0x04 2     #1
+		0x05 3     #2
+		0x06 4     #3
+		0x08 5     #4
+		0x09 6     #5
+		0x0a 7     #6
+		0x0c 8     #7
+		0x0d 9     #8
+		0x0e 10    #9
+		0x11 103   #DPAD_UP
+		0x19 108   #DPAD_DOWN
+		0x14 105   #DPAD_LEFT
+		0x16 106   #DPAD_RIGHT
+		0x01 116   #POWER
+		0x07 113   #MUTE
+		0x22 401   #BLUE
+		0x1f 398   #RED
+		0x20 399   #GREEN
+		0x21 400   #YELLOW
+		0x17 104   #PAGE_UP
+		0x1a 109   #PAGE_DOWN
+		0x13 115   #VOLUME_UP
+		0x18 114   #VOLUME_DOWN
+		0x0b 402   #CHANNEL_UP
+		0x0f 403   #CHANNEL_DOWN
+		0x1c 139   #SETTINGS
+		0x1b 358   #INFO
+		0x12 158   #BACK
+		0x15 28    #DPAD_CENTER
+		0x32 168   #REWIND
+		0x35 208   #FAST_FORWARD
+		0x33 164   #PLAY_PAUSE
+		0x34 128   #STOP_CD
+		0x30 392   #AUDIO
+		0x31 63    #F5 / MOUSE
+		0x25 388   #TEXT
+		0x36 167   #RECORD
+		0x26 102   #HOME
+key_end
+

@@ -4,7 +4,7 @@ LICENSE = "GPL-2.0-only"
 inherit kernel machine_kernel_pr
 
 PROVIDES = "virtual/kernel"
-COMPATIBLE_MACHINE = "^(dreamtv|dreamplay)$"
+COMPATIBLE_MACHINE = "^(dreamtv)$"
 
 SRC_URI = " \
     git://github.com/oe-alliance-kernels/linux-dreambox-meson64.git;protocol=https;branch=4.9.269 \

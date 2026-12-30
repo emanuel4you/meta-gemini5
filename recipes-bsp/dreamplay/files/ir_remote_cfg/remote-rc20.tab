@@ -1,0 +1,67 @@
+#*********************************************************************************************************
+#this file is used to store key map table
+# custom_name:      name of map table
+# custom_code:      custom code for remote device
+# release_delay      unit:ms.release will report from kernel to user layer after this period of time
+#              from press or repeat triggered.
+###PARAS FOR MOUSE MODE:
+# fn_key_scancode: scancode of fn key which used to swith mode
+# cursor_left_scancode: scancode of left key
+# cursor_right_scancode:  scancode of right key
+# cursor_up_scancode: scancode of up key
+# cursor_down_scancode: scancode of down key
+# cursor_ok_scancode: scancode of ok key
+#*************************************************************************************************************
+custom_name = dreambox-remote-rc20
+custom_code = 0xcb36
+release_delay = 80
+
+fn_key_scancode = 0x31
+cursor_left_scancode = 0x17
+cursor_right_scancode = 0x18
+cursor_up_scancode = 0x15
+cursor_down_scancode = 0x16
+cursor_ok_scancode = 0x19
+
+key_begin
+        0x0a 11    #0
+        0x01 2     #1
+        0x02 3     #2
+        0x03 4     #3
+        0x04 5     #4
+        0x05 6     #5
+        0x06 7     #6
+        0x07 8     #7
+        0x08 9     #8
+        0x09 10    #9
+        0x15 103   #DPAD_UP
+        0x16 108   #DPAD_DOWN
+        0x17 105   #DPAD_LEFT
+        0x18 106   #DPAD_RIGHT
+        0x21 116   #POWER
+        0x25 113   #MUTE
+        0x4c 401   #BLUE
+        0x4b 398   #RED
+        0x4a 399   #GREEN
+        0x49 400   #YELLOW
+        0x1b 104   #PAGE_UP
+        0x1a 109   #PAGE_DOWN
+        0x23 115   #VOLUME_UP
+        0x24 114   #VOLUME_DOWN
+        0x33 402   #CHANNEL_UP
+        0x34 403   #CHANNEL_DOWN
+        0x0f 139   #SETTINGS
+        0x29 358   #INFO
+        0x48 158   #BACK
+        0x19 28    #DPAD_CENTER
+        0x52 168   #REWIND
+        0x50 208   #FAST_FORWARD
+        0x51 164   #PLAY_PAUSE
+        0x53 128   #STOP_CD
+        0x30 392   #AUDIO
+        0x31 63    #F5 / MOUSE
+        0x58 388   #TEXT
+        0x36 167   #RECORD
+        0x47 102   #HOME
+key_end
+
