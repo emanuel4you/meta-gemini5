@@ -2,7 +2,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
 ENIGMA2_URI:forcevariable = "git://github.com/emanuel4you/enigma2.git;protocol=https;branch=dreamaio"
 SRC_URI:forcevariable = "git://github.com/emanuel4you/enigma2.git;protocol=https;branch=dreamaio"
-SRCREV = "74b134964efb3c78fc920710c85d8ed8734c2429"
+SRCREV = "0e2b84943a8575ae1f8e6438015f119b83e8a03e"
 PR:append = "-dreamaio22"
 
 DEPENDS:append:dreamaio = " meson-mali"
