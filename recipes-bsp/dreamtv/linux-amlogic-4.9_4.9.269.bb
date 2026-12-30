@@ -7,7 +7,8 @@ PROVIDES = "virtual/kernel"
 COMPATIBLE_MACHINE = "^(dreamtv|dreamplay)$"
 
 SRC_URI = " \
-    git://github.com \
+    git://github.com/oe-alliance-kernels/linux-dreambox-meson64.git;protocol=https;branch=4.9.269 \
+ \
     file://dreamtv.dtb \
 "
 SRCREV = "${AUTOREV}"
