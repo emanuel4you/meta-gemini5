@@ -197,7 +197,7 @@ run_build() {
             cd \"\$BUILD_DIR\"
             source env.source
             grep -q \"meta-gemini5\" conf/bblayers.conf || bitbake-layers add-layer \"/home/$HOST_USER/oe-alliance/build-enviroment/meta-gemini5\"
-            if [[ \"\$machine\" == gemini5-raspberrypi* ]] && [ -d \"/home/$HOST_USER/oe-alliance/build-enviroment/meta-raspberrypi\" ]; then
+            if [[ \"\$machine\" == raspberrypi ]] && [ -d \"/home/$HOST_USER/oe-alliance/build-enviroment/meta-raspberrypi\" ]; then
                 grep -q \"meta-raspberrypi\" conf/bblayers.conf || bitbake-layers add-layer \"/home/$HOST_USER/oe-alliance/build-enviroment/meta-raspberrypi\"
             fi
             grep -q \"^BB_NUMBER_THREADS\" conf/local.conf || echo \"BB_NUMBER_THREADS = \\\"$GP5_THREADS\\\"\" >> conf/local.conf
