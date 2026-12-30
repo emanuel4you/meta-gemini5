@@ -1,4 +1,4 @@
-SUMMARY = "Amlogic Vendor Kernel 5.4 for Dreambox Play (S905X3)"
+SUMMARY = "CoreELEC Amlogic Vendor Kernel 5.4 for Dreambox Play (S905X3)"
 LICENSE = "GPL-2.0-only"
 
 inherit kernel machine_kernel_pr
@@ -6,18 +6,15 @@ inherit kernel machine_kernel_pr
 PROVIDES = "virtual/kernel"
 COMPATIBLE_MACHINE = "^(dreamplay)$"
 
-SRC_URI = " \
-    git://github.com/CoreELEC/linux-amlogic.git;protocol=https;branch=amlogic-5.4.210 \
-    file://dreamplay.dtb \
-"
+SRC_URI = "git://github.com/CoreELEC/linux-amlogic.git;protocol=https;branch=amlogic-5.4.210"
 SRCREV = "${AUTOREV}"
-PV = "5.4.180+git"
+PV = "5.4.210+git"
 
 S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"
 B = "${WORKDIR}/build"
 
 KERNEL_IMAGETYPE = "Image.gz"
-KERNEL_DEVICETREE = ""
+KERNEL_DEVICETREE = "amlogic/sm1_s905x3_4g_1gbit.dtb"
 
 export KCFLAGS = "-Wno-error -Wno-error=incompatible-pointer-types -Wno-attribute-alias"
 
@@ -30,5 +27,7 @@ do_configure:prepend() {
 }
 
 do_deploy:append:dreamplay() {
-    install -m 0644 "${UNPACKDIR}/dreamplay.dtb" "${DEPLOYDIR}/dreamplay.dtb"
+    if [ -f "${DEPLOYDIR}/sm1_s905x3_4g_1gbit.dtb" ]; then
+        cp -f "${DEPLOYDIR}/sm1_s905x3_4g_1gbit.dtb" "${DEPLOYDIR}/dreamplay.dtb"
+    fi
 }
