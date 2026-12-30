@@ -218,7 +218,7 @@ run_build() {
 }
 
 build_all_meson64() {
-    for m in "${MESON64_MACHINES[@]}"; do
+    for m in "dreamtwo" "dreamaio" "dreamone"; do
         run_build "$m" "gemini5-image"
         run_build "$m" "gemini5-image-sd"
     done
