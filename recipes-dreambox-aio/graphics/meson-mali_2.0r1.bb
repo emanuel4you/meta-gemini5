@@ -32,4 +32,4 @@ FILES:${PN}-dev = "${includedir}"
 FILES_SOLIBSDEV = ""
 INSANE_SKIP:${PN} = "dev-so already-stripped ldflags"
 
-COMPATIBLE_MACHINE = "^(dreamone|dreamtwo|dreamaio)$"
+COMPATIBLE_MACHINE = "^(dreamone|dreamtwo|dreamaio|dreamtv|dreamplay)$"
