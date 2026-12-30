@@ -51,18 +51,3 @@ with open(mk_am, "w") as f:
     f.write(mk)
 PYEOF
 }
-
-# === Eigene Enigma2-Branches pro neuer Plattform (dreamaio bleibt 100% unberührt) ===
-ENIGMA2_BRANCH = "dreamaio"
-ENIGMA2_BRANCH:android-arm64 = "dreamaio-android"
-ENIGMA2_BRANCH:dreamtv = "dreamaio-s905x2"
-ENIGMA2_BRANCH:dreamplay = "dreamaio-s905x3"
-ENIGMA2_BRANCH:gemini5-raspberrypi2 = "dreamaio-rpi"
-ENIGMA2_BRANCH:gemini5-raspberrypi3-64 = "dreamaio-rpi"
-ENIGMA2_BRANCH:gemini5-raspberrypi4-64 = "dreamaio-rpi"
-ENIGMA2_BRANCH:gemini5-raspberrypi5 = "dreamaio-rpi"
-ENIGMA2_BRANCH:gemini5-raspberrypi0-2w-64 = "dreamaio-rpi"
-
-ENIGMA2_URI:forcevariable = "git://github.com/emanuel4you/enigma2.git;protocol=https;branch=${ENIGMA2_BRANCH}"
-SRC_URI:forcevariable = "git://github.com/emanuel4you/enigma2.git;protocol=https;branch=${ENIGMA2_BRANCH}"
-SRCREV:gemini5-dreamos = "${AUTOREV}"
