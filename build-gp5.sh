@@ -21,7 +21,6 @@ DISTRO="${DISTRO:-openatv}"
 DISTRO_TYPE="${DISTRO_TYPE:-release}"
 GP5_THREADS="${GP5_THREADS:-4}"
 
-# Language detection: German if system locale is de_*, English by default (override via GP5_LANG=en|de)
 if [ -n "${GP5_LANG:-}" ]; then
     UI_LANG="$GP5_LANG"
 elif [[ "${LC_ALL:-${LANG:-}}" == de_* ]]; then
@@ -30,10 +29,11 @@ else
     UI_LANG="en"
 fi
 
-MESON64_MACHINES=("dreamtwo" "dreamaio" "dreamone" "dreamaio")
+MESON64_MACHINES=("dreamtwo" "dreamaio" "dreamone")
+DREAMOS_NEXT_MACHINES=("android-arm64" "dreamtv" "dreamplay" "gemini5-raspberrypi2" "gemini5-raspberrypi3-64" "gemini5-raspberrypi4-64" "gemini5-raspberrypi5" "gemini5-raspberrypi0-2w-64")
 ARM_MACHINES=("dm920" "dm900")
 MIPS_MACHINES=("dm7080" "dm820" "dm520" "dm7020hd" "dm7020hdv2" "dm800se" "dm800sev2" "dm500hd" "dm500hdv2" "dm8000")
-ALL_MACHINES=("${MESON64_MACHINES[@]}" "${ARM_MACHINES[@]}" "${MIPS_MACHINES[@]}")
+ALL_MACHINES=("${MESON64_MACHINES[@]}" "${DREAMOS_NEXT_MACHINES[@]}" "${ARM_MACHINES[@]}" "${MIPS_MACHINES[@]}")
 
 show_help() {
     if [ "$UI_LANG" = "de" ]; then
@@ -44,14 +44,14 @@ show_help() {
 Verwendung:
   ./build-gp5.sh                     Interaktives Auswahlmenue starten
   ./build-gp5.sh -h | --help         Diese Hilfe anzeigen
-  ./build-gp5.sh --list              Alle unterstuetzten Boxen auflisten
+  ./build-gp5.sh --list              Alle unterstuetzten Geraete auflisten
 
 Direkt-Aufrufe (CLI):
-  ./build-gp5.sh <BOX>               Flash-Image (gemini5-image) fuer <BOX> bauen
-  ./build-gp5.sh <BOX> sd            SD-Card-Image (.sd.img.gz, nur One/Two) bauen
-  ./build-gp5.sh <BOX> all           Flash + SD-Image (nur One/Two) bauen
-  ./build-gp5.sh <BOX> openatv       Reines OpenATV-Flash-Image bauen
-  ./build-gp5.sh <BOX> openatv-sd    Reines OpenATV-SD-Card-Image (nur One/Two) bauen
+  ./build-gp5.sh <BOX>               Gemini5-Image (oder Gemini5-APK bei android-arm64) bauen
+  ./build-gp5.sh <BOX> sd            SD-Card-Image (.sd.img.gz, nur One/Two/AIO) bauen
+  ./build-gp5.sh <BOX> all           Flash + SD-Image (nur One/Two/AIO) bauen
+  ./build-gp5.sh <BOX> openatv       Reines OpenATV-Image (oder OpenATV-APK bei android-arm64) bauen
+  ./build-gp5.sh <BOX> openatv-sd    Reines OpenATV-SD-Card-Image (nur One/Two/AIO) bauen
   ./build-gp5.sh <BOX> <TARGET>      Beliebiges BitBake-Target bauen (z.B. packagegroup-gemini5)
   ./build-gp5.sh packages [BOX]      Nur den GP5-Kern (packagegroup-gemini5) bauen
   ./build-gp5.sh pkg <BOX> <PAKET>   Einzelnes Paket bauen (z.B. geminilocale)
@@ -59,20 +59,30 @@ Direkt-Aufrufe (CLI):
   ./build-gp5.sh cleanall <BOX> <P>  Paket inkl. Downloads saeubern (cleanall)
   ./build-gp5.sh rebuild <BOX> <P>   Paket saeubern (cleansstate) + neu bauen
   ./build-gp5.sh bb <BOX> "<ARGS>"   Beliebigen BitBake-Befehl ausfuehren
-  ./build-gp5.sh all-meson64         Alle 8 Images fuer One / Two / One-AIO / Two-AIO bauen
+  ./build-gp5.sh all-meson64         Alle Images fuer One / Two / AIO bauen
   ./build-gp5.sh shell [BOX]         Interaktive Container-Shell im Build-Ordner oeffnen
 
-Unterstuetzte Dreambox-Modelle:
-  Amlogic (ARM64 + SD):  dreamtwo, dreamaio, dreamone, dreamaio
+Unterstuetzte Geraete (ipk + sysvinit):
+  Amlogic (ARM64 + SD):  dreamtwo, dreamaio, dreamone
   ARM (armhf):           dm920, dm900
   MIPS (mips32el):       dm7080, dm820, dm520, dm7020hd, dm7020hdv2,
                          dm800se, dm800sev2, dm500hd, dm500hdv2, dm8000
 
+Neue Plattformen (.deb + systemd):
+  Android APK (ARM64):   android-arm64 (Standard: Gemini5 APK | 'openatv': OpenATV APK)
+  Amlogic S905X2/X3:     dreamtv (DreamTV UltraHD), dreamplay (Dreambox Play)
+  Raspberry Pi (alle):   gemini5-raspberrypi2, gemini5-raspberrypi3-64,
+                         gemini5-raspberrypi4-64, gemini5-raspberrypi5,
+                         gemini5-raspberrypi0-2w-64
+
 Beispiele:
-  ./build-gp5.sh dreamtwo            -> Flash-Image fuer Dreambox TWO
-  ./build-gp5.sh dreamtwo sd         -> Bootfaehiges SD-Card-Image fuer Dreambox TWO
-  ./build-gp5.sh dm920               -> Flash-Image fuer Dreambox DM920
-  ./build-gp5.sh packages dreamtwo   -> Nur GP5-Plugins als .ipk bauen
+  ./build-gp5.sh dreamtwo                  -> Flash-Image fuer Dreambox TWO
+  ./build-gp5.sh android-arm64             -> Gemini5 Android APK bauen
+  ./build-gp5.sh android-arm64 openatv     -> Reines OpenATV Android APK bauen
+  ./build-gp5.sh dreamtv                   -> Gemini5 Image (.deb/systemd) fuer DreamTV UltraHD
+  ./build-gp5.sh dreamtv openatv           -> Reines OpenATV Image fuer DreamTV UltraHD
+  ./build-gp5.sh dreamplay                 -> Gemini5 Image (.deb/systemd) fuer Dreambox Play
+  ./build-gp5.sh gemini5-raspberrypi4-64   -> Gemini5 Image (.deb/systemd) fuer Raspberry Pi 4
 ====================================================================
 HELP
     else
@@ -83,14 +93,14 @@ HELP
 Usage:
   ./build-gp5.sh                     Launch interactive selection menu
   ./build-gp5.sh -h | --help         Show this help message
-  ./build-gp5.sh --list              List all supported Dreambox models
+  ./build-gp5.sh --list              List all supported targets
 
 Direct CLI commands:
-  ./build-gp5.sh <BOX>               Build flash image (gemini5-image) for <BOX>
-  ./build-gp5.sh <BOX> sd            Build bootable SD card image (.sd.img.gz, One/Two only)
-  ./build-gp5.sh <BOX> all           Build both flash + SD card image (One/Two only)
-  ./build-gp5.sh <BOX> openatv       Build pure OpenATV flash image
-  ./build-gp5.sh <BOX> openatv-sd    Build pure OpenATV SD card image (One/Two only)
+  ./build-gp5.sh <BOX>               Build Gemini5 image (or Gemini5 APK for android-arm64)
+  ./build-gp5.sh <BOX> sd            Build bootable SD card image (.sd.img.gz, One/Two/AIO only)
+  ./build-gp5.sh <BOX> all           Build both flash + SD card image (One/Two/AIO only)
+  ./build-gp5.sh <BOX> openatv       Build pure OpenATV image (or OpenATV APK for android-arm64)
+  ./build-gp5.sh <BOX> openatv-sd    Build pure OpenATV SD card image (One/Two/AIO only)
   ./build-gp5.sh <BOX> <TARGET>      Build any BitBake target (e.g. packagegroup-gemini5)
   ./build-gp5.sh packages [BOX]      Build GP5 core packages only (packagegroup-gemini5)
   ./build-gp5.sh pkg <BOX> <PKG>     Build a single recipe/package (e.g. geminilocale)
@@ -98,20 +108,30 @@ Direct CLI commands:
   ./build-gp5.sh cleanall <BOX> <P>  Clean package state + downloads (cleanall)
   ./build-gp5.sh rebuild <BOX> <P>   Clean (cleansstate) and rebuild a single package
   ./build-gp5.sh bb <BOX> "<ARGS>"   Run arbitrary bitbake arguments
-  ./build-gp5.sh all-meson64         Build all 8 images for One / Two / One-AIO / Two-AIO
+  ./build-gp5.sh all-meson64         Build all images for One / Two / AIO
   ./build-gp5.sh shell [BOX]         Open an interactive container shell in build dir
 
-Supported Dreambox models:
-  Amlogic (ARM64 + SD):  dreamtwo, dreamaio, dreamone, dreamaio
+Supported Dreambox models (ipk + sysvinit):
+  Amlogic (ARM64 + SD):  dreamtwo, dreamaio, dreamone
   ARM (armhf):           dm920, dm900
   MIPS (mips32el):       dm7080, dm820, dm520, dm7020hd, dm7020hdv2,
                          dm800se, dm800sev2, dm500hd, dm500hdv2, dm8000
 
+New Platforms (.deb + systemd):
+  Android APK (ARM64):   android-arm64 (default: Gemini5 APK | 'openatv': OpenATV APK)
+  Amlogic S905X2/X3:     dreamtv (DreamTV UltraHD), dreamplay (Dreambox Play)
+  Raspberry Pi (all):    gemini5-raspberrypi2, gemini5-raspberrypi3-64,
+                         gemini5-raspberrypi4-64, gemini5-raspberrypi5,
+                         gemini5-raspberrypi0-2w-64
+
 Examples:
-  ./build-gp5.sh dreamtwo            -> Flash image for Dreambox TWO
-  ./build-gp5.sh dreamtwo sd         -> Bootable SD card image for Dreambox TWO
-  ./build-gp5.sh dm920               -> Flash image for Dreambox DM920
-  ./build-gp5.sh packages dreamtwo   -> Build GP5 plugins as .ipk packages only
+  ./build-gp5.sh dreamtwo                  -> Flash image for Dreambox TWO
+  ./build-gp5.sh android-arm64             -> Build Gemini5 Android APK
+  ./build-gp5.sh android-arm64 openatv     -> Build pure OpenATV Android APK
+  ./build-gp5.sh dreamtv                   -> Gemini5 image (.deb/systemd) for DreamTV UltraHD
+  ./build-gp5.sh dreamtv openatv           -> Pure OpenATV image for DreamTV UltraHD
+  ./build-gp5.sh dreamplay                 -> Gemini5 image (.deb/systemd) for Dreambox Play
+  ./build-gp5.sh gemini5-raspberrypi4-64   -> Gemini5 image (.deb/systemd) for Raspberry Pi 4
 ====================================================================
 HELP
     fi
@@ -136,7 +156,7 @@ ensure_docker() {
             --build-arg USER_NAME="$HOST_USER" \
             --build-arg UID="$(id -u)" \
             --build-arg GID="$(id -g)" \
-            -t "$IMAGE_NAME" "$(dirname "$ENV_DIR")"
+            -t "$IMAGE_NAME" "$META_DIR"
     fi
 }
 
@@ -146,11 +166,16 @@ run_build() {
 
     if [[ "$target" == *-image-sd ]] && ! is_meson64 "$machine"; then
         if [ "$UI_LANG" = "de" ]; then
-            echo "FEHLER: SD-Card-Images (gemini5-image-sd) werden nur fuer dreamone / dreamtwo (-aio) unterstuetzt!"
+            echo "FEHLER: SD-Card-Images (gemini5-image-sd) werden nur fuer dreamone / dreamtwo / dreamaio unterstuetzt!"
         else
-            echo "ERROR: SD card images (gemini5-image-sd) are only supported for dreamone / dreamtwo (-aio)!"
+            echo "ERROR: SD card images (gemini5-image-sd) are only supported for dreamone / dreamtwo / dreamaio!"
         fi
         exit 1
+    fi
+
+    local extra_mounts=()
+    if [ -d "/opt/android-sdk" ]; then
+        extra_mounts+=("-v" "/opt/android-sdk:/opt/android-sdk:ro")
     fi
 
     echo "================================================================="
@@ -162,6 +187,7 @@ run_build() {
     echo "================================================================="
     docker run --rm \
         -v "$ENV_DIR:/home/$HOST_USER/oe-alliance/build-enviroment" \
+        "${extra_mounts[@]}" \
         "$IMAGE_NAME" bash -c "
             set -e
             export GIT_HTTP_VERSION=HTTP/1.1
@@ -175,6 +201,9 @@ run_build() {
             cd \"\$BUILD_DIR\"
             source env.source
             grep -q \"meta-gemini5\" conf/bblayers.conf || bitbake-layers add-layer \"/home/$HOST_USER/oe-alliance/build-enviroment/meta-gemini5\"
+            if [[ \"\$machine\" == gemini5-raspberrypi* ]] && [ -d \"/home/$HOST_USER/oe-alliance/build-enviroment/meta-raspberrypi\" ]; then
+                grep -q \"meta-raspberrypi\" conf/bblayers.conf || bitbake-layers add-layer \"/home/$HOST_USER/oe-alliance/build-enviroment/meta-raspberrypi\"
+            fi
             grep -q \"^BB_NUMBER_THREADS\" conf/local.conf || echo \"BB_NUMBER_THREADS = \\\"$GP5_THREADS\\\"\" >> conf/local.conf
             grep -q \"^PARALLEL_MAKE\" conf/local.conf || echo \"PARALLEL_MAKE = \\\"-j $GP5_THREADS\\\"\" >> conf/local.conf
             bitbake $target
@@ -198,9 +227,52 @@ build_all_meson64() {
         run_build "$m" "gemini5-image-sd"
     done
     if [ "$UI_LANG" = "de" ]; then
-        echo ">>> Alle 8 Meson64-Images (One/Two Normal & AIO) wurden erfolgreich gebaut!"
+        echo ">>> Alle Meson64-Images (One/Two/AIO) wurden erfolgreich gebaut!"
     else
-        echo ">>> All 8 Meson64 images (One/Two Normal & AIO) built successfully!"
+        echo ">>> All Meson64 images (One/Two/AIO) built successfully!"
+    fi
+}
+
+select_new_platform() {
+    echo "----------------------------------------------------"
+    if [ "$UI_LANG" = "de" ]; then
+        echo "  Neue Plattformen (.deb + systemd)                 "
+    else
+        echo "  New Platforms (.deb + systemd)                    "
+    fi
+    echo "----------------------------------------------------"
+    local i=1
+    for b in "${DREAMOS_NEXT_MACHINES[@]}"; do
+        printf "  %2d) %s\n" "$i" "$b"
+        i=$((i + 1))
+    done
+    if [ "$UI_LANG" = "de" ]; then
+        echo "   0) Abbrechen"
+        echo "----------------------------------------------------"
+        read -rp "Plattform waehlen [0-${#DREAMOS_NEXT_MACHINES[@]}]: " pchoice
+    else
+        echo "   0) Cancel"
+        echo "----------------------------------------------------"
+        read -rp "Select platform [0-${#DREAMOS_NEXT_MACHINES[@]}]: " pchoice
+    fi
+    if [ "$pchoice" = "0" ]; then
+        exit 0
+    elif [ "$pchoice" -ge 1 ] && [ "$pchoice" -le "${#DREAMOS_NEXT_MACHINES[@]}" ] 2>/dev/null; then
+        local chosen="${DREAMOS_NEXT_MACHINES[$((pchoice - 1))]}"
+        if [ "$UI_LANG" = "de" ]; then
+            read -rp "Variante: [1] Gemini5 (Standard) oder [2] Reines OpenATV [1/2]: " vchoice
+        else
+            read -rp "Variant: [1] Gemini5 (default) or [2] Pure OpenATV [1/2]: " vchoice
+        fi
+        ensure_docker
+        if [ "$chosen" = "android-arm64" ]; then
+            [ "$vchoice" = "2" ] && run_build "$chosen" "openatv-android-apk" || run_build "$chosen" "gemini5-android-apk"
+        else
+            [ "$vchoice" = "2" ] && run_build "$chosen" "openatv-image" || run_build "$chosen" "gemini5-image"
+        fi
+    else
+        [ "$UI_LANG" = "de" ] && echo "Ungueltige Auswahl." || echo "Invalid selection."
+        exit 1
     fi
 }
 
@@ -246,51 +318,54 @@ show_menu() {
         echo "===================================================="
         echo "  1) Dreambox TWO  - Normal (4.9.113) - Flash-Image"
         echo "  2) Dreambox TWO  - Normal (4.9.113) - SD-Card (.img)"
-        echo "  3) Dreambox TWO  - AIO    (4.9.269) - Flash-Image"
-        echo "  4) Dreambox TWO  - AIO    (4.9.269) - SD-Card (.img)"
+        echo "  3) Dreambox AIO  - S922X  (4.9.269) - Flash-Image"
+        echo "  4) Dreambox AIO  - S922X  (4.9.269) - SD-Card (.img)"
         echo "  5) Dreambox ONE  - Normal (4.9.113) - Flash-Image"
         echo "  6) Dreambox ONE  - Normal (4.9.113) - SD-Card (.img)"
-        echo "  7) Dreambox ONE  - AIO    (4.9.269) - Flash-Image"
-        echo "  8) Dreambox ONE  - AIO    (4.9.269) - SD-Card (.img)"
-        echo "  9) ALLE 8 Meson64-Images (One/Two Normal & AIO) bauen"
-        echo " 10) Andere Dreambox waehlen (dm920, dm900, dm7080, dm820, dm520, ...)"
-        echo " 11) Nur GP5-Kern bauen (packagegroup-gemini5)"
-        echo " 12) Hilfe anzeigen (--help)"
+        echo "  7) Android APK   - Gemini5 (ARM64 EGL/GL)"
+        echo "  8) Android APK   - Reines OpenATV (ARM64 EGL/GL)"
+        echo "  9) ALLE Meson64-Images (One/Two/AIO) bauen"
+        echo " 10) Neue Plattformen (.deb + systemd: DreamTV, DreamPlay, Raspberry Pi)"
+        echo " 11) Andere Dreambox waehlen (dm920, dm900, dm7080, dm820, dm520, ...)"
+        echo " 12) Nur GP5-Kern bauen (packagegroup-gemini5)"
+        echo " 13) Hilfe anzeigen (--help)"
         echo "  0) Interaktive Container-Shell oeffnen"
         echo "===================================================="
-        read -rp "Auswahl [0-12]: " choice
+        read -rp "Auswahl [0-13]: " choice
     else
         echo "   Gemini Project 5 - Build Menu (OE-Alliance)      "
         echo "===================================================="
         echo "  1) Dreambox TWO  - Normal (4.9.113) - Flash Image"
         echo "  2) Dreambox TWO  - Normal (4.9.113) - SD Card (.img)"
-        echo "  3) Dreambox TWO  - AIO    (4.9.269) - Flash Image"
-        echo "  4) Dreambox TWO  - AIO    (4.9.269) - SD Card (.img)"
+        echo "  3) Dreambox AIO  - S922X  (4.9.269) - Flash Image"
+        echo "  4) Dreambox AIO  - S922X  (4.9.269) - SD Card (.img)"
         echo "  5) Dreambox ONE  - Normal (4.9.113) - Flash Image"
         echo "  6) Dreambox ONE  - Normal (4.9.113) - SD Card (.img)"
-        echo "  7) Dreambox ONE  - AIO    (4.9.269) - Flash Image"
-        echo "  8) Dreambox ONE  - AIO    (4.9.269) - SD Card (.img)"
-        echo "  9) Build ALL 8 Meson64 images (One/Two Normal & AIO)"
-        echo " 10) Select another Dreambox (dm920, dm900, dm7080, dm820, dm520, ...)"
-        echo " 11) Build GP5 core packages only (packagegroup-gemini5)"
-        echo " 12) Show help (--help)"
+        echo "  7) Android APK   - Gemini5 (ARM64 EGL/GL)"
+        echo "  8) Android APK   - Pure OpenATV (ARM64 EGL/GL)"
+        echo "  9) Build ALL Meson64 images (One/Two/AIO)"
+        echo " 10) New Platforms (.deb + systemd: DreamTV, DreamPlay, Raspberry Pi)"
+        echo " 11) Select another Dreambox (dm920, dm900, dm7080, dm820, dm520, ...)"
+        echo " 12) Build GP5 core packages only (packagegroup-gemini5)"
+        echo " 13) Show help (--help)"
         echo "  0) Open interactive container shell"
         echo "===================================================="
-        read -rp "Select [0-12]: " choice
+        read -rp "Select [0-13]: " choice
     fi
     case "$choice" in
-        1)  ensure_docker; run_build "dreamtwo"     "gemini5-image" ;;
-        2)  ensure_docker; run_build "dreamtwo"     "gemini5-image-sd" ;;
-        3)  ensure_docker; run_build "dreamaio" "gemini5-image" ;;
-        4)  ensure_docker; run_build "dreamaio" "gemini5-image-sd" ;;
-        5)  ensure_docker; run_build "dreamone"     "gemini5-image" ;;
-        6)  ensure_docker; run_build "dreamone"     "gemini5-image-sd" ;;
-        7)  ensure_docker; run_build "dreamaio" "gemini5-image" ;;
-        8)  ensure_docker; run_build "dreamaio" "gemini5-image-sd" ;;
+        1)  ensure_docker; run_build "dreamtwo"      "gemini5-image" ;;
+        2)  ensure_docker; run_build "dreamtwo"      "gemini5-image-sd" ;;
+        3)  ensure_docker; run_build "dreamaio"      "gemini5-image" ;;
+        4)  ensure_docker; run_build "dreamaio"      "gemini5-image-sd" ;;
+        5)  ensure_docker; run_build "dreamone"      "gemini5-image" ;;
+        6)  ensure_docker; run_build "dreamone"      "gemini5-image-sd" ;;
+        7)  ensure_docker; run_build "android-arm64" "gemini5-android-apk" ;;
+        8)  ensure_docker; run_build "android-arm64" "openatv-android-apk" ;;
         9)  ensure_docker; build_all_meson64 ;;
-        10) select_legacy_box ;;
-        11) ensure_docker; run_build "${MACHINE:-dreamtwo}" "packagegroup-gemini5" ;;
-        12) show_help ;;
+        10) select_new_platform ;;
+        11) select_legacy_box ;;
+        12) ensure_docker; run_build "${MACHINE:-dreamtwo}" "packagegroup-gemini5" ;;
+        13) show_help ;;
         0)
             ensure_docker
             exec docker run -it --rm \
@@ -317,9 +392,9 @@ case "$1" in
         ;;
     --list|list)
         if [ "$UI_LANG" = "de" ]; then
-            printf "Unterstuetzte Boxen:\n  %s\n" "${ALL_MACHINES[*]}"
+            printf "Unterstuetzte Geraete:\n  %s\n" "${ALL_MACHINES[*]}"
         else
-            printf "Supported boxes:\n  %s\n" "${ALL_MACHINES[*]}"
+            printf "Supported targets:\n  %s\n" "${ALL_MACHINES[*]}"
         fi
         ;;
     all|all-meson64)
@@ -370,11 +445,15 @@ case "$1" in
         ;;
     *)
         BOX="$1"
-        ARG2="${2:-gemini5-image}"
+        if [ "$BOX" = "android-arm64" ]; then
+            ARG2="${2:-gemini5-android-apk}"
+        else
+            ARG2="${2:-gemini5-image}"
+        fi
         ensure_docker
         case "$ARG2" in
             flash|image)
-                run_build "$BOX" "gemini5-image"
+                [ "$BOX" = "android-arm64" ] && run_build "$BOX" "gemini5-android-apk" || run_build "$BOX" "gemini5-image"
                 ;;
             sd|sdcard)
                 run_build "$BOX" "gemini5-image-sd"
@@ -384,7 +463,7 @@ case "$1" in
                 run_build "$BOX" "gemini5-image-sd"
                 ;;
             openatv)
-                run_build "$BOX" "openatv-image"
+                [ "$BOX" = "android-arm64" ] && run_build "$BOX" "openatv-android-apk" || run_build "$BOX" "openatv-image"
                 ;;
             openatv-sd)
                 run_build "$BOX" "openatv-image-sd"

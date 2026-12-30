@@ -1,0 +1,111 @@
+--- a/lib/gdi/glcompositor.h
++++ b/lib/gdi/glcompositor.h
+@@ -7,7 +7,11 @@
+ #include <lib/gdi/region.h>
+ 
+ #include <EGL/egl.h>
++#ifdef __ANDROID__
++#include <android/native_window.h>
++#else
+ #include <EGL/fbdev_window.h>
++#endif
+ #include <GLES2/gl2.h>
+ 
+ #include <map>
+@@ -101,7 +105,11 @@ private:
+         EGLDisplay m_display = EGL_NO_DISPLAY;
+         EGLSurface m_surface = EGL_NO_SURFACE;
+         EGLContext m_context = EGL_NO_CONTEXT;
++#ifdef __ANDROID__
++        ANativeWindow *m_native_window = nullptr;
++#else
+         fbdev_window m_native_window = { 0, 0 };
++#endif
+ 
+         GLuint m_program = 0;
+         GLint m_attr_pos = -1;
+--- a/lib/gdi/glcompositor.cpp
++++ b/lib/gdi/glcompositor.cpp
+@@ -15,6 +15,10 @@
+ #include <sys/ioctl.h>
+ #include <unistd.h>
+ 
++#ifdef __ANDROID__
++extern ANativeWindow *g_e2_android_window;
++#endif
++
+ gGLCompositor *gGLCompositor::m_instance = nullptr;
+ 
+ gGLCompositor *gGLCompositor::getInstance()
+@@ -208,6 +212,13 @@ bool gGLCompositor::init(int width, int height)
+     int fbW = width;
+     int fbH = height;
+ 
++#ifdef __ANDROID__
++    if (!g_e2_android_window)
++        return false;
++    m_native_window = g_e2_android_window;
++    fbW = ANativeWindow_getWidth(m_native_window);
++    fbH = ANativeWindow_getHeight(m_native_window);
++#else
+     int fbfd = open("/dev/fb0", O_RDONLY | O_CLOEXEC);
+     if (fbfd >= 0)
+     {
+@@ -219,6 +230,7 @@ bool gGLCompositor::init(int width, int height)
+         }
+         close(fbfd);
+     }
++#endif
+ 
+     if (m_initialized && m_width == width && m_height == height && m_fb_width == fbW && m_fb_height == fbH)
+         return true;
+@@ -257,10 +269,14 @@ bool gGLCompositor::init(int width, int height)
+         return false;
+     }
+ 
++#ifdef __ANDROID__
++    m_surface = eglCreateWindowSurface(m_display, config, m_native_window, nullptr);
++#else
+     m_native_window.width = static_cast<unsigned short>(fbW);
+     m_native_window.height = static_cast<unsigned short>(fbH);
+ 
+     m_surface = eglCreateWindowSurface(m_display, config, reinterpret_cast<EGLNativeWindowType>(&m_native_window), nullptr);
++#endif
+     if (m_surface == EGL_NO_SURFACE)
+     {
+         shutdown();
+--- a/lib/base/eenv.cpp.in
++++ b/lib/base/eenv.cpp.in
+@@ -1,5 +1,6 @@
+ #include <lib/base/eenv.h>
+ #include <cstdlib>
++#include <string>
+ 
+ std::string eEnv::resolve(const std::string &path)
+ {
+@@ -17,6 +18,12 @@ std::string eEnv::resolve(const std::string &path)
+ 			ret.replace(pos, 11, "@pkgdatadir@");
+ 		else if (ret.compare(pos, 10, "${datadir}") == 0)
+ 			ret.replace(pos, 10, "@datadir@");
+ 	}
++#ifdef __ANDROID__
++	const char *rootfs = std::getenv("ENIGMA2_ROOTFS");
++	if (rootfs && !ret.empty() && ret[0] == '/') {
++		ret = std::string(rootfs) + ret;
++	}
++#endif
+ 	return ret;
+ }
+--- a/main/enigma.cpp
++++ b/main/enigma.cpp
+@@ -4,8 +4,10 @@
+ #include <stdio.h>
+ #include <sys/types.h>
+ #include <sys/ioctl.h>
++#ifndef __ANDROID__
+ #include <shadow.h>
+ #include <crypt.h>
++#endif
+ #include <pwd.h>
+ #include <libsig_comp.h>
+ #include <linux/dvb/version.h>
