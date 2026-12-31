@@ -1,9 +1,9 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
 SRC_URI = "git://github.com/emanuel4you/enigma2.git;protocol=https;branch=dreamaio"
-SRCREV = "e257ce9171ce75054f59fd99a358428d0dbfe548"
+SRCREV = "d5cc1132230800740cfa439e2e46dbf78e31ed2f"
 PV = "7.6.0+git${SRCPV}"
-PR:append = "-dreamaio51"
+PR:append = "-dreamaio52"
 
 DEPENDS:append = " meson-mali libsdl2 ffmpeg"
 LIBS:append = " -lavutil"
