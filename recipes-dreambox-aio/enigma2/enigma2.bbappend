@@ -1,7 +1,7 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
 SRC_URI = "git://github.com/emanuel4you/enigma2.git;protocol=https;branch=dreamaio"
-SRCREV = "5519a677a8b36ad86db4cad1b6fa90e1c7edb197"
+SRCREV = "406f8d9647205690be2f93035afed689fe64854b"
 PV = "7.6.0+git${SRCPV}"
 PR:append = "-dreamaio57"
 
