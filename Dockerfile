@@ -27,15 +27,17 @@ RUN groupadd -g ${GID} ${USER_NAME} && \
 # Android SDK & NDK r28 für gemini5-android-apk Target
 USER root
 RUN apt-get update && apt-get install -y \
-    openjdk-17-jdk-headless google-android-cmdline-tools-11.0-installer && \
-    ln -sfn /usr/lib/android-sdk /opt/android-sdk && \
-    SDKMGR=$(find /usr/lib/android-sdk/cmdline-tools -name "sdkmanager" | head -n 1) && \
-    yes | "${SDKMGR}" --sdk_root=/usr/lib/android-sdk --licenses && \
-    "${SDKMGR}" --sdk_root=/usr/lib/android-sdk "platform-tools" "platforms;android-29" "platforms;android-34" "build-tools;34.0.0" "ndk;28.0.13004108" && \
+    openjdk-17-jdk-headless && \
+    mkdir -p /opt/android-sdk/cmdline-tools && \
+    curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/android-cmdline-tools.zip && \
+    unzip -q /tmp/android-cmdline-tools.zip -d /opt/android-sdk/cmdline-tools && \
+    mv /opt/android-sdk/cmdline-tools/cmdline-tools /opt/android-sdk/cmdline-tools/11.0 && \
+    yes | /opt/android-sdk/cmdline-tools/11.0/bin/sdkmanager --sdk_root=/opt/android-sdk --licenses && \
+    /opt/android-sdk/cmdline-tools/11.0/bin/sdkmanager --sdk_root=/opt/android-sdk "platform-tools" "platforms;android-29" "platforms;android-34" "build-tools;34.0.0" "ndk;28.0.13004108" && \
     rm -rf /var/lib/apt/lists/*
 ENV ANDROID_HOME=/opt/android-sdk
 ENV ANDROID_NDK_HOME=/opt/android-sdk/ndk/28.0.13004108
-ENV PATH=${PATH}:/opt/android-sdk/platform-tools:/opt/android-sdk/build-tools/34.0.0
+ENV PATH=${PATH}:/opt/android-sdk/cmdline-tools/11.0/bin:/opt/android-sdk/platform-tools:/opt/android-sdk/build-tools/34.0.0
 USER ${USER_NAME}
 
 USER ${USER_NAME}
