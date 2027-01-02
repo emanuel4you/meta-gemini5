@@ -1,6 +1,6 @@
 APK_APP_NAME ?= "Gemini5 Enigma2"
 APK_PKG_ID ?= "de.gemini5.enigma2"
-APK_OUT_NAME ?= "${APK_OUT_NAME}"
+APK_OUT_NAME ?= "gemini5-enigma2-arm64.apk"
 
 SUMMARY = "Gemini5 Enigma2 Android APK"
 LICENSE = "GPL-2.0-only"
@@ -36,7 +36,7 @@ fakeroot do_package_apk() {
     # AndroidManifest.xml (targetSdkVersion 29 + voller Dateisystemzugriff)
     cat << 'MANIFEST_EOF' > "${APK_DIR}/AndroidManifest.xml"
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://android.com"
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="${APK_PKG_ID}"
     android:versionCode="1"
     android:versionName="7.6.0-gemini5">
